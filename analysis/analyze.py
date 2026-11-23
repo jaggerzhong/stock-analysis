@@ -8,16 +8,23 @@ import sys
 import os
 import json
 import subprocess
+from contextlib import nullcontext, redirect_stdout
 import argparse
 import time
 import hashlib
+import tempfile
+import csv
+import re
+from functools import lru_cache
+from urllib.request import urlopen
+from datetime import timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Any, Union
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from watchlist_utils import load_watchlist
+from watchlist_utils import load_watchlist, load_watchlist_full
 
 from analysis.engine import (
     StockData,
@@ -29,6 +36,57 @@ from analysis.engine import (
     OptionPosition,
     OptionAnalyzer,
 )
+
+
+@lru_cache(maxsize=1)
+def watchlist_sectors():
+    return {r['symbol']: r['sector'] for r in load_watchlist_full()['watchlist'] if r.get('sector')}
+
+
+@lru_cache(maxsize=1)
+def us_monthly_cpi():
+    """Unadjusted US CPI-U, as published when the current analysis is run."""
+    fetch_date = datetime.now(timezone.utc).date().isoformat()
+    cache = Path(__file__).resolve().parents[1] / 'data' / 'cpi' / f'CPIAUCNS-{fetch_date}.json'
+    if cache.exists():
+        return json.loads(cache.read_text())
+    for attempt in range(3):
+        try:
+            with urlopen('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS', timeout=12) as response:
+                rows = csv.DictReader(response.read().decode().splitlines())
+                values = {row['observation_date'][:7]: float(row['CPIAUCNS']) for row in rows
+                          if row['CPIAUCNS'] not in ('', '.')}
+            if len(values) < 120 or min(values.values()) <= 0:
+                raise ValueError('Incomplete CPI history')
+        except (KeyError, OSError, ValueError) as exc:
+            if attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            print(f'FRED CPI unavailable: {exc}', file=sys.stderr)
+            return {}
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile('w', dir=cache.parent, delete=False) as tmp:
+            json.dump(values, tmp)
+        os.replace(tmp.name, cache)
+        return values
+
+
+def real_annual_eps(observations, cpi):
+    """Ten consecutive annual USD EPS observations, in latest CPI dollars."""
+    observations = observations[:10]
+    if len(observations) != 10 or not cpi:
+        return []
+    adjusted = []
+    latest_cpi = cpi[max(cpi)]
+    for index, row in enumerate(observations):
+        try:
+            if int(row['year']) != int(observations[0]['year']) - index:
+                return []
+            month = datetime.fromtimestamp(int(row['fp_end']), timezone.utc).strftime('%Y-%m')
+            adjusted.append(float(row['value']) * latest_cpi / cpi[month])
+        except (KeyError, ValueError, TypeError, OverflowError):
+            return []
+    return adjusted
 
 
 class DataCache:
@@ -103,12 +161,11 @@ class LongbridgeDataFetcher:
     def run_command(cmd: List[str]) -> Optional[str]:
         """Run a shell command and return output"""
         try:
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=30
-            )
+            for attempt in range(4):
+                result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                if '42900' not in result.stderr or attempt == 3:
+                    break
+                time.sleep(1.25 * (attempt + 1))
             if result.returncode == 0:
                 return result.stdout
             else:
@@ -234,7 +291,7 @@ class LongbridgeDataFetcher:
     @staticmethod
     def fetch_kline(symbol: str, days: int = 200, period: str = 'day', cache: Optional[DataCache] = None) -> List[Dict]:
         """Fetch historical K-line data"""
-        cache_key = f"{symbol}_{days}_{period}"
+        cache_key = f"{symbol}_{days}_{period}_forward"
         if cache:
             cached = cache.get('kline', cache_key)
             if cached:
@@ -250,7 +307,7 @@ class LongbridgeDataFetcher:
             'longbridge', 'kline', 'history', symbol,
             '--start', start_date,
             '--end', end_date,
-            '--period', period,
+            '--period', period, '--adjust', 'forward',
             '--format', 'json'
         ])
 
@@ -340,7 +397,7 @@ class LongbridgeDataFetcher:
 
         Fetches both quarterly (qf) and annual (af) data:
         - qf: used for balance sheet snapshots, quarterly growth rates
-        - af: used for TTM/annualized income and cash flow (no missing quarters)
+        - af: used for the annual EPS series
 
         Returns:
             {
@@ -409,7 +466,7 @@ class LongbridgeDataFetcher:
                 values = acct.get('values', [])
                 if values and period_offset < len(values):
                     val = values[period_offset].get('value', '')
-                    if val and val.strip() and val != 'None':
+                    if val is not None and str(val).strip() not in ('', 'None'):
                         try:
                             return float(val)
                         except (ValueError, TypeError):
@@ -424,27 +481,42 @@ class LongbridgeDataFetcher:
 
         Returns growth as decimal (0.15 = 15% growth), or None if not computable.
         """
-        latest = LongbridgeDataFetcher._get_latest_value(accounts, field, 0)
-        yoy = LongbridgeDataFetcher._get_latest_value(accounts, field, 4)
-        if latest and yoy and yoy != 0:
-            return (latest - yoy) / abs(yoy) if yoy > 0 else None
-        return None
+        rows = next((a.get('values', []) for a in accounts if a.get('field') == field), [])
+        if not rows:
+            return None
+        period = re.fullmatch(r'Q([1-4]) (\d{4})', rows[0].get('period', ''))
+        if not period:
+            return None
+        prior_period = f"Q{period[1]} {int(period[2]) - 1}"
+        prior = next((r for r in rows if r.get('period') == prior_period), {})
+        try:
+            latest, prior_value = float(rows[0]['value']), float(prior['value'])
+            return (latest - prior_value) / prior_value if prior_value > 0 else None
+        except (TypeError, ValueError, KeyError):
+            return None
 
     @staticmethod
-    def _get_ttm_sum(accounts: List[Dict], field: str) -> Optional[float]:
+    def _get_ttm_sum(accounts: List[Dict], field: str, latest_period: str = '') -> Optional[float]:
         """Sum last 4 quarters of a field to get trailing twelve months (TTM).
 
         For balance sheet fields (snapshots at period end), use the latest single value.
         For income/cash flow fields, sum the last 4 quarterly values.
         """
-        total = 0.0
-        has_data = False
-        for offset in range(4):
-            val = LongbridgeDataFetcher._get_latest_value(accounts, field, offset)
-            if val is not None:
-                total += val
-                has_data = True
-        return total if has_data else None
+        rows = next((a.get('values', [])[:4] for a in accounts if a.get('field') == field), [])
+        if len(rows) != 4 or (latest_period and rows[0].get('period') != latest_period):
+            return None
+        quarters = []
+        for row in rows:
+            period = re.fullmatch(r'Q([1-4]) (\d{4})', row.get('period', ''))
+            if not period:
+                return None
+            quarters.append(int(period[2]) * 4 + int(period[1]))
+        if quarters != list(range(quarters[0], quarters[0] - 4, -1)):
+            return None
+        try:
+            return sum(float(row['value']) for row in rows)
+        except (ValueError, KeyError, TypeError):
+            return None
 
     @staticmethod
     def _extract_financial_data(raw_qf: Optional[Dict], raw_af: Optional[Dict] = None) -> Dict:
@@ -452,7 +524,7 @@ class LongbridgeDataFetcher:
 
         Args:
             raw_qf: Quarterly financial data (for BS snapshots, quarterly metrics, growth)
-            raw_af: Annual financial data (for TTM values — no missing quarters)
+            raw_af: Annual financial data (for the historical EPS series)
         """
         def _get_accounts(raw: Dict, stype: str) -> List[Dict]:
             items = raw.get('list', {}).get(stype, {})
@@ -461,10 +533,10 @@ class LongbridgeDataFetcher:
                 accts.extend(ind.get('accounts', []))
             return accts
 
-        # Use qf for quarterly data and balance sheet; af for annualized TTM
+        # TTM flows use the quarterly feed. Annual EPS supports CAPE.
         raw_main = raw_qf or raw_af or {}
 
-        # --- Income Statement (qf for quarterly snapshot, af for TTM) ---
+        # --- Income Statement (quarterly snapshot and TTM) ---
         is_accounts_qf = _get_accounts(raw_main, 'IS') if raw_qf else []
         is_accounts_af = _get_accounts(raw_af, 'IS') if raw_af else []
 
@@ -502,7 +574,7 @@ class LongbridgeDataFetcher:
         bps = LongbridgeDataFetcher._get_latest_value(bs_accounts, 'BPS')
 
         shareholders_equity = None
-        if total_assets and total_liabilities:
+        if total_assets is not None and total_liabilities is not None:
             shareholders_equity = total_assets - total_liabilities
 
         bs_data = {
@@ -514,16 +586,15 @@ class LongbridgeDataFetcher:
             'book_value_per_share': bps,
         }
 
-        # --- Cash Flow (qf for latest quarter; af for TTM) ---
+        # --- Cash Flow (quarterly snapshot and TTM) ---
         cf_accounts_qf = _get_accounts(raw_main, 'CF') if raw_qf else []
-        cf_accounts_af = _get_accounts(raw_af, 'CF') if raw_af else []
 
         operating_cf = LongbridgeDataFetcher._get_latest_value(cf_accounts_qf, 'NetOperateCashFlow')
         free_cash_flow = LongbridgeDataFetcher._get_latest_value(cf_accounts_qf, 'NetFreeCashFlow')
         capex = LongbridgeDataFetcher._get_latest_value(cf_accounts_qf, 'CapEx')
 
         if free_cash_flow is None and operating_cf is not None and capex is not None:
-            free_cash_flow = operating_cf + capex
+            free_cash_flow = operating_cf - abs(capex)
 
         cf_data = {
             'operating_cash_flow': operating_cf,
@@ -541,29 +612,15 @@ class LongbridgeDataFetcher:
         }
 
         # --- Trailing Twelve Months (TTM) ---
-        # Use annual (af) data when available — no missing quarters.
-        # Fall back to summing 4 quarters from qf.
-        if raw_af and is_accounts_af:
-            ttm_revenue = LongbridgeDataFetcher._get_latest_value(is_accounts_af, 'OperatingRevenue')
-            ttm_net_income = LongbridgeDataFetcher._get_latest_value(is_accounts_af, 'NetProfit')
-            ttm_eps = LongbridgeDataFetcher._get_latest_value(is_accounts_af, 'EPS')
-            ttm_fcf = LongbridgeDataFetcher._get_latest_value(cf_accounts_af, 'NetFreeCashFlow')
-            if ttm_fcf is None:
-                ttm_ocf = LongbridgeDataFetcher._get_latest_value(cf_accounts_af, 'NetOperateCashFlow')
-                ttm_capex = LongbridgeDataFetcher._get_latest_value(cf_accounts_af, 'CapEx')
-                if ttm_ocf is not None and ttm_capex is not None:
-                    ttm_fcf = ttm_ocf + ttm_capex
-        else:
-            ttm_revenue = LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'OperatingRevenue')
-            ttm_net_income = LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'NetProfit')
-            ttm_eps = LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'EPS')
-            ttm_fcf = LongbridgeDataFetcher._get_ttm_sum(cf_accounts_qf, 'NetFreeCashFlow')
-            if ttm_fcf is None:
-                ttm_ocf = LongbridgeDataFetcher._get_ttm_sum(cf_accounts_qf, 'NetOperateCashFlow')
-                ttm_capex = LongbridgeDataFetcher._get_ttm_sum(cf_accounts_qf, 'CapEx')
-                if ttm_ocf is not None and ttm_capex is not None:
-                    ttm_fcf = ttm_ocf + ttm_capex
-
+        ttm_revenue = LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'OperatingRevenue', latest_period)
+        ttm_net_income = LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'NetProfit', latest_period)
+        ttm_eps = LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'EPS', latest_period)
+        ttm_ocf = LongbridgeDataFetcher._get_ttm_sum(cf_accounts_qf, 'NetOperateCashFlow', latest_period)
+        ttm_capex = LongbridgeDataFetcher._get_ttm_sum(cf_accounts_qf, 'CapEx', latest_period)
+        ttm_fcf = ttm_ocf - abs(ttm_capex) if ttm_ocf is not None and ttm_capex is not None else None
+        annual_eps = next((a for a in is_accounts_af if a.get('field') == 'EPS'), {})
+        eps_currency = re.search(r'\(([A-Z]{3})\)', annual_eps.get('name', ''))
+        annual_rows = annual_eps.get('values', [])
         ttm_data = {
             'revenue': ttm_revenue,
             'net_income': ttm_net_income,
@@ -578,37 +635,17 @@ class LongbridgeDataFetcher:
             'growth': growth,
             'ttm_data': ttm_data,
             'latest_period': latest_period,
+            'annual_eps': annual_rows,
+            'eps_currency': eps_currency[1] if eps_currency else None,
         }
 
     @staticmethod
     def _validate_financial_data(result: Dict, raw_qf: Optional[Dict] = None, raw_af: Optional[Dict] = None) -> Dict:
-        """Validate financial data quality, flag anomalies for downstream consumers.
-
-        Two severity levels:
-        - 'error': genuine data problem (missing fields, corrupted balance sheet)
-                  — causes recommendation downgrade
-        - 'warn': informational (FCF quarterly/annual mismatch)
-                  — shown in output but does NOT block buy signals
-
-        Checks performed:
-        1. TTM completeness — are key fields populated?
-        2. EPS availability — usable EPS?
-        3. Balance sheet equation — Assets ≈ Liabilities + Equity?
-        4. (warn) FCF cross-check — quarterly sum vs annual (natural difference, not blocking)
-        5. (warn) Anomalous QoQ swings >500%
-        6. (warn) Revenue vs income sign sanity
-
-        Returns:
-            {'is_clean': bool, 'warnings': [str], 'checks': {name: {'passed': bool, 'severity': str, 'detail': str}}}
-        """
+        """Check TTM and EPS coverage and flag jumps in reported quarterly figures."""
         warnings = []
         checks = {}
         has_error = False
-
         ttm = result.get('ttm_data', {})
-        is_data = result.get('is_data', {})
-        bs_data = result.get('bs_data', {})
-        cf_data = result.get('cf_data', {})
 
         # --- ERROR: TTM completeness ---
         ttm_fields_with_data = sum(1 for f in ('revenue', 'net_income', 'eps', 'free_cash_flow')
@@ -623,7 +660,7 @@ class LongbridgeDataFetcher:
             warnings.append(f'Low data quality: only {ttm_fields_with_data}/4 TTM fields available')
 
         # --- ERROR: EPS availability ---
-        eps = ttm.get('eps') or is_data.get('eps')
+        eps = ttm.get('eps')
         checks['eps_available'] = {
             'passed': eps is not None,
             'severity': 'error',
@@ -633,49 +670,12 @@ class LongbridgeDataFetcher:
             has_error = True
             warnings.append('EPS not available from financial statements')
 
-        # --- ERROR: Balance sheet equation ---
-        total_assets = bs_data.get('total_assets')
-        total_liabilities = bs_data.get('total_liabilities')
-        equity = bs_data.get('shareholders_equity')
-        if total_assets and total_liabilities is not None and equity is not None:
-            expected = total_liabilities + equity
-            if total_assets > 0:
-                bs_diff = abs(expected - total_assets) / total_assets * 100
-                checks['balance_sheet'] = {
-                    'passed': bs_diff < 5,
-                    'severity': 'error',
-                    'detail': f'A=${total_assets:,.0f} ≈ L+E=${expected:,.0f} (diff={bs_diff:.2f}%)',
-                }
-                if bs_diff >= 5:
-                    has_error = True
-                    warnings.append(f'Balance sheet off by {bs_diff:.1f}%')
-        else:
-            checks['balance_sheet'] = {
-                'passed': True,
-                'severity': 'error',
-                'detail': 'Insufficient balance sheet data to check',
-            }
-
-        # --- WARN: FCF cross-check (informational — quarterly/annual cycles differ naturally) ---
-        if raw_af and raw_qf:
-            cf_af = []
-            for ind in raw_af.get('list', {}).get('CF', {}).get('indicators', []):
-                cf_af.extend(ind.get('accounts', []))
-            cf_qf = []
-            for ind in raw_qf.get('list', {}).get('CF', {}).get('indicators', []):
-                cf_qf.extend(ind.get('accounts', []))
-
-            annual_fcf = LongbridgeDataFetcher._get_latest_value(cf_af, 'NetFreeCashFlow')
-            sum_qf = LongbridgeDataFetcher._get_ttm_sum(cf_qf, 'NetFreeCashFlow')
-            if annual_fcf and sum_qf:
-                diff_pct = abs(sum_qf - annual_fcf) / abs(annual_fcf) * 100
-                checks['fcf_qf_vs_af'] = {
-                    'passed': diff_pct < 20,
-                    'severity': 'warn',
-                    'detail': f'qf-sum=${sum_qf:,.0f} vs af=${annual_fcf:,.0f} (diff={diff_pct:.1f}%)',
-                }
-                if diff_pct >= 20:
-                    warnings.append(f'FCF qf-sum (${sum_qf:,.0f}) ≠ annual (${annual_fcf:,.0f}) — using annual')
+        # This feed supplies assets and liabilities. Equity is their residual.
+        checks['balance_sheet'] = {
+            'passed': None,
+            'severity': 'info',
+            'detail': 'Equity derived from assets less liabilities; no independent reconciliation',
+        }
 
         # --- WARN: Anomalous QoQ swings ---
         if raw_qf:
@@ -711,41 +711,14 @@ class LongbridgeDataFetcher:
         return {'is_clean': is_clean, 'warnings': warnings, 'checks': checks}
 
     @staticmethod
-    def fetch_market_sentiment(cache: Optional[DataCache] = None) -> Dict:
-        if cache:
-            cached = cache.get('sentiment', 'market')
-            if cached:
-                try:
-                    return json.loads(cached)
-                except json.JSONDecodeError:
-                    pass
-
-        output = LongbridgeDataFetcher.run_command(['longbridge', 'market-temp'])
-
-        if not output:
-            return {}
-
-        sentiment = {}
+    def fetch_market_sentiment(cache: Optional[DataCache] = None, market: str = 'US') -> Dict:
+        output = LongbridgeDataFetcher.run_command(['longbridge', 'market-temp', market, '--format', 'json'])
         try:
-            lines = output.strip().split('\n')
-            for line in lines:
-                if 'sentiment' in line.lower() or 'temperature' in line.lower() or 'valuation' in line.lower():
-                    import re
-                    numbers = re.findall(r'\d+\.?\d*', line)
-                    if numbers:
-                        if 'sentiment' in line.lower():
-                            sentiment['sentiment'] = float(numbers[0])
-                        elif 'temperature' in line.lower():
-                            sentiment['temperature'] = float(numbers[0])
-                        elif 'valuation' in line.lower():
-                            sentiment['valuation'] = float(numbers[0])
-        except Exception as e:
-            print(f"Error parsing sentiment: {e}")
-
-        if cache and sentiment:
-            cache.set('sentiment', 'market', json.dumps(sentiment))
-
-        return sentiment
+            rows = json.loads(output or '[]')
+            return {r['field'].lower(): float(r['value']) for r in rows
+                    if r['field'].lower() in ('temperature', 'sentiment', 'valuation')}
+        except (ValueError, TypeError, KeyError):
+            return {}
 
     @staticmethod
     def fetch_positions() -> List[Dict]:
@@ -838,9 +811,7 @@ class StockAnalyzer:
             eps = current_price / pe_ratio
 
         # Use real EPS from financial statements if available (more accurate than PE-derived)
-        is_data = financial_data.get('is_data', {}) if financial_data else {}
         bs_data = financial_data.get('bs_data', {}) if financial_data else {}
-        cf_data = financial_data.get('cf_data', {}) if financial_data else {}
         growth_data = financial_data.get('growth', {}) if financial_data else {}
         ttm_data = financial_data.get('ttm_data', {}) if financial_data else {}
 
@@ -848,9 +819,6 @@ class StockAnalyzer:
         ttm_eps = ttm_data.get('eps')
         if ttm_eps is not None:
             eps = ttm_eps
-        elif is_data.get('eps') is not None:
-            # Single-quarter EPS fallback (less accurate for P/E)
-            eps = is_data.get('eps')
 
         # Calculate book value per share from PB ratio
         book_value_per_share = None
@@ -861,18 +829,27 @@ class StockAnalyzer:
         if real_bps is not None:
             book_value_per_share = real_bps
 
-        # Estimate growth rate from price momentum (simplified fallback)
-        estimated_growth = None
-        if len(prices) >= 200:
-            ma_200 = sum(prices[-200:]) / 200
-            ma_50 = sum(prices[-50:]) / 50
-            if ma_200 > 0:
-                estimated_growth = ((ma_50 / ma_200) - 1)
-        # Prefer real revenue growth over price momentum proxy
         real_rev_growth = growth_data.get('revenue_growth')
-        if real_rev_growth is not None and real_rev_growth != 0:
-            estimated_growth = real_rev_growth
 
+        def financial_value(source, field, quote_field):
+            value = source.get(field)
+            if value is None:
+                value = quote.get(quote_field)
+            return float(value) if value not in (None, '') else None
+
+        annual_rows = (financial_data or {}).get('annual_eps', [])
+        adjusted_eps = []
+        cape_input_gap = None
+        if symbol.endswith('.US') and (financial_data or {}).get('eps_currency') == 'USD' and len(annual_rows) >= 10:
+            cpi = us_monthly_cpi()
+            adjusted_eps = real_annual_eps(annual_rows, cpi)
+            if not cpi:
+                cape_input_gap = 'FRED CPI unavailable for otherwise eligible annual EPS'
+        cash = financial_value(bs_data, 'cash', 'cash')
+        net_debt = bs_data.get('net_debt')
+        gross_debt = financial_value(bs_data, 'total_debt', 'total_debt')
+        if gross_debt is None and cash is not None and net_debt is not None:
+            gross_debt = max(0.0, net_debt + cash)
         # Compute shares outstanding from market_cap / current_price if available
         shares_outstanding = None
         if market_cap and current_price and current_price > 0:
@@ -887,19 +864,21 @@ class StockAnalyzer:
             lows=lows,
             current_price=current_price,
             market_cap=market_cap,
-            sector=quote.get('sector', 'Technology'),
+            sector=quote.get('sector') or watchlist_sectors().get(symbol, 'Unknown'),
             eps=eps,
-            revenue=ttm_data.get('revenue') or is_data.get('revenue'),
+            revenue=ttm_data.get('revenue'),
             ebitda=None,  # Not directly available from financial-report
-            net_income=ttm_data.get('net_income') or is_data.get('net_income'),
-            shareholders_equity=bs_data.get('shareholders_equity') or float(quote.get('shareholders_equity', 0)) if quote.get('shareholders_equity') else None,
-            total_debt=bs_data.get('net_debt') or float(quote.get('total_debt', 0)) if quote.get('total_debt') else None,
-            cash=bs_data.get('cash') or float(quote.get('cash', 0)) if quote.get('cash') else None,
-            free_cash_flow=ttm_data.get('free_cash_flow') or cf_data.get('free_cash_flow'),
+            net_income=ttm_data.get('net_income'),
+            shareholders_equity=financial_value(bs_data, 'shareholders_equity', 'shareholders_equity'),
+            total_debt=gross_debt,
+            cash=cash,
+            free_cash_flow=ttm_data.get('free_cash_flow'),
             dividend_per_share=float(quote.get('dividend_per_share', 0)) if quote.get('dividend_per_share') else None,
-            revenue_growth=real_rev_growth or float(quote.get('revenue_growth', 0)) if quote.get('revenue_growth') else None,
-            eps_growth=growth_data.get('eps_growth') or float(quote.get('eps_growth', 0)) if quote.get('eps_growth') else None,
-            estimated_growth=estimated_growth,
+            revenue_growth=financial_value(growth_data, 'revenue_growth', 'revenue_growth'),
+            eps_growth=financial_value(growth_data, 'eps_growth', 'eps_growth'),
+            estimated_growth=real_rev_growth,
+            net_debt=net_debt,
+            real_eps_history=adjusted_eps,
             book_value_per_share=book_value_per_share,
             shares_outstanding=shares_outstanding
         )
@@ -907,6 +886,7 @@ class StockAnalyzer:
         # Store financial data provenance for downstream use
         stock_data._financial_period = financial_data.get('latest_period', '') if financial_data else ''
         stock_data._price_source = price_source
+        stock_data._cape_input_gap = cape_input_gap
 
         return stock_data
 
@@ -946,7 +926,7 @@ class StockAnalyzer:
         market_context = {}
         if include_market:
             print("Fetching market sentiment...")
-            market_context = self.fetcher.fetch_market_sentiment()
+            market_context = self.fetcher.fetch_market_sentiment(market=symbol.rsplit('.', 1)[-1])
 
         # Run comprehensive analysis
         print("Running comprehensive analysis...")
@@ -957,13 +937,27 @@ class StockAnalyzer:
 
         # Add market context
         analysis['market_context'] = market_context
+        analysis['valuation_inputs'] = {k: getattr(stock_data, k) for k in (
+            'eps', 'revenue', 'free_cash_flow', 'total_debt', 'net_debt', 'cash', 'shares_outstanding',
+            'estimated_growth', 'real_eps_history', 'sector', 'market_cap')}
+        analysis['valuation_inputs'].update(
+            eps_currency=(financial_data or {}).get('eps_currency'),
+            eps_basis='four reported quarters' if (financial_data or {}).get('ttm_data', {}).get('eps') is not None else 'quote-implied or unavailable',
+            fcf_basis='four quarters of operating cash flow less cash capital expenditure',
+            cpi_series='FRED CPIAUCNS' if stock_data.real_eps_history else None,
+            cpi_month=max(us_monthly_cpi()) if stock_data.real_eps_history else None,
+            annual_eps_observations=(financial_data or {}).get('annual_eps', [])[:10] if stock_data.real_eps_history else [],
+            price_source=stock_data._price_source,
+            cape_input_gap=stock_data._cape_input_gap,
+        )
 
         # Add quote details
         analysis['quote_details'] = {
             'symbol': symbol,
             'current_price': quote.get('last') or quote.get('last_done'),
-            'change': quote.get('change_val'),
-            'change_rate': quote.get('change_rate'),
+            'change': quote.get('change_value', quote.get('change_val')),
+            'change_rate': quote.get('change_percentage', quote.get('change_rate')),
+            'price_date': str(kline_data[-1].get('time', ''))[:10],
             'volume': quote.get('volume'),
             'turnover': quote.get('turnover'),
             'high': quote.get('high'),
@@ -1013,7 +1007,7 @@ class StockAnalyzer:
         """Downgrade aggressive actions when fundamental data is incomplete."""
         quality = (financial_data or {}).get('data_quality') or {}
         warnings = quality.get('warnings') or []
-        is_clean = quality.get('is_clean', True)
+        is_clean = quality.get('is_clean', False)
 
         overall = analysis.get('overall_assessment', {})
         original = overall.get('recommendation', 'HOLD')
@@ -1191,14 +1185,16 @@ class StockAnalyzer:
             'risk_level': 'Low' if weighted_beta < 0.8 else 'Medium' if weighted_beta < 1.2 else 'High'
         }
 
-    def generate_watchlist_report(self, symbols: List[str]) -> str:
+    def generate_watchlist_report(self, symbols: List[str], format: str = 'markdown') -> str:
         """Generate watchlist analysis report"""
         print("\n" + "="*60)
         print("WATCHLIST ANALYSIS")
         print("="*60 + "\n")
 
         # Fetch market sentiment
-        market_sentiment = self.fetcher.fetch_market_sentiment()
+        markets = [s.rsplit('.', 1)[-1] for s in symbols]
+        market = max(dict.fromkeys(markets), key=markets.count) if markets else 'US'
+        market_sentiment = dict(self.fetcher.fetch_market_sentiment(market=market), market=market)
 
         # Batch quote fetch keeps the watchlist path responsive and still lets
         # each symbol run full k-line, financial, valuation, and scoring logic.
@@ -1206,7 +1202,7 @@ class StockAnalyzer:
 
         # Analyze each symbol
         analyses = []
-        max_workers = min(6, max(1, len(symbols)))
+        max_workers = min(2, max(1, len(symbols)))
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             futures = {
                 executor.submit(
@@ -1223,12 +1219,15 @@ class StockAnalyzer:
                     analysis = future.result()
                     analyses.append(analysis)
                 except Exception as e:
+                    analyses.append({'symbol': symbol, 'error': str(e)})
                     print(f"Error analyzing {symbol}: {e}")
 
         order = {symbol: idx for idx, symbol in enumerate(symbols)}
         analyses.sort(key=lambda a: order.get(a.get('symbol', ''), len(symbols)))
 
         # Generate report
+        if format == 'json':
+            return json.dumps({'market': market_sentiment, 'analyses': analyses}, indent=2, default=str)
         report = self._format_watchlist_report(analyses, market_sentiment)
 
         return report
@@ -1240,7 +1239,7 @@ class StockAnalyzer:
         md = f"""# 📊 Stock Analysis Watchlist Report
 Date: {report_date}
 
-## Market Overview
+## Market Overview ({market_sentiment.get('market', 'N/A')})
 - **Market Sentiment:** {market_sentiment.get('sentiment', 'N/A')}
 - **Market Temperature:** {market_sentiment.get('temperature', 'N/A')}
 - **Market Valuation:** {market_sentiment.get('valuation', 'N/A')}
@@ -1260,15 +1259,10 @@ Date: {report_date}
             price = quote.get('current_price', 'N/A')
             # Handle None or string values for change_rate
             change_raw = quote.get('change_rate')
-            if change_raw is None or change_raw == 'None':
-                change = 0.0
-            elif isinstance(change_raw, str):
-                try:
-                    change = float(change_raw)
-                except (ValueError, TypeError):
-                    change = 0.0
-            else:
-                change = float(change_raw)
+            try:
+                change = f"{float(change_raw):+.2f}%"
+            except (ValueError, TypeError):
+                change = "N/A"
 
             score = overall.get('overall_score', 50)
             recommendation = overall.get('decision_label') or self._decision_label(overall.get('recommendation', 'HOLD'))
@@ -1285,7 +1279,7 @@ Date: {report_date}
                 except (ValueError, TypeError):
                     price_str = str(price)
 
-            md += f"| {symbol} | ${price_str} | {change:+.2f}% | {score:.1f}/100 | {recommendation} | {risk_label} |\n"
+            md += f"| {symbol} | ${price_str} | {change} | {score:.1f}/100 | {recommendation} | {risk_label} |\n"
 
         md += "\n---\n\n## Detailed Analysis\n\n"
 
@@ -1432,37 +1426,40 @@ def main():
 
     args = parser.parse_args()
 
-    analyzer = StockAnalyzer()
+    with redirect_stdout(sys.stderr) if args.format == 'json' else nullcontext():
+        analyzer = StockAnalyzer()
 
-    if args.portfolio:
-        # Analyze portfolio
-        analysis = analyzer.analyze_portfolio()
-        if args.format == 'json':
-            report = json.dumps(analysis, indent=2, default=str)
+        if args.portfolio:
+            # Analyze portfolio
+            analysis = analyzer.analyze_portfolio()
+            if args.format == 'json':
+                report = json.dumps(analysis, indent=2, default=str)
+            else:
+                report = analyzer.engine.generate_report(analysis, format='markdown')
+
+        elif args.watchlist:
+            # Analyze default watchlist from references/watchlist.json
+            watchlist = load_watchlist()
+            report = analyzer.generate_watchlist_report(watchlist, args.format)
+
+        elif args.symbols:
+            # Analyze specified symbols
+            if len(args.symbols) == 1:
+                analysis = analyzer.analyze_symbol(args.symbols[0])
+                report = analyzer.engine.generate_report(analysis, format=args.format)
+            else:
+                report = analyzer.generate_watchlist_report(args.symbols, args.format)
+
         else:
-            report = analyzer.engine.generate_report(analysis, format='markdown')
-
-    elif args.watchlist:
-        # Analyze default watchlist from references/watchlist.json
-        watchlist = load_watchlist()
-        report = analyzer.generate_watchlist_report(watchlist)
-
-    elif args.symbols:
-        # Analyze specified symbols
-        if len(args.symbols) == 1:
-            analysis = analyzer.analyze_symbol(args.symbols[0])
-            report = analyzer.engine.generate_report(analysis, format=args.format)
-        else:
-            report = analyzer.generate_watchlist_report(args.symbols)
-
-    else:
-        # Default: show help
-        parser.print_help()
-        return
+            # Default: show help
+            parser.print_help()
+            return
 
     # Output report
     if args.output:
         analyzer.save_report(report, args.output)
+    elif args.format == "json":
+        print(report)
     else:
         print("\n" + "="*60)
         print("ANALYSIS REPORT")

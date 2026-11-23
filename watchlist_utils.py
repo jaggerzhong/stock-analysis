@@ -27,6 +27,11 @@ def load_watchlist() -> List[str]:
     return [item["symbol"] for item in data.get("watchlist", [])]
 
 
+def _valuation_enabled(item):
+    sector = item.get("sector", "").lower().split()
+    return item.get("valuation_enabled", "etf" not in sector and "index" not in sector)
+
+
 def load_valuation_watchlist() -> List[str]:
     """
     Load symbols that should go through the stock valuation engine.
@@ -36,7 +41,7 @@ def load_valuation_watchlist() -> List[str]:
     return [
         item["symbol"]
         for item in data.get("watchlist", [])
-        if item.get("valuation_enabled", True)
+        if _valuation_enabled(item)
     ]
 
 
@@ -49,7 +54,7 @@ def load_valuation_disabled_symbols() -> set[str]:
     return {
         str(item["symbol"]).upper()
         for item in data.get("watchlist", [])
-        if not item.get("valuation_enabled", True)
+        if not _valuation_enabled(item)
     }
 
 

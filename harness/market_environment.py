@@ -15,6 +15,7 @@ from typing import Any
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
 
+from analysis.analyze import LongbridgeDataFetcher
 from analysis.engine import MarketEnvironmentAnalyzer  # noqa: E402
 
 
@@ -28,6 +29,7 @@ DEFAULT_MARKET_SYMBOLS = [
     "HYG.US",
     "JNK.US",
     "UUP.US",  # US dollar ETF proxy when DXY is unavailable
+    ".VIX.US",
     "VIXM.US",
 ]
 
@@ -163,8 +165,7 @@ def relative_trend(quotes: dict[str, dict[str, Any]], numerator: str, denominato
 
 
 def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str, Any]:
-    market_temp_raw = run_command(["longbridge", "market-temp"])
-    market_temp = parse_market_temp(market_temp_raw)
+    market_temp = dict(LongbridgeDataFetcher.fetch_market_sentiment(market="US"), market="US")
 
     quotes = fetch_quotes(DEFAULT_MARKET_SYMBOLS)
     trend_data: dict[str, Any] = {}
@@ -188,10 +189,10 @@ def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str,
         "dxy_trend": "up" if (quote_change_pct(quotes.get("UUP.US", {})) or 0) > 0 else "down",
         "credit_spread_trend": "narrowing" if (quote_change_pct(quotes.get("HYG.US", {})) or 0) > 0 else "widening",
     }
-    vixm = quote_last(quotes.get("VIXM.US", {}))
+    vix = quote_last(quotes.get(".VIX.US", {}))
 
     assessment = MarketEnvironmentAnalyzer.assess_market_environment(
-        vix=vixm,
+        vix=vix,
         market_sentiment=to_float(market_temp.get("sentiment")),
         market_valuation=to_float(market_temp.get("valuation")),
         breadth_data=breadth_data,
@@ -205,7 +206,7 @@ def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str,
         "market_temp": market_temp,
         "market_quotes": quotes,
         "inputs": {
-            "vix": vixm,
+            "vix": vix,
             "breadth_data": breadth_data,
             "trend_data": trend_data,
             "risk_appetite_data": risk_appetite_data,

@@ -37,6 +37,18 @@ python3 analysis/analyze.py BABA.US NVDA.US TSLA.US
 python3 analysis/analyze.py AAPL.US --format json -o analysis.json
 ```
 
+For per-share valuation ranges, use the valuation entry point. A live run records the New York information date, regular-session quote date, financial period, model inputs, candidates and headline range.
+
+```bash
+python3 harness/generate_valuation.py NVDA.US AAPL.US --output valuation.json
+python3 harness/generate_valuation.py --date YYYY-MM-DD NVDA.US --output replay.json
+python3 harness/value_backtest.py --as-of YYYY-MM-DD
+```
+
+A past date replays an immutable local vintage from `harness/data/valuation-history`. When no vintage covers the requested stocks, report the gap. Keep the capture date distinct from the most recent close. Inspect `candidate_values` and `revision` before explaining any change. A wide disagreement (smaller estimate below 55% of the larger) or missing anchor leaves the automatic range blank. The threshold is a review convention. An interval based on one model is a sensitivity range. For cyclicals compare cash flow at the current point in the cycle with normalized earnings. Record the sign convention for PE percentiles (cheaper than 99% of history corresponds to the 1st percentile).
+
+Keep analyst base and stress ranges on separate rows with explicit EPS, multiples, share/split basis, fiscal period and source. Supply them with `--scenarios PATH` as a JSON list of `symbol, name, as_of, valid_until, fiscal_period, eps_basis, currency, eps, multiple, source, author`; both numeric intervals have two endpoints. Compare the same scenario and share basis across dates. For US equity valuation validation, inspect 6-, 12- and 24-month forward adjusted returns relative to SPY and report pending and missing observations separately. Compare like model versions. For dividend-reinvested returns supply `--total-return-csv PATH` with dated positive total-return indices for each stock and SPY.US.
+
 Use the isolated Serenity-style chokepoint overlay when the user asks about architecture shifts, AI infrastructure, supply-chain bottlenecks, thematic re-rating, or whether the market is misclassifying a company:
 
 ```bash
@@ -57,8 +69,8 @@ For AI infrastructure or capital-expenditure cycle requests, read `references/ai
 Quick data commands are allowed for lightweight user questions:
 
 ```bash
-longbridge market-temp
-longbridge quote SPY.US QQQ.US VIXM.US --format json
+longbridge market-temp US
+longbridge quote SPY.US QQQ.US .VIX.US VIXM.US --format json
 longbridge positions --format json
 python3 -c "from watchlist_utils import load_watchlist; print(' '.join(load_watchlist()))"
 ```
@@ -69,7 +81,7 @@ For a focused stock or crypto support/resistance request, read [references/suppo
 
 For watchlist, portfolio, or buy/sell requests, follow this order:
 
-1. Market regime: sentiment, temperature, valuation, SPY/QQQ, VIXM proxy, major divergences.
+1. Market regime: sentiment, temperature, valuation, SPY/QQQ, spot VIX (.VIX.US), major divergences.
 2. Data quality: quote freshness, k-line availability, financial statement completeness, EPS/FCF reliability.
 3. Business quality: moat, ROIC/WACC, recurring revenue or sector fallback, quality trend.
 4. Value trap detection: FCF, leverage, earnings quality, dividend sustainability, structural risk.

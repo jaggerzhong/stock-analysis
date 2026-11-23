@@ -14,18 +14,18 @@ Three-Layer Valuation Model:
 """
 
 import sys
-import os
 import json
 import re
 import yaml
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from harness.valuation_history import HISTORY, MARKET_TIME, vintage, compare_and_archive, write_json, scenario_values
 from analysis.analyze import StockAnalyzer
-from analysis.engine import ValuationMetricsCalculator
+from analysis.engine import material_valuation_disagreement
 from watchlist_utils import load_valuation_disabled_symbols, load_watchlist
 
 
@@ -97,7 +97,6 @@ def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics
     Try P/S ratio first, then industry PE median as last resort.
     """
     fallback_value = None
-    method = None
 
     # Method 1: P/S ratio (price-to-sales)
     ps_ratio = None
@@ -105,13 +104,12 @@ def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics
     market_cap = None
 
     financial = analysis.get('financial_data', {})
-    ttm = financial.get('ttm', {})
-    quote_details = analysis.get('quote_details', {})
+    ttm = financial.get('ttm_data', {})
 
     if ttm.get('revenue') and ttm.get('revenue') > 0:
         revenue = ttm['revenue']
 
-    market_cap = quote_details.get('market_cap') or analysis.get('market_cap')
+    market_cap = (analysis.get('valuation_inputs') or {}).get('market_cap')
     if market_cap and revenue and revenue > 0:
         ps_ratio = market_cap / revenue
         # Industry-average P/S (conservative estimates)
@@ -120,15 +118,13 @@ def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics
             sales_per_share = revenue / (market_cap / current_price) if market_cap > 0 else 0
             if sales_per_share > 0:
                 fallback_value = sales_per_share * industry_ps
-                method = 'ps_ratio'
 
     # Method 2: Industry PE median from industry_config
     if fallback_value is None or fallback_value <= 0:
         industry_pe = _get_industry_pe_median(analysis.get('symbol', ''), industry_config)
-        eps = analysis.get('financial_data', {}).get('ttm', {}).get('eps')
+        eps = analysis.get('financial_data', {}).get('ttm_data', {}).get('eps')
         if industry_pe and industry_pe > 0 and eps and eps > 0:
             fallback_value = eps * industry_pe
-            method = 'industry_pe'
 
     return fallback_value
 
@@ -144,7 +140,7 @@ def _get_industry_ps_ratio(symbol: str, industry_config: dict) -> float:
         'PLTR': 10.0, 'COIN': 4.0, 'HOOD': 4.0,
         'DUK': 2.0, 'CEG': 2.5,
     }
-    return ps_map.get(clean, 5.0)
+    return ps_map.get(clean)
 
 
 def _get_industry_pe_median(symbol: str, industry_config: dict) -> float:
@@ -162,12 +158,12 @@ def _get_industry_pe_median(symbol: str, industry_config: dict) -> float:
             'BABA': 'Technology', 'COIN': 'Financials', 'HOOD': 'Financials',
             'DUK': 'Utilities', 'CEG': 'Utilities',
         }
-        sector = industry_map.get(clean, 'Technology')
+        sector = industry_map.get(clean)
         if sector in benchmarks:
             return benchmarks[sector].get('median', 16.0)
     except Exception:
         pass
-    return 16.0
+    return None
 
 
 def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_config: dict = None) -> dict:
@@ -196,7 +192,6 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
     symbol = analysis.get('symbol', '')
     current_price = analysis.get('current_price', 0)
     calc_metrics = analysis.get('quote_details', {}).get('calc_index', {})
-    tech = analysis.get('technical_analysis', {})
     moat_data = analysis.get('moat_analysis', {})
 
     # Get premiums from industry config
@@ -225,47 +220,17 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
         # Extract historical median
         pe_median = float(pe_data.get('median', 0)) if pe_data.get('median') else None
 
-        # Extract percentile from description
-        desc = pe_data.get('desc', '')
-        match = re.search(r'比近.*?年.*?(\d+\.\d+)%', desc)
+        # Longbridge reports how often the stock was MORE expensive than today.
+        desc = re.sub(r'<[^>]+>', '', pe_data.get('desc', ''))
+        match = re.search(r'比近.*?年\s*([\d.]+)%\s*的时间(便宜|贵|昂贵)', desc)
         if match:
-            pe_percentile = float(match.group(1))
+            share = float(match[1])
+            pe_percentile = round(100 - share if match[2] == '便宜' else share, 2)
 
-        # Calculate PE-based fair value using mean reversion
-        # PE percentile interpretation:
-        #   - HIGH percentile (>=70): current PE is ABOVE historical median
-        #     → stock is expensive relative to its own PE history
-        #     → if EPS is strong and PE reverts to median, fair value = EPS * pe_median
-        #     → this can make the stock appear "cheap" vs median, but PE is still HIGH
-        #     → RISK: mean reversion may not happen (structural PE change)
-        #   - LOW percentile (<=30): current PE is BELOW historical median
-        #     → stock may be undervalued or earnings declining
-        #     → fair value = EPS * pe_median (mean reversion upside)
-        #   - MID range (30-70): PE is in normal historical range
-        #     → use current price as fair value (no strong signal)
-        if pe_current and pe_median and current_price > 0:
-            eps = current_price / pe_current
-
-            if pe_percentile is not None:
-                if pe_percentile >= 80:
-                    skepticism = 0.80
-                    layer1_value = eps * pe_median * skepticism
-                elif pe_percentile >= 60:
-                    skepticism = 0.88
-                    layer1_value = eps * pe_median * skepticism
-                elif pe_percentile >= 40:
-                    layer1_value = current_price
-                elif pe_percentile >= 20:
-                    layer1_value = eps * pe_median
-                else:
-                    skepticism = 0.85
-                    layer1_value = eps * pe_median * skepticism
-            else:
-                # No percentile data — use median PE as baseline
-                if pe_median and pe_median > 0:
-                    layer1_value = eps * pe_median
-                else:
-                    layer1_value = current_price
+        if pe_current and pe_current > 0 and pe_median and pe_median > 0:
+            reported_eps = analysis.get('financial_data', {}).get('ttm_data', {}).get('eps')
+            eps = current_price / pe_current if reported_eps is None else reported_eps
+            layer1_value = eps * pe_median
 
     # ============================================================
     # LAYER 2: Growth Premium (Industry Trend) - ADDITIVE, not multiplicative
@@ -313,7 +278,8 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
     # ============================================================
     # FALLBACK: P/S ratio or Industry PE median when PE anchor unavailable
     # ============================================================
-    no_pe_anchor = (pe_percentile is None and layer1_value == current_price)
+    no_pe_anchor = not (layer1_value > 0 and pe_current and pe_current > 0 and pe_median and pe_median > 0)
+    core_value_method = 'pe_history_median'
 
     if no_pe_anchor:
         fallback_value = _calculate_fallback_value(analysis, current_price, calc_metrics, industry_config)
@@ -322,16 +288,16 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
             layer2_growth_value = layer1_value * (1 + min(growth_additive, MAX_TOTAL_PREMIUM * 0.6))
             layer3_moat_value = layer1_value * (1 + min(growth_additive + moat_additive, MAX_TOTAL_PREMIUM))
             no_pe_anchor = False
-            core_value_method = 'fallback_ps'
+            core_value_method = 'industry_multiple'
         else:
-            core_value = current_price
-            core_value_method = 'current_price'
+            core_value = None
+            core_value_method = 'unavailable'
 
     if not no_pe_anchor:
         # Weighted average of three layers
-        weight1 = 0.50 if layer1_value != current_price else 0.60
+        weight1 = 0.50
         weight2 = 0.30 if total_premium > 0 else 0.20
-        weight3 = 0.20 if moat_additive > 0 else 0.20
+        weight3 = 0.20
         total_w = weight1 + weight2 + weight3
         weight1 /= total_w
         weight2 /= total_w
@@ -342,7 +308,6 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
             layer2_growth_value * weight2 +
             layer3_moat_value * weight3
         )
-        core_value_method = 'pe_percentile'
         if growth_additive > 0:
             core_value_method += f'+growth{int(growth_additive*100)}%'
         if moat_additive > 0:
@@ -352,17 +317,17 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
         'pe_percentile': pe_percentile,
         'pe_median': pe_median,
         'pe_current': pe_current,
-        'layer1_value': round(layer1_value, 2),
+        'layer1_value': None if no_pe_anchor else round(layer1_value, 2),
         'raw_growth_premium': raw_growth_premium,
         'raw_moat_premium': raw_moat_premium,
         'effective_growth_premium': growth_additive,
         'effective_moat_premium': moat_additive,
         'effective_total_premium': total_premium,
         'layer2_growth_premium': growth_additive,
-        'layer2_growth_value': round(layer2_growth_value, 2),
+        'layer2_growth_value': None if no_pe_anchor else round(layer2_growth_value, 2),
         'layer3_moat_premium': moat_additive,
-        'layer3_moat_value': round(layer3_moat_value, 2),
-        'core_value': round(core_value, 2),
+        'layer3_moat_value': None if no_pe_anchor else round(layer3_moat_value, 2),
+        'core_value': round(core_value, 2) if core_value is not None else None,
         'core_value_method': core_value_method,
         'no_pe_anchor': no_pe_anchor,
         'moat_width': moat_width,
@@ -444,48 +409,13 @@ def _build_three_layer_range(value_data: dict, current_price: float, source: str
 def _low_confidence_dcf_reason(symbol: str, analysis: dict, value_data: dict,
                                dcf_result: dict, shiller_result: dict,
                                current_price: float) -> Optional[str]:
-    """
-    Flag DCF-only values that are likely distorted by temporarily weak FCF.
-
-    The harness used to promote any available DCF to the primary anchor. When
-    Shiller/CAPE is missing, that can make one noisy trailing FCF number dominate
-    the whole report. This gate keeps DCF as evidence, but falls back to the
-    PE/growth/moat anchor when DCF is both single-model and far below other
-    valuation references.
-    """
-    if not dcf_result or shiller_result or current_price <= 0:
+    """Flag large differences in either direction against the unadjusted multiple anchor."""
+    if not dcf_result or shiller_result or value_data.get('no_pe_anchor'):
         return None
-
-    dcf_value = dcf_result.get('dcf_value')
-    if not dcf_value or dcf_value <= 0:
-        return None
-
-    valuation = analysis.get('valuation_analysis', {}) or {}
-    financial = analysis.get('financial_data', {}) or {}
-    warnings = (financial.get('data_quality', {}) or {}).get('warnings', []) or []
-    graham_value = valuation.get('graham_intrinsic_value')
-    layer1_value = value_data.get('layer1_value')
-    p_fcf = valuation.get('p_fcf_ratio')
-    fcf_yield = valuation.get('fcf_yield')
-
-    reference_values = [
-        value for value in (layer1_value, graham_value, current_price)
-        if isinstance(value, (int, float)) and value > 0
-    ]
-    strongest_reference = max(reference_values) if reference_values else current_price
-    far_below_references = dcf_value < strongest_reference * 0.55
-    weak_fcf_signal = (
-        any('FCF qf-sum' in str(w) for w in warnings)
-        or (p_fcf is not None and p_fcf > 50)
-        or (fcf_yield is not None and fcf_yield < 0.02)
-    )
-
-    if far_below_references and (weak_fcf_signal or _is_stable_sector(symbol)):
-        return (
-            f"dcf_only_low_confidence: dcf=${dcf_value:.2f}, "
-            f"reference=${strongest_reference:.2f}, p_fcf={p_fcf}, fcf_yield={fcf_yield}"
-        )
-
+    reference = value_data.get('layer1_value')
+    dcf = dcf_result.get('dcf_value')
+    if reference and dcf and min(reference, dcf) > 0 and min(reference, dcf) / max(reference, dcf) < 0.55:
+        return f'dcf_only_low_confidence: DCF={dcf:.2f}, independent multiple={reference:.2f}'
     return None
 
 
@@ -684,6 +614,10 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
     Returns:
         Value assessment dict
     """
+    if date_str != datetime.now(MARKET_TIME).date().isoformat():
+        return vintage(HISTORY, date_str, watchlist)
+    if watchlist is None:
+        watchlist = load_watchlist()
     analyzer = StockAnalyzer()
     assessments = []
     valuation_disabled = load_valuation_disabled_symbols()
@@ -700,7 +634,7 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
 
             current_price = analysis.get('current_price', 0)
             if not current_price:
-                continue
+                raise ValueError('missing price')
 
             # Fetch valuation data (PE percentile, historical range)
             print("Fetching valuation data...")
@@ -719,15 +653,35 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
                 symbol, analysis, value_data, dcf_result, shiller_result, current_price
             )
 
-            # Use DCF+Shiller composite as primary core value when available
-            if suppressed_dcf_reason:
-                core_value, valuation_lower, valuation_upper, core_value_source, valuation_range = _build_three_layer_range(
-                    value_data,
-                    current_price,
-                    source=f"{value_data.get('core_value_method', 'three_layer')}_dcf_low_confidence",
-                    suppressed_reason=suppressed_dcf_reason,
-                    original_range=valuation_range,
-                )
+            # Surface both sides of a material disagreement, including CAPE vs DCF.
+            anchors = {}
+            if not value_data['no_pe_anchor']:
+                anchors['multiple'] = core_value_layer
+            if dcf_result:
+                anchors['dcf'] = dcf_result['dcf_value']
+            if shiller_result:
+                anchors['cape'] = shiller_result['shiller_intrinsic_mid']
+            disagreement = material_valuation_disagreement(anchors.values())
+            provenance = {
+                'inputs': analysis.get('valuation_inputs', {}),
+                'financial_period': analysis.get('financial_data', {}).get('latest_period'),
+                'price_date': analysis['quote_details'].get('price_date'),
+                'change_pct': analysis['quote_details'].get('change_rate'),
+                'models': {'dcf': dcf_result, 'cape': shiller_result, 'multiple': value_data if 'multiple' in anchors else None},
+                'candidate_values': anchors,
+                'model_count': len(anchors),
+            }
+            missing_cpi = provenance['inputs'].get('cape_input_gap')
+            if not anchors or disagreement or suppressed_dcf_reason or missing_cpi:
+                status = 'model_disagreement' if anchors and not missing_cpi else 'insufficient_data'
+                assessments.append({
+                    'symbol': symbol, 'current_price': current_price, 'core_value': None,
+                    'core_value_source': status, 'action': 'HOLD', 'status': status,
+                    'valuation_range': {}, 'deviation_pct': None, **provenance,
+                    'data_quality_clean': analysis.get('financial_data', {}).get('data_quality', {}).get('is_clean', False),
+                    'data_quality_warnings': analysis.get('financial_data', {}).get('data_quality', {}).get('warnings', []),
+                })
+                continue
             elif valuation_range and valuation_range.get('valuation_mid'):
                 core_value = valuation_range['valuation_mid']
                 valuation_lower = valuation_range.get('valuation_lower', core_value * 0.8)
@@ -801,20 +755,24 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
             financial_data = analysis.get('financial_data', {})
             data_quality = financial_data.get('data_quality', {})
             dq_warnings = data_quality.get('warnings', [])
-            dq_is_clean = data_quality.get('is_clean', True)
+            dq_is_clean = data_quality.get('is_clean', False)
 
             if not dq_is_clean and deviation['action'] in ('GET_ON_BOARD', 'BUY', 'BUY_SMALL'):
                 deviation['action'] = 'HOLD'
                 deviation['status'] = 'data_warning'
 
+            if len(anchors) == 1 and deviation['action'] in ('GET_ON_BOARD', 'BUY', 'BUY_SMALL'):
+                deviation['action'] = 'HOLD'
+
             # Format PE percentile for display
-            pe_pct_display = f"{value_data['pe_percentile']:.0f}%" if value_data['pe_percentile'] else 'N/A'
+            pe_pct_display = f"{value_data['pe_percentile']:.0f}%" if value_data['pe_percentile'] is not None else 'N/A'
 
             # Build assessment with three-layer + DCF/Shiller details
             assessment = {
+                **provenance,
                 'symbol': symbol,
                 'current_price': round(current_price, 2),
-                'core_value': round(core_value, 2),
+                'core_value': round(core_value, 2) if core_value is not None else None,
                 'core_value_source': core_value_source,
                 'value_methods': value_data['core_value_method'],
                 'deviation_pct': deviation['deviation_pct'],
@@ -867,9 +825,7 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
             dq_flag = ' ⚠️' if not dq_is_clean else ''
 
             # Build three-layer + DCF/Shiller display
-            if value_data.get('no_pe_anchor') and core_value_source != 'dcf_shiller':
-                layer_info = "⚠️ No PE anchor — core value = current price (growth premiums suspended)"
-            elif core_value_source in ('dcf_shiller', 'dcf', 'shiller'):
+            if core_value_source in ('dcf_shiller', 'dcf', 'shiller'):
                 vr = valuation_range or {}
                 dcv = dcf_result
                 label = 'DCF+Shiller' if core_value_source == 'dcf_shiller' else core_value_source.upper()
@@ -895,16 +851,21 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
 
         except Exception as e:
             print(f"  ⚠️  Failed to assess {symbol}: {e}", file=sys.stderr)
-            continue
+            assessments.append({'symbol': symbol, 'status': 'data_error', 'error': str(e),
+                                'action': 'HOLD', 'core_value': None, 'valuation_range': {},
+                                'data_quality_clean': False, 'deviation_pct': None})
 
     # Sort by deviation (most undervalued first)
-    assessments.sort(key=lambda x: x['deviation_pct'])
+    assessments.sort(key=lambda x: (x['deviation_pct'] is None, x['deviation_pct']))
 
     return {
         'date': date_str,
-        'assessment_date': datetime.now().isoformat(),
-        'engine_version': '3.2.0-dcf-shiller',
-        'philosophy': 'Value investing: DCF+Shiller composite (55/45), Graham reference-only, three-layer fallback',
+        'requested_symbols': watchlist,
+        'skipped_symbols': [s for s in watchlist if s.upper() in valuation_disabled],
+        'assessment_date': datetime.now().astimezone().isoformat(),
+        'engine_version': '4.2-point-in-time',
+        'information_timezone': 'America/New_York',
+        'philosophy': 'Available independent models; material disagreement requires review',
         'watchlist_assessments': assessments,
     }
 
@@ -912,20 +873,32 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
 def main():
     import argparse
     parser = argparse.ArgumentParser(description='Stock Value Assessment Tool')
-    parser.add_argument('--date', default=datetime.now().strftime('%Y-%m-%d'))
+    parser.add_argument('--date', default=datetime.now(MARKET_TIME).date().isoformat())
+    parser.add_argument('--scenarios', type=Path, help='Explicit dated analyst EPS/multiple assumptions (JSON list)')
     parser.add_argument('--output', '-o', help='Output JSON file path')
     parser.add_argument('symbols', nargs='*', default=None)
     args = parser.parse_args()
 
     print("=" * 70)
-    print("VALUE ASSESSMENT ENGINE v3.2.0 (DCF+Shiller Composite)")
+    print("VALUE ASSESSMENT ENGINE v4")
     print("=" * 70)
-    print("Philosophy: DCF 55% + Shiller P/E 45%, Graham reference-only, three-layer fallback")
+    print("Independent valuation candidates and dated research scenarios")
     print("-" * 70)
 
-    symbols = args.symbols if args.symbols else load_watchlist()
+    symbols = [s.upper() for s in args.symbols] or None
 
-    result = generate_value_assessment(args.date, symbols)
+    live = args.date == datetime.now(MARKET_TIME).date().isoformat()
+    if not live and args.scenarios:
+        parser.error('Historical runs replay the scenarios recorded in the requested vintage')
+    try:
+        result = generate_value_assessment(args.date, symbols)
+        if live:
+            entries = json.loads(args.scenarios.read_text()) if args.scenarios else []
+            for row in result['watchlist_assessments']:
+                row['research_scenarios'] = scenario_values(entries, row['symbol'], args.date)
+            compare_and_archive(result)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     print("-" * 70)
     print(f"\n📊 Summary ({len(result['watchlist_assessments'])} stocks assessed)")
@@ -950,12 +923,8 @@ def main():
         for a in wait:
             print(f"   {a['symbol']}: {a['deviation_pct']:+.1f}% vs core value")
 
-    output = json.dumps(result, indent=2)
-
     if args.output:
-        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-        with open(args.output, 'w') as f:
-            f.write(output)
+        write_json(args.output, result)
         print(f"\n💾 Assessment saved to: {args.output}")
 
 

@@ -105,7 +105,7 @@ echo "====================================="
 # Step 1: Get market sentiment
 echo "1. Fetching market sentiment..."
 MARKET_SENTIMENT_FILE="$DAILY_REPORTS_DIR/market-temp-$TODAY.txt"
-run_capture_command market_sentiment "$MARKET_SENTIMENT_FILE" longbridge market-temp || true
+run_capture_command market_sentiment "$MARKET_SENTIMENT_FILE" longbridge market-temp US || true
 MARKET_SENTIMENT=$(cat "$MARKET_SENTIMENT_FILE" 2>/dev/null)
 [ -n "$MARKET_SENTIMENT" ] || MARKET_SENTIMENT="N/A"
 echo "Market sentiment: $MARKET_SENTIMENT"
@@ -161,7 +161,7 @@ run_artifact_command market_environment "$MARKET_ENV_FILE" python3 "$SCRIPT_DIR/
 echo "6. Generating value assessment..."
 PREDICTION_FILE="$PREDICTIONS_DIR/assessment-$TODAY.json"
 
-run_artifact_command valuation "$PREDICTION_FILE" python3 "$SCRIPT_DIR/generate_valuation.py" --date "$TODAY" --output "$PREDICTION_FILE" || {
+run_artifact_command valuation "$PREDICTION_FILE" python3 "$SCRIPT_DIR/generate_valuation.py" --output "$PREDICTION_FILE" || {
     echo "Warning: Valuation generation failed, using fallback"
     echo "{}" > "$PREDICTION_FILE"
 }
@@ -217,17 +217,17 @@ try:
             v = a.get('valuation_range', {}) or {}
             lo = v.get('valuation_lower', '')
             hi = v.get('valuation_upper', '')
-            cv = a.get('core_value', '')
+            cv = a.get('core_value') or ''
             src = a.get('core_value_source', '')
             act = a.get('action', '')
-            dev = a.get('deviation_pct', '')
+            dev = a.get('deviation_pct') if a.get('deviation_pct') is not None else ''
             ts = a.get('value_trap_score', 0)
             mw = a.get('moat_width', 'None')
             # Format: lower|upper|core|source|action|deviation|trap_score|moat
             print(f'{lo}|{hi}|{cv}|{src}|{act}|{dev}|{ts}|{mw}')
             sys.exit(0)
     print('|||||||')
-except:
+except Exception:
     print('|||||||')
 " 2>/dev/null
     else

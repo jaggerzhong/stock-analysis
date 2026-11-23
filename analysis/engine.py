@@ -222,6 +222,9 @@ class StockData:
     # Valuation metrics
     book_value_per_share: Optional[float] = None  # Book value per share
 
+    net_debt: Optional[float] = None
+    real_eps_history: Optional[List[float]] = None
+
     def __post_init__(self):
         """Validate and set defaults"""
         if self.current_price is None and self.prices:
@@ -1199,6 +1202,10 @@ class RiskMetricsCalculator:
         }
 
 
+def material_valuation_disagreement(values):
+    return len(values) > 1 and min(values) < 0.55 * max(values)
+
+
 class ValuationMetricsCalculator:
     """Calculate valuation metrics for stocks"""
 
@@ -1487,7 +1494,7 @@ class ValuationMetricsCalculator:
         Returns:
             Dict with dcf_value (base), dcf_upper (optimistic), dcf_lower (conservative)
         """
-        if current_fcf <= 0 or shares_outstanding <= 0 or wacc <= 0:
+        if current_fcf <= 0 or shares_outstanding <= 0 or wacc * 0.95 <= max(0, terminal_growth_rate):
             return None
 
         def _dcf(fcf, g_high, g_trans, g_term, r):
@@ -1499,8 +1506,8 @@ class ValuationMetricsCalculator:
                 pv_high += cf / (1 + r) ** year
             terminal_cf = cf
             for year in range(1, years_transition + 1):
-                blend = year / years_transition
-                g = g_high * (1 - blend) + g_term * blend
+                blend = (year - 1) / years_transition
+                g = g_trans * (1 - blend) + g_term * blend
                 terminal_cf *= (1 + g)
                 pv_transition += terminal_cf / (1 + r) ** (years_high + year)
             terminal_value = terminal_cf * (1 + g_term) / (r - g_term)
@@ -1545,18 +1552,16 @@ class ValuationMetricsCalculator:
         Returns:
             Dict with shiller_pe, shiller_intrinsic_lower/mid/upper, cape_percentile
         """
-        if not historical_eps_list or len(historical_eps_list) < 3 or current_eps <= 0:
+        if not historical_eps_list or len(historical_eps_list) != 10:
             return None
 
         cape_lower, cape_upper = fair_cape_range
         cape_mid = (cape_lower + cape_upper) / 2
 
-        normalized_eps = sum(historical_eps_list) / len(historical_eps_list)
-
-        inflation_adjusted_eps = normalized_eps * 1.0
-        if len(historical_eps_list) >= 5:
-            recent_avg = sum(historical_eps_list[-3:]) / 3
-            inflation_adjusted_eps = (normalized_eps + recent_avg) / 2
+        # Inputs are split-comparable annual EPS, expressed in current purchasing power.
+        inflation_adjusted_eps = statistics.mean(historical_eps_list)
+        if inflation_adjusted_eps <= 0:
+            return None
 
         shiller_pe = current_price / inflation_adjusted_eps if inflation_adjusted_eps > 0 else None
 
@@ -1579,7 +1584,8 @@ class ValuationMetricsCalculator:
             'shiller_intrinsic_mid': round(intrinsic_mid, 2),
             'shiller_intrinsic_upper': round(intrinsic_upper, 2),
             'normalized_eps': round(inflation_adjusted_eps, 4),
-            'cape_percentile': round(cape_percentile, 1) if cape_percentile is not None else None,
+            'cape_range_position_pct': round(cape_percentile, 1) if cape_percentile is not None else None,
+            'multiple_assumptions': list(fair_cape_range),
         }
 
     @staticmethod
@@ -1626,24 +1632,24 @@ class ValuationMetricsCalculator:
             shiller_lower = shiller_result['shiller_intrinsic_lower']
             shiller_mid = shiller_result['shiller_intrinsic_mid']
             shiller_upper = shiller_result['shiller_intrinsic_upper']
-            w = SHILLER_WEIGHT if total_weight == 0 else SHILLER_WEIGHT / (total_weight + SHILLER_WEIGHT) * (total_weight + SHILLER_WEIGHT)
-            if dcf_available:
-                w = SHILLER_WEIGHT
-            else:
-                w = 1.0
+            w = SHILLER_WEIGHT
             lower_components['shiller'] = shiller_lower * w
             mid_components['shiller'] = shiller_mid * w
             upper_components['shiller'] = shiller_upper * w
-            total_weight += w if not dcf_available else SHILLER_WEIGHT
+            total_weight += w
 
-        if total_weight == 0:
+        disagreement = material_valuation_disagreement([
+            mid for mid in (dcf_result and dcf_result.get('dcf_value'),
+                            shiller_result and shiller_result.get('shiller_intrinsic_mid')) if mid is not None
+        ])
+        if total_weight == 0 or disagreement:
             return {
                 'valuation_lower': None,
                 'valuation_mid': None,
                 'valuation_upper': None,
                 'margin_of_safety': None,
-                'price_vs_range': 'No data',
-                'models': {},
+                'price_vs_range': 'Model disagreement' if disagreement else 'No data',
+                'models': {'dcf': dcf_result, 'shiller': shiller_result} if disagreement else {},
                 'graham_reference': None,
             }
 
@@ -1698,7 +1704,7 @@ class ValuationMetricsCalculator:
                 'shiller': shiller_result if shiller_available else None,
             },
             'graham_reference': graham_reference,
-            'weights': {'dcf': DCF_WEIGHT, 'shiller': SHILLER_WEIGHT} if dcf_available and shiller_available else {'available': total_weight},
+            'weights': {'dcf': DCF_WEIGHT, 'shiller': SHILLER_WEIGHT} if dcf_available and shiller_available else {'dcf': 1.0} if dcf_available else {'shiller': 1.0},
         }
 
     @staticmethod
@@ -1782,7 +1788,7 @@ class ValuationMetricsCalculator:
             getattr(stock_data, 'shares_outstanding', None) and getattr(stock_data, 'shares_outstanding', None) > 0):
             fcf = stock_data.free_cash_flow
             shares = getattr(stock_data, 'shares_outstanding', None)
-            growth = stock_data.estimated_growth or 0.08
+            growth = stock_data.estimated_growth if stock_data.estimated_growth is not None else 0.08
             growth_capped = min(growth, 0.20)
 
             wacc_params = get_config('value_trap', 'wacc_params', default={
@@ -1793,24 +1799,18 @@ class ValuationMetricsCalculator:
             market_prem = wacc_params.get('market_risk_premium', 0.06)
             beta = getattr(stock_data, 'beta', None) or 1.0
             cost_of_equity = risk_free + beta * market_prem
-            equity = stock_data.shareholders_equity or 1
-            debt = stock_data.total_debt or 0
-            total_cap = equity + debt if (equity + debt) > 0 else 1
-            equity_w = equity / total_cap
-            debt_w = 1 - equity_w
-            cost_debt = wacc_params.get('default_cost_of_debt', 0.055)
-            tax_rate = wacc_params.get('default_tax_rate', 0.25)
-            wacc = cost_of_equity * equity_w + cost_debt * (1 - tax_rate) * debt_w
-            wacc = max(wacc, 0.06)
-
-            net_debt = (stock_data.total_debt or 0) - (stock_data.cash or 0)
-
+            # CFO less capex is after interest. Model flat net borrowing and discount
+            # this equity cash flow at the cost of equity, with no second debt deduction.
             dcf_result = ValuationMetricsCalculator.calculate_dcf_intrinsic_value(
                 current_fcf=fcf, shares_outstanding=shares,
                 growth_rate_high=growth_capped, years_high=5,
                 growth_rate_transition=growth_capped * 0.5, years_transition=5,
-                terminal_growth_rate=0.025, wacc=wacc, net_debt=net_debt
+                terminal_growth_rate=0.025, wacc=cost_of_equity, net_debt=0
             )
+            if dcf_result:
+                dcf_result['discount_rate_basis'] = 'cost_of_equity'
+                dcf_result['cash_flow_basis'] = 'CFO less capex, zero net borrowing'
+                dcf_result['cost_of_equity'] = dcf_result.pop('wacc_used')
             analysis['dcf_result'] = dcf_result
             if dcf_result and dcf_result.get('dcf_value'):
                 dcf_mos = (dcf_result['dcf_value'] - stock_data.current_price) / dcf_result['dcf_value']
@@ -1818,18 +1818,19 @@ class ValuationMetricsCalculator:
 
         # Calculate Shiller P/E intrinsic value (CORE — 45% of composite)
         sector_benchmarks = _get_sector_pe_benchmarks()
-        sector = stock_data.sector or 'Technology'
+        aliases = {'Consumer Cyclical': 'Consumer Discretionary', 'Financial Services': 'Financials',
+                   'Basic Materials': 'Materials', 'Consumer Defensive': 'Consumer Staples'}
+        sector = aliases.get(stock_data.sector, stock_data.sector or 'Unknown')
         sector_data = sector_benchmarks.get(sector, sector_benchmarks.get(sector.replace('_', ' '), {}))
         fair_cape_lower = sector_data.get('cheap', 15) if sector_data else 15
         fair_cape_upper = sector_data.get('expensive', 25) if sector_data else 25
         fair_cape_range = (float(fair_cape_lower), float(fair_cape_upper))
 
         shiller_result = None
-        if stock_data.eps and stock_data.current_price and stock_data.eps > 0:
-            normalized_eps = stock_data.eps
+        if stock_data.real_eps_history and stock_data.current_price:
             shiller_result = ValuationMetricsCalculator.calculate_shiller_pe_intrinsic_value(
                 current_eps=stock_data.eps,
-                historical_eps_list=[stock_data.eps],
+                historical_eps_list=stock_data.real_eps_history or [],
                 current_price=stock_data.current_price,
                 fair_cape_range=fair_cape_range
             )
