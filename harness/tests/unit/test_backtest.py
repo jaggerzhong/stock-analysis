@@ -226,8 +226,12 @@ class TestBacktest:
     # Test: Backtest Report Generation
     # ==========================================
     
-    def test_generate_backtest_report(self, backtest, sample_prediction, sample_actual_quotes):
+    def test_generate_backtest_report(self, backtest, sample_prediction, sample_actual_quotes, tmp_path):
         """Test backtest report generation"""
+        backtest.predictions_dir = backtest.daily_reports_dir = tmp_path
+        backtest.backtests_dir = backtest.metrics_dir = tmp_path
+        (tmp_path / "prediction-2026-04-20.json").write_text(json.dumps(sample_prediction))
+        (tmp_path / "quotes-2026-04-21.json").write_text(json.dumps(sample_actual_quotes))
         report = backtest.generate_backtest_report(
             "2026-04-20",
             "2026-04-21"
