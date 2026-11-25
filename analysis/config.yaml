@@ -28,6 +28,7 @@ risk:
     low: 0.01
 
 valuation:
+  cyclical_fcf_symbols: [SNDK.US, WDC.US, MU.US, SBSW.US, COIN.US]
   weights:
     dcf: 0.25
     shiller: 0.25

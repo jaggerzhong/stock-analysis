@@ -91,13 +91,11 @@ def _get_moat_override(symbol: str) -> dict:
     return None
 
 
-def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics: dict, industry_config: dict) -> float:
+def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics: dict, industry_config: dict) -> tuple:
     """
     Calculate fallback value when PE anchor is unavailable.
     Try P/S ratio first, then industry PE median as last resort.
     """
-    fallback_value = None
-
     # Method 1: P/S ratio (price-to-sales)
     ps_ratio = None
     revenue = None
@@ -117,16 +115,14 @@ def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics
         if industry_ps and industry_ps > 0 and ps_ratio and ps_ratio > 0:
             sales_per_share = revenue / (market_cap / current_price) if market_cap > 0 else 0
             if sales_per_share > 0:
-                fallback_value = sales_per_share * industry_ps
+                return sales_per_share * industry_ps, 'sales'
 
     # Method 2: Industry PE median from industry_config
-    if fallback_value is None or fallback_value <= 0:
-        industry_pe = _get_industry_pe_median(analysis.get('symbol', ''), industry_config)
-        eps = analysis.get('financial_data', {}).get('ttm_data', {}).get('eps')
-        if industry_pe and industry_pe > 0 and eps and eps > 0:
-            fallback_value = eps * industry_pe
-
-    return fallback_value
+    industry_pe = _get_industry_pe_median(analysis.get('symbol', ''), industry_config)
+    eps = ttm.get('eps')
+    if industry_pe and industry_pe > 0 and eps and eps > 0:
+        return eps * industry_pe, 'earnings'
+    return None, None
 
 
 def _get_industry_ps_ratio(symbol: str, industry_config: dict) -> float:
@@ -229,8 +225,7 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
 
         if pe_current and pe_current > 0 and pe_median and pe_median > 0:
             reported_eps = analysis.get('financial_data', {}).get('ttm_data', {}).get('eps')
-            eps = current_price / pe_current if reported_eps is None else reported_eps
-            layer1_value = eps * pe_median
+            layer1_value = reported_eps * pe_median if reported_eps is not None else 0
 
     # ============================================================
     # LAYER 2: Growth Premium (Industry Trend) - ADDITIVE, not multiplicative
@@ -279,10 +274,11 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
     # FALLBACK: P/S ratio or Industry PE median when PE anchor unavailable
     # ============================================================
     no_pe_anchor = not (layer1_value > 0 and pe_current and pe_current > 0 and pe_median and pe_median > 0)
+    multiple_family = 'earnings'
     core_value_method = 'pe_history_median'
 
     if no_pe_anchor:
-        fallback_value = _calculate_fallback_value(analysis, current_price, calc_metrics, industry_config)
+        fallback_value, multiple_family = _calculate_fallback_value(analysis, current_price, calc_metrics, industry_config)
         if fallback_value and fallback_value > 0:
             layer1_value = fallback_value
             layer2_growth_value = layer1_value * (1 + min(growth_additive, MAX_TOTAL_PREMIUM * 0.6))
@@ -329,6 +325,7 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
         'layer3_moat_value': None if no_pe_anchor else round(layer3_moat_value, 2),
         'core_value': round(core_value, 2) if core_value is not None else None,
         'core_value_method': core_value_method,
+        'multiple_family': multiple_family,
         'no_pe_anchor': no_pe_anchor,
         'moat_width': moat_width,
         'moat_score': moat_score,
@@ -670,10 +667,17 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
                 'models': {'dcf': dcf_result, 'cape': shiller_result, 'multiple': value_data if 'multiple' in anchors else None},
                 'candidate_values': anchors,
                 'model_count': len(anchors),
+                'pricing_models': [], 'cross_check_models': list(anchors),
+                'independent_pricing_families': [], 'pricing_model_count': 0,
+                'model_diagnostics': {'dcf': valuation_analysis.get('dcf_diagnostics'),
+                                      'cape': valuation_analysis.get('cape_diagnostics')},
+                'filing_check': analysis.get('financial_data', {}).get('filing_check'),
             }
-            missing_cpi = provenance['inputs'].get('cape_input_gap')
-            if not anchors or disagreement or suppressed_dcf_reason or missing_cpi:
-                status = 'model_disagreement' if anchors and not missing_cpi else 'insufficient_data'
+            cycle_sensitive = (valuation_analysis.get('dcf_diagnostics') or {}).get('cycle_sensitive')
+            if not anchors or disagreement or suppressed_dcf_reason or cycle_sensitive:
+                status = 'model_disagreement' if anchors else 'insufficient_data'
+                if cycle_sensitive:
+                    status = 'cycle_sensitive'
                 assessments.append({
                     'symbol': symbol, 'current_price': current_price, 'core_value': None,
                     'core_value_source': status, 'action': 'HOLD', 'status': status,
@@ -699,6 +703,15 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
                 core_value, valuation_lower, valuation_upper, core_value_source, valuation_range = _build_three_layer_range(
                     value_data, current_price
                 )
+
+            if valuation_range.get('models'):
+                pricing = [name for key, name in [('dcf', 'dcf'), ('shiller', 'cape')]
+                           if valuation_range['models'].get(key)]
+            else:
+                pricing = ['multiple']
+            families = {'dcf': 'cash_flow', 'cape': 'earnings', 'multiple': value_data['multiple_family']}
+            provenance.update(pricing_models=pricing, cross_check_models=[a for a in anchors if a not in pricing],
+                              independent_pricing_families=sorted({families[a] for a in pricing}), pricing_model_count=len(pricing))
 
             # Calculate deviation using PE percentile + premiums
             deviation = calculate_value_deviation(
@@ -761,7 +774,7 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
                 deviation['action'] = 'HOLD'
                 deviation['status'] = 'data_warning'
 
-            if len(anchors) == 1 and deviation['action'] in ('GET_ON_BOARD', 'BUY', 'BUY_SMALL'):
+            if len(provenance['independent_pricing_families']) < 2 and deviation['action'] in ('GET_ON_BOARD', 'BUY', 'BUY_SMALL'):
                 deviation['action'] = 'HOLD'
 
             # Format PE percentile for display
@@ -771,7 +784,7 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
             assessment = {
                 **provenance,
                 'symbol': symbol,
-                'current_price': round(current_price, 2),
+                'current_price': current_price,
                 'core_value': round(core_value, 2) if core_value is not None else None,
                 'core_value_source': core_value_source,
                 'value_methods': value_data['core_value_method'],
@@ -863,7 +876,7 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
         'requested_symbols': watchlist,
         'skipped_symbols': [s for s in watchlist if s.upper() in valuation_disabled],
         'assessment_date': datetime.now().astimezone().isoformat(),
-        'engine_version': '4.2-point-in-time',
+        'engine_version': '5.0-cycle-calibrated',
         'information_timezone': 'America/New_York',
         'philosophy': 'Available independent models; material disagreement requires review',
         'watchlist_assessments': assessments,
@@ -880,7 +893,7 @@ def main():
     args = parser.parse_args()
 
     print("=" * 70)
-    print("VALUE ASSESSMENT ENGINE v4")
+    print("VALUE ASSESSMENT ENGINE v5")
     print("=" * 70)
     print("Independent valuation candidates and dated research scenarios")
     print("-" * 70)

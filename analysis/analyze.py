@@ -13,6 +13,7 @@ import argparse
 import time
 import hashlib
 import tempfile
+import math
 import csv
 import re
 from functools import lru_cache
@@ -24,6 +25,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Any, Union
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
 from watchlist_utils import load_watchlist, load_watchlist_full
 
 from analysis.engine import (
@@ -87,6 +89,53 @@ def real_annual_eps(observations, cpi):
         except (KeyError, ValueError, TypeError, OverflowError):
             return []
     return adjusted
+
+
+def annual_free_cash_flows(accounts):
+    """Pair audited operating cash flow and capex for consecutive fiscal years, newest first."""
+    fields = {a['field']: a for a in accounts if a.get('field') in ('NetOperateCashFlow', 'CapEx')}
+    if len(fields) != 2:
+        return []
+    operating, capital = fields['NetOperateCashFlow'], fields['CapEx']
+    currencies = [re.search(r'[(]([A-Z]{3})[)]', a.get('name', '')) for a in (operating, capital)]
+    if not all(currencies) or currencies[0][1] != currencies[1][1]:
+        return []
+    series = [{r.get('period'): r for r in account.get('values', [])}
+              for account in (operating, capital)]
+    years = [int(p[3:]) for rows in series for p in rows if p and re.fullmatch(r'FY [0-9]{4}', p)]
+    if not years:
+        return []
+    latest = max(years)
+    result = []
+    for year in range(latest, latest - 5, -1):
+        try:
+            cfo, capex = [rows[f'FY {year}'] for rows in series]
+            if not cfo.get('fp_end') or cfo['fp_end'] != capex.get('fp_end'):
+                break
+            amount = float(cfo['value']) - abs(float(capex['value']))
+            if not math.isfinite(amount):
+                break
+        except (ValueError, KeyError, TypeError):
+            break
+        result.append(dict(year=year, value=amount, currency=currencies[0][1]))
+    return result
+
+
+def periodic_filing(output):
+    try:
+        rows = json.loads(output or '')
+    except ValueError:
+        rows = None
+    if not isinstance(rows, list):
+        return {'status': 'lookup_unavailable'}
+    for row in sorted(rows, key=lambda item: item.get('publish_at', ''), reverse=True):
+        name = row.get('file_name', '')
+        forms = ('10-Q', '10-K', '20-F', '40-F')
+        if '(Filer)' in name and any(name.startswith(form + ' - ') or name.endswith(' - ' + form) for form in forms):
+            urls = [u for u in row.get('file_urls', []) if u.startswith('https://www.sec.gov/Archives/')]
+            if urls:
+                return dict(status='filing_found_statements_unparsed', title=name, published=row.get('publish_at'), url=urls[0])
+    return {'status': 'no_periodic_filing_in_results'}
 
 
 class DataCache:
@@ -410,7 +459,7 @@ class LongbridgeDataFetcher:
             }
         """
         if cache:
-            cached = cache.get('financials', symbol)
+            cached = cache.get('financials_v5', symbol)
             if cached:
                 try:
                     return json.loads(cached)
@@ -434,10 +483,11 @@ class LongbridgeDataFetcher:
         raw_qf = _fetch_raw('qf')
         raw_af = _fetch_raw('af')
 
-        if not raw_qf and not raw_af:
-            return {}
-
         result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af)
+
+        if symbol.endswith('.US') and all(v is None for v in result['ttm_data'].values()):
+            result['filing_check'] = periodic_filing(LongbridgeDataFetcher.run_command(
+                ['longbridge', 'filing', symbol, '--count', '100', '--format', 'json']))
 
         # Run data quality validation before returning
         result['data_quality'] = LongbridgeDataFetcher._validate_financial_data(
@@ -445,7 +495,7 @@ class LongbridgeDataFetcher:
         )
 
         if cache and result:
-            cache.set('financials', symbol, json.dumps(result))
+            cache.set('financials_v5', symbol, json.dumps(result))
 
         return result
 
@@ -636,6 +686,7 @@ class LongbridgeDataFetcher:
             'ttm_data': ttm_data,
             'latest_period': latest_period,
             'annual_eps': annual_rows,
+            'annual_fcf': annual_free_cash_flows(_get_accounts(raw_af or {}, 'CF')),
             'eps_currency': eps_currency[1] if eps_currency else None,
         }
 
@@ -707,7 +758,13 @@ class LongbridgeDataFetcher:
                 }
                 warnings.append('Revenue is negative — data may be corrupted')
 
-        is_clean = not has_error
+        for field, source in [('free_cash_flow', ttm), ('cash', result.get('bs_data', {})),
+                              ('net_debt', result.get('bs_data', {}))]:
+            present = source.get(field) is not None
+            checks[field] = {'passed': present, 'severity': 'warn', 'detail': field}
+            if not present:
+                warnings.append(f'Missing statement input: {field}')
+        is_clean = not has_error and not warnings
         return {'is_clean': is_clean, 'warnings': warnings, 'checks': checks}
 
     @staticmethod
@@ -879,6 +936,8 @@ class StockAnalyzer:
             estimated_growth=real_rev_growth,
             net_debt=net_debt,
             real_eps_history=adjusted_eps,
+            cape_observations=monthly_cape_history(HISTORY, datetime.now(MARKET_TIME).strftime('%Y-%m')).get(symbol, {}),
+            annual_fcf_history=(financial_data or {}).get('annual_fcf', []),
             book_value_per_share=book_value_per_share,
             shares_outstanding=shares_outstanding
         )
@@ -939,7 +998,7 @@ class StockAnalyzer:
         analysis['market_context'] = market_context
         analysis['valuation_inputs'] = {k: getattr(stock_data, k) for k in (
             'eps', 'revenue', 'free_cash_flow', 'total_debt', 'net_debt', 'cash', 'shares_outstanding',
-            'estimated_growth', 'real_eps_history', 'sector', 'market_cap')}
+            'estimated_growth', 'annual_fcf_history', 'real_eps_history', 'cape_observations', 'sector', 'market_cap')}
         analysis['valuation_inputs'].update(
             eps_currency=(financial_data or {}).get('eps_currency'),
             eps_basis='four reported quarters' if (financial_data or {}).get('ttm_data', {}).get('eps') is not None else 'quote-implied or unavailable',
@@ -978,6 +1037,7 @@ class StockAnalyzer:
                 'cf_data': financial_data.get('cf_data', {}),
                 'growth': financial_data.get('growth', {}),
                 'ttm_data': financial_data.get('ttm_data', {}),
+                'filing_check': financial_data.get('filing_check'),
                 'data_quality': financial_data.get('data_quality', {}),
             }
 

@@ -1,4 +1,7 @@
 """Immutable research vintages. Dates are information dates in New York."""
+from functools import lru_cache
+import math
+import statistics
 import json
 import os
 import tempfile
@@ -24,6 +27,30 @@ def write_json(path, data, immutable=False):
                 os.replace(tmp.name, path)
         finally:
             Path(tmp.name).unlink(missing_ok=True)
+
+
+@lru_cache(maxsize=4)
+def monthly_cape_history(root, before_month):
+    """Latest eligible point-in-time CAPE per prior month and symbol (five-year window)."""
+    cutoff = datetime.strptime(before_month, '%Y-%m')
+    earliest = cutoff.replace(year=cutoff.year - 5).strftime('%Y-%m')
+    result = {}
+    for path in sorted(root.glob('*/*.json'), reverse=True):
+        month = path.parent.name[:7]
+        if not earliest <= month < before_month:
+            continue
+        report = json.loads(path.read_text())
+        for row in report.get('watchlist_assessments', []):
+            inputs = row.get('inputs') or {}
+            eps = inputs.get('real_eps_history') or []
+            price = row.get('current_price')
+            if (str(row.get('price_date'))[:7] != month or len(eps) != 10 or not price
+                    or not all(math.isfinite(v) for v in eps) or statistics.mean(eps) <= 0):
+                continue
+            ratio = price / statistics.mean(eps)
+            if ratio > 0 and math.isfinite(ratio):
+                result.setdefault(row['symbol'], {}).setdefault(month, ratio)
+    return result
 
 
 def vintage(root, date, symbols):

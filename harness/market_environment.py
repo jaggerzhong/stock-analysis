@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -164,6 +165,27 @@ def relative_trend(quotes: dict[str, dict[str, Any]], numerator: str, denominato
     return "flat"
 
 
+def index_breadth(output: str) -> tuple[list[float], dict]:
+    """Accept the full Longbridge SPX constituent response or mark breadth unavailable."""
+    try:
+        payload = json.loads(output)
+    except ValueError:
+        payload = {}
+    payload = payload if isinstance(payload, dict) else {}
+    rows = payload.get('stocks') or []
+    total = payload.get('total')
+    changes = {}
+    for row in rows:
+        symbol = row.get('symbol')
+        previous, last = to_float(row.get('prev_close')), to_float(row.get('last_done'))
+        if symbol and previous and previous > 0 and last and last > 0 and math.isfinite(last / previous):
+            changes[symbol] = (last / previous - 1) * 100
+    complete = bool(total and len(changes) == total == len(rows))
+    return (list(changes.values()) if complete else [],
+            dict(source='Longbridge .SPX.US constituents', reported_total=total,
+                 valid_constituents=len(changes), complete=complete))
+
+
 def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str, Any]:
     market_temp = dict(LongbridgeDataFetcher.fetch_market_sentiment(market="US"), market="US")
 
@@ -172,10 +194,12 @@ def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str,
     trend_data.update(trend_from_klines("SPY.US", fetch_kline("SPY.US")))
     trend_data.update(trend_from_klines("QQQ.US", fetch_kline("QQQ.US")))
 
-    breadth_data: list[float] = []
+    breadth_data, breadth_source = index_breadth(run_command(
+        ['longbridge', 'constituent', '.SPX.US', '--limit', '600', '--format', 'json']))
+    watchlist_changes = []
     if watchlist_quotes_path and watchlist_quotes_path.exists():
         watchlist_quotes = parse_quotes(watchlist_quotes_path.read_text())
-        breadth_data = [value for value in (quote_change_pct(item) for item in watchlist_quotes) if value is not None]
+        watchlist_changes = [value for value in (quote_change_pct(item) for item in watchlist_quotes) if value is not None]
 
     risk_appetite_data = {
         "qqq_spy": relative_trend(quotes, "QQQ.US", "SPY.US"),
@@ -208,6 +232,8 @@ def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str,
         "inputs": {
             "vix": vix,
             "breadth_data": breadth_data,
+            "breadth_source": breadth_source,
+            "watchlist_breadth": MarketEnvironmentAnalyzer.analyze_market_breadth(watchlist_changes),
             "trend_data": trend_data,
             "risk_appetite_data": risk_appetite_data,
             "liquidity_data": liquidity_data,

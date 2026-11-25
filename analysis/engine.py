@@ -26,6 +26,9 @@ except ImportError:
     YAML_AVAILABLE = False
 
 
+DEFAULT_CYCLICAL_FCF_SYMBOLS = ('SNDK.US', 'WDC.US', 'MU.US', 'SBSW.US', 'COIN.US')
+
+
 class ConfigLoader:
     """Load and cache configuration from YAML file."""
     _instance = None
@@ -224,6 +227,8 @@ class StockData:
 
     net_debt: Optional[float] = None
     real_eps_history: Optional[List[float]] = None
+    annual_fcf_history: Optional[List[Dict]] = None
+    cape_observations: Optional[Dict[str, float]] = None
 
     def __post_init__(self):
         """Validate and set defaults"""
@@ -1525,8 +1530,8 @@ class ValuationMetricsCalculator:
 
         return {
             'dcf_value': round(base, 2),
-            'dcf_upper': round(optimistic, 2),
-            'dcf_lower': round(conservative, 2),
+            'dcf_upper': round(max(base, optimistic, conservative), 2),
+            'dcf_lower': round(min(base, optimistic, conservative), 2),
             'wacc_used': wacc,
             'growth_high_used': growth_rate_high,
             'growth_transition_used': growth_rate_transition,
@@ -1536,7 +1541,7 @@ class ValuationMetricsCalculator:
     @staticmethod
     def calculate_shiller_pe_intrinsic_value(current_eps: float, historical_eps_list: List[float],
                                               current_price: float,
-                                              fair_cape_range: Tuple[float, float] = (15.0, 20.0)) -> Optional[Dict]:
+                                              fair_cape_range: Optional[Tuple[float, float]] = None) -> Optional[Dict]:
         """
         Calculate Shiller P/E (CAPE) intrinsic value.
 
@@ -1552,7 +1557,7 @@ class ValuationMetricsCalculator:
         Returns:
             Dict with shiller_pe, shiller_intrinsic_lower/mid/upper, cape_percentile
         """
-        if not historical_eps_list or len(historical_eps_list) != 10:
+        if not fair_cape_range or not historical_eps_list or len(historical_eps_list) != 10:
             return None
 
         cape_lower, cape_upper = fair_cape_range
@@ -1783,14 +1788,29 @@ class ValuationMetricsCalculator:
                     analysis['graham_stretch_status'] = '严重透支Graham价值'
                 analysis['graham_stretch_pct'] = round(stretch_pct, 4)
 
-        # Calculate DCF intrinsic value (CORE — 55% of composite)
-        if (stock_data.free_cash_flow and stock_data.free_cash_flow > 0 and
-            getattr(stock_data, 'shares_outstanding', None) and getattr(stock_data, 'shares_outstanding', None) > 0):
-            fcf = stock_data.free_cash_flow
-            shares = getattr(stock_data, 'shares_outstanding', None)
-            growth = stock_data.estimated_growth if stock_data.estimated_growth is not None else 0.08
-            growth_capped = min(growth, 0.20)
-
+        history = stock_data.annual_fcf_history or []
+        currency = {'US': 'USD', 'HK': 'HKD', 'SH': 'CNY', 'SZ': 'CNY', 'SG': 'SGD'}.get(stock_data.symbol.rsplit('.', 1)[-1])
+        amounts = [row['value'] for row in history] if all(row['currency'] == currency for row in history) else []
+        cyclical = stock_data.symbol in get_config('valuation', 'cyclical_fcf_symbols', default=DEFAULT_CYCLICAL_FCF_SYMBOLS)
+        fcf = stock_data.free_cash_flow
+        growth = 0.0
+        growth_basis = 'flat growth assumption'
+        base_basis = 'trailing four quarters'
+        if cyclical:
+            fcf = statistics.mean(amounts[:5]) if len(amounts) >= 5 else None
+            base_basis = 'mean of five consecutive fiscal years including losses'
+        elif len(amounts) >= 4 and min(amounts[:4]) > 0:
+            growth = max(-0.20, min(0.20, (amounts[0] / amounts[3]) ** (1 / 3) - 1))
+            growth_basis = 'three-year annual FCF CAGR capped at +/-20%'
+        shares = stock_data.shares_outstanding
+        diagnostics = dict(base_basis=base_basis, base_fcf=fcf, annual_observations=len(amounts),
+                           growth_basis=growth_basis, growth_rate=growth)
+        analysis['dcf_diagnostics'] = diagnostics
+        if fcf is None or fcf <= 0:
+            diagnostics['reason'] = 'missing or nonpositive FCF on selected basis'
+        elif not shares or shares <= 0:
+            diagnostics['reason'] = 'missing positive share count'
+        else:
             wacc_params = get_config('value_trap', 'wacc_params', default={
                 'risk_free_rate': 0.05, 'market_risk_premium': 0.06,
                 'default_cost_of_debt': 0.055, 'default_tax_rate': 0.25
@@ -1803,11 +1823,24 @@ class ValuationMetricsCalculator:
             # this equity cash flow at the cost of equity, with no second debt deduction.
             dcf_result = ValuationMetricsCalculator.calculate_dcf_intrinsic_value(
                 current_fcf=fcf, shares_outstanding=shares,
-                growth_rate_high=growth_capped, years_high=5,
-                growth_rate_transition=growth_capped * 0.5, years_transition=5,
+                growth_rate_high=growth, years_high=5,
+                growth_rate_transition=growth * 0.5, years_transition=5,
                 terminal_growth_rate=0.025, wacc=cost_of_equity, net_debt=0
             )
             if dcf_result:
+                diagnostics['rate_sensitivity'] = {}
+                for rate in (cost_of_equity - 0.02, cost_of_equity + 0.02):
+                    case = ValuationMetricsCalculator.calculate_dcf_intrinsic_value(
+                        fcf, shares, growth_rate_high=growth, growth_rate_transition=growth * 0.5, wacc=rate)
+                    if case:
+                        diagnostics['rate_sensitivity'][f'{rate:.4f}'] = case['dcf_value']
+                if cyclical and stock_data.free_cash_flow and stock_data.free_cash_flow > 0:
+                    case = ValuationMetricsCalculator.calculate_dcf_intrinsic_value(
+                        stock_data.free_cash_flow, shares, growth_rate_high=0, growth_rate_transition=0, wacc=cost_of_equity)
+                    if case:
+                        diagnostics['trailing_fcf_scenario'] = case['dcf_value']
+                        diagnostics['cycle_sensitive'] = material_valuation_disagreement(
+                            [case['dcf_value'], dcf_result['dcf_value']])
                 dcf_result['discount_rate_basis'] = 'cost_of_equity'
                 dcf_result['cash_flow_basis'] = 'CFO less capex, zero net borrowing'
                 dcf_result['cost_of_equity'] = dcf_result.pop('wacc_used')
@@ -1816,18 +1849,25 @@ class ValuationMetricsCalculator:
                 dcf_mos = (dcf_result['dcf_value'] - stock_data.current_price) / dcf_result['dcf_value']
                 analysis['dcf_margin_of_safety'] = dcf_mos
 
-        # Calculate Shiller P/E intrinsic value (CORE — 45% of composite)
-        sector_benchmarks = _get_sector_pe_benchmarks()
-        aliases = {'Consumer Cyclical': 'Consumer Discretionary', 'Financial Services': 'Financials',
-                   'Basic Materials': 'Materials', 'Consumer Defensive': 'Consumer Staples'}
-        sector = aliases.get(stock_data.sector, stock_data.sector or 'Unknown')
-        sector_data = sector_benchmarks.get(sector, sector_benchmarks.get(sector.replace('_', ' '), {}))
-        fair_cape_lower = sector_data.get('cheap', 15) if sector_data else 15
-        fair_cape_upper = sector_data.get('expensive', 25) if sector_data else 25
-        fair_cape_range = (float(fair_cape_lower), float(fair_cape_upper))
-
-        shiller_result = None
-        if stock_data.real_eps_history and stock_data.current_price:
+        eps_history = stock_data.real_eps_history or []
+        observations = stock_data.cape_observations or {}
+        cape = {'calibration_months': len(observations), 'reason': 'requires ten consecutive real annual EPS'}
+        analysis['cape_diagnostics'] = cape
+        fair_cape_range = None
+        if len(eps_history) == 10 and statistics.mean(eps_history) > 0:
+            normalized_eps = statistics.mean(eps_history)
+            recent, early = statistics.mean(eps_history[:5]), statistics.mean(eps_history[5:])
+            cape.update(normalized_eps=normalized_eps, observed_cape=stock_data.current_price / normalized_eps)
+            if min(recent, early) <= 0 or max(recent, early) > 2 * min(recent, early):
+                cape['reason'] = 'earnings regime changed across five-year halves'
+            elif len(observations) < 36:
+                cape['reason'] = 'requires 36 prior monthly same-stock CAPE observations within five years'
+            else:
+                fair_cape_range = tuple(np.percentile(list(observations.values()), [25, 75]))
+                cape.update(reason='calibrated', calibration_range=list(fair_cape_range))
+        elif len(eps_history) == 10:
+            cape['reason'] = 'nonpositive normalized EPS'
+        if fair_cape_range:
             shiller_result = ValuationMetricsCalculator.calculate_shiller_pe_intrinsic_value(
                 current_eps=stock_data.eps,
                 historical_eps_list=stock_data.real_eps_history or [],
@@ -1846,6 +1886,9 @@ class ValuationMetricsCalculator:
             graham_value=analysis.get('graham_intrinsic_value'),
             current_price=stock_data.current_price or 0
         )
+        if diagnostics.get('cycle_sensitive'):
+            valuation_range.update(valuation_lower=None, valuation_mid=None, valuation_upper=None,
+                                   margin_of_safety=None, price_vs_range='Cycle-sensitive cash flow')
         analysis['valuation_range'] = valuation_range
 
         # Add DCF and Shiller margins to valuation metrics for score calculation
