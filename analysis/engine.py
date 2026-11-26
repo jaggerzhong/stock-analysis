@@ -265,9 +265,9 @@ class OptionPosition:
         return abs(self.quantity)
 
     @property
-    def market_value(self) -> float:
+    def market_value(self) -> Optional[float]:
         if self.current_price is None:
-            return 0.0
+            return None
         return self.current_price * self.abs_quantity * self.multiplier * (-1 if self.is_short else 1)
 
     @property
@@ -393,18 +393,18 @@ class OptionAnalyzer:
         d1 = (np.log(S / K) + (r + 0.5 * sigma ** 2) * T) / (sigma * np.sqrt(T))
         d2 = d1 - sigma * np.sqrt(T)
 
-        from scipy.stats import norm as _norm
+        distribution = statistics.NormalDist()
 
         if option.option_type == 'call':
-            delta = _norm.cdf(d1)
+            delta = distribution.cdf(d1)
         else:
-            delta = _norm.cdf(d1) - 1
+            delta = distribution.cdf(d1) - 1
 
-        gamma = _norm.pdf(d1) / (S * sigma * np.sqrt(T))
-        theta = (-(S * _norm.pdf(d1) * sigma) / (2 * np.sqrt(T))
-                 - r * K * np.exp(-r * T) * _norm.cdf(d2 if option.option_type == 'call' else -d2))
+        gamma = distribution.pdf(d1) / (S * sigma * np.sqrt(T))
+        theta = (-(S * distribution.pdf(d1) * sigma) / (2 * np.sqrt(T))
+                 - r * K * np.exp(-r * T) * distribution.cdf(d2 if option.option_type == 'call' else -d2))
         theta /= 365.0
-        vega = S * _norm.pdf(d1) * np.sqrt(T) / 100
+        vega = S * distribution.pdf(d1) * np.sqrt(T) / 100
 
         if option.is_short:
             delta = -delta
@@ -452,16 +452,16 @@ class OptionAnalyzer:
         d1 = (np.log(S / K) + (r + 0.5 * sigma ** 2) * T) / (sigma * np.sqrt(T))
         d2 = d1 - sigma * np.sqrt(T)
 
-        from scipy.stats import norm as _norm
+        distribution = statistics.NormalDist()
 
         if option.option_type == 'call':
-            premium = S * _norm.cdf(d1) - K * np.exp(-r * T) * _norm.cdf(d2)
+            premium = S * distribution.cdf(d1) - K * np.exp(-r * T) * distribution.cdf(d2)
         else:
-            premium = K * np.exp(-r * T) * _norm.cdf(-d2) - S * _norm.cdf(-d1)
+            premium = K * np.exp(-r * T) * distribution.cdf(-d2) - S * distribution.cdf(-d1)
         return max(premium, 0.0)
 
     @staticmethod
-    def analyze_option(option: OptionPosition, underlying_price: float) -> Dict:
+    def analyze_option(option: OptionPosition, underlying_price: Optional[float]) -> Dict:
         """Full analysis of a single option position.
 
         Returns dict with:
@@ -474,44 +474,50 @@ class OptionAnalyzer:
         # Set underlying_price so that option.is_itm property works correctly
         option.underlying_price = underlying_price
 
-        try:
-            option = OptionAnalyzer.estimate_greeks(option, underlying_price)
-        except ImportError:
-            pass
+        if underlying_price is None or underlying_price <= 0:
+            return {
+                'symbol': option.symbol, 'underlying': option.underlying, 'option_type': option.option_type,
+                'direction': option.direction, 'strike': option.strike, 'expiry': option.expiry,
+                'days_to_expiry': option.days_to_expiry, 'quantity': option.quantity,
+                'cost_price': option.cost_price, 'current_price': option.current_price,
+                'underlying_price': None, 'is_itm': None, 'moneyness': None, 'premium_estimated': None,
+                'market_value': option.market_value, 'cost_basis': option.cost_basis,
+                'pnl': option.pnl, 'pnl_pct': option.pnl_pct, 'risk_metrics': {'prob_of_profit': None},
+                'greeks': {}, 'strategy': OptionAnalyzer._identify_strategy(option),
+                'recommendation': {'action': 'UNAVAILABLE', 'urgency': None, 'reasons': ['Underlying quote unavailable']},
+            }
+
+        iv_source = 'quote' if option.implied_volatility is not None else 'model'
+        option = OptionAnalyzer.estimate_greeks(option, underlying_price, implied_vol=option.implied_volatility)
 
         itm = option.is_itm_with_price(underlying_price)
         dte = option.days_to_expiry
-        premium_est = OptionAnalyzer.estimate_premium_bsm(option, underlying_price)
-        if option.current_price is None:
-            option.current_price = round(premium_est, 2)
+        premium_est = OptionAnalyzer.estimate_premium_bsm(option, underlying_price, implied_vol=option.implied_volatility)
 
         moneyness = (underlying_price - option.strike) / option.strike
         if option.option_type == 'put':
             moneyness = -moneyness
 
-        if option.is_short and option.option_type == 'put':
-            max_loss = (option.strike - 0) * option.abs_quantity * option.multiplier - option.cost_basis
+        days = dte if dte is not None else 30
+        iv = option.implied_volatility
+        if option.option_type == 'put':
             break_even = option.strike - option.cost_price
-            prob_profit = 1.0 - OptionAnalyzer._prob_short_put_itm(underlying_price, option.strike, dte or 30)
-        elif option.is_short and option.option_type == 'call':
-            max_loss = float('inf')
-            break_even = option.strike + option.cost_price
-            prob_profit = 1.0 - OptionAnalyzer._prob_short_call_itm(underlying_price, option.strike, dte or 30)
-        elif not option.is_short and option.option_type == 'put':
-            max_loss = option.strike * option.abs_quantity * option.multiplier - option.cost_basis
-            break_even = option.strike - option.cost_price
-            prob_profit = 1.0 - OptionAnalyzer._prob_short_put_itm(underlying_price, option.strike, dte or 30)
+            probability_below = OptionAnalyzer._prob_short_put_itm(underlying_price, break_even, days, iv)
+            short_loss = max(0, break_even * option.abs_quantity * option.multiplier)
         else:
-            max_loss = option.cost_basis
             break_even = option.strike + option.cost_price
-            prob_profit = 1.0 - OptionAnalyzer._prob_short_call_itm(underlying_price, option.strike, dte or 30)
+            probability_below = 1.0 - OptionAnalyzer._prob_short_call_itm(underlying_price, break_even, days, iv)
+            short_loss = float('inf')
+        max_loss = short_loss if option.is_short else option.cost_basis
+        profit_below = (option.option_type == 'put') != option.is_short
+        prob_profit = probability_below if profit_below else 1.0 - probability_below
 
         strategy = OptionAnalyzer._identify_strategy(option)
         time_warning = OptionAnalyzer._time_decay_warning(option)
 
-        recommendation = OptionAnalyzer._recommend_option(
-            option, underlying_price, itm, prob_profit, dte
-        )
+        recommendation = OptionAnalyzer._recommend_option(option, underlying_price, itm, prob_profit, dte)
+        if option.current_price is None:
+            recommendation = {'action': 'UNAVAILABLE', 'urgency': None, 'reasons': ['Contract quote unavailable']}
 
         return {
             'symbol': option.symbol,
@@ -543,6 +549,7 @@ class OptionAnalyzer:
                 'theta': option.theta,
                 'vega': option.vega,
                 'implied_volatility': option.implied_volatility,
+                'volatility_source': iv_source,
             },
             'strategy': strategy,
             'time_decay_warning': time_warning,
@@ -552,35 +559,21 @@ class OptionAnalyzer:
     @staticmethod
     def _prob_short_put_itm(spot: float, strike: float, dte: int, iv: float = 0.35) -> float:
         """Approximate probability that spot < strike at expiry (put finishes ITM)."""
-        try:
-            from scipy.stats import norm
-            T = dte / 365.0
-            if T <= 0:
-                return 1.0 if spot < strike else 0.0
-            d2 = (np.log(spot / strike) + (0.04 - 0.5 * iv ** 2) * T) / (iv * np.sqrt(T))
-            return norm.cdf(-d2)
-        except ImportError:
-            if spot > strike * 1.1:
-                return 0.15
-            elif spot > strike:
-                return 0.35
-            return 0.55
+        if strike <= 0:
+            return 0.0
+        years = dte / 365.0
+        if years <= 0:
+            return 1.0 if spot < strike else 0.0
+        d2 = (math.log(spot / strike) + (0.04 - 0.5 * iv ** 2) * years) / (iv * math.sqrt(years))
+        return statistics.NormalDist().cdf(-d2)
 
     @staticmethod
     def _prob_short_call_itm(spot: float, strike: float, dte: int, iv: float = 0.35) -> float:
-        try:
-            from scipy.stats import norm
-            T = dte / 365.0
-            if T <= 0:
-                return 1.0 if spot > strike else 0.0
-            d2 = (np.log(spot / strike) + (0.04 - 0.5 * iv ** 2) * T) / (iv * np.sqrt(T))
-            return norm.cdf(d2)
-        except ImportError:
-            if spot < strike * 0.9:
-                return 0.15
-            elif spot < strike:
-                return 0.35
-            return 0.55
+        years = dte / 365.0
+        if years <= 0:
+            return 1.0 if spot > strike else 0.0
+        d2 = (math.log(spot / strike) + (0.04 - 0.5 * iv ** 2) * years) / (iv * math.sqrt(years))
+        return statistics.NormalDist().cdf(d2)
 
     @staticmethod
     def _identify_strategy(option: OptionPosition) -> Dict:
@@ -700,6 +693,14 @@ class OptionAnalyzer:
     def generate_option_report(analysis: Dict) -> str:
         """Generate markdown report for a single option analysis."""
         a = analysis
+        if a['underlying_price'] is None or a['current_price'] is None:
+            def display(value):
+                return 'N/A' if value is None else f'${value:,.2f}'
+
+            return (f"### {a['symbol']}\n\n"
+                    f"{a['direction']} {a['option_type']} | 数量 {a['quantity']} | 行权价 {a['strike']} | 到期 {a['expiry']}\n\n"
+                    f"成本 {display(a['cost_price'])} | 标的 {display(a['underlying_price'])} | 权利金 {display(a['current_price'])}\n\n"
+                    f"市值 {display(a['market_value'])} | 盈亏 {display(a['pnl'])} | 估值信号待报价。")
         lines = []
         lines.append(f"### {a['symbol']} — {a['strategy']['name']}")
         lines.append('')
@@ -707,7 +708,7 @@ class OptionAnalyzer:
         lines.append(f"**正股价格:** ${a['underlying_price']:.2f} | **ITM:** {'是' if a['is_itm'] else '否'} | **距到期:** {a['days_to_expiry']}天")
         lines.append('')
         lines.append(f"**数量:** {a['quantity']} | **成本:** ${a['cost_price']:.2f}/合约 | **现价:** ${a['current_price']:.2f}/合约")
-        lines.append(f"**市值:** ${a['market_value']:.2f} | **成本基数:** ${a['cost_basis']:.2f} | **盈亏:** ${a['pnl']:.2f} ({a['pnl_pct']:.1f}%)" if a['pnl'] is not None else f"**市值:** ${a['market_value']:.2f} | **成本基数:** ${a['cost_basis']:.2f}")
+        lines.append(f"**市值:** ${a['market_value']:.2f} | **成本基数:** ${a['cost_basis']:.2f} | **盈亏:** ${a['pnl']:.2f} ({a['pnl_pct']:.1f}%)" if a['pnl_pct'] is not None else f"**市值:** ${a['market_value']:.2f} | **成本基数:** ${a['cost_basis']:.2f}")
         lines.append('')
 
         lines.append('**风险指标:**')

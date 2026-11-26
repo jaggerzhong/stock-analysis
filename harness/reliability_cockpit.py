@@ -15,11 +15,14 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
 
 from harness.backtest import Backtest  # noqa: E402
+from analysis.longbridge_data import cli_error, error_code
 from watchlist_utils import load_valuation_disabled_symbols, load_watchlist  # noqa: E402
 
 
 FAILURE_CLASSES = {
     "auth_or_session",
+    "quote_access",
+    "symbol_unavailable",
     "provider_unavailable",
     "timeout",
     "empty_response",
@@ -65,8 +68,15 @@ def classify_failure(exit_code: int, stderr: str, output: str, label: str) -> st
             except json.JSONDecodeError:
                 return "invalid_json"
         return None
+    code = error_code(stderr) or error_code(output)
+    if code == '301604':
+        return "quote_access"
+    if code and code.startswith('429'):
+        return "provider_unavailable"
+    if cli_error(stderr).get('symbols') or cli_error(output).get('symbols'):
+        return "symbol_unavailable"
     combined = f"{stderr}\n{output}".lower()
-    if "command not found" in combined or "no such file" in combined or "not found" in combined:
+    if "command not found" in combined or "no such file" in combined:
         return "missing_cli"
     if "auth" in combined or "token" in combined or "login" in combined or "permission" in combined:
         return "auth_or_session"
@@ -88,6 +98,10 @@ def next_action_for(failure_class: str | None, label: str) -> str:
         return "Install or expose the Longbridge CLI before rerunning."
     if failure_class == "timeout":
         return "Treat this data as partial and rerun after the provider recovers."
+    if failure_class == "quote_access":
+        return "Check market-data entitlement for the requested instrument."
+    if failure_class == "symbol_unavailable":
+        return "Check the symbol, suffix and market-data availability."
     if failure_class == "empty_response":
         return "Treat this data as unavailable; verify provider output before acting."
     if failure_class == "invalid_json":
@@ -134,6 +148,8 @@ def record_command(args: argparse.Namespace) -> None:
         "output_path": str(args.output) if args.output else None,
         "stderr_path": str(args.stderr) if args.stderr else None,
         "failure_class": failure_class,
+        "provider_code": error_code(stderr) or error_code(output),
+        "trace_id": (cli_error(stderr) or cli_error(output)).get("trace_id"),
         "error_summary": stderr.strip()[:500] or (output.strip()[:500] if failure_class else ""),
         "next_action": next_action_for(failure_class, args.label) if failure_class else None,
     }
@@ -190,11 +206,12 @@ def compute_data_quality(
     available_quotes = quote_symbols(quotes_path)
     by_symbol = {str(item.get("symbol")): item for item in assessment_items(assessment_path) if item.get("symbol")}
     valuation_disabled = load_valuation_disabled_symbols()
-    failed_labels = {failure.get("label") for failure in manifest.get("failures", [])}
     result: dict[str, Any] = {}
     for symbol in watchlist:
+        if manifest.get("mode") == "daily" and not symbol.endswith(".US"):
+            continue
         warnings: list[str] = []
-        if "watchlist_quotes" in failed_labels or symbol not in available_quotes:
+        if symbol not in available_quotes:
             warnings.append("missing_quote")
         item = by_symbol.get(symbol)
         if not item and symbol.upper() in valuation_disabled:
@@ -298,7 +315,7 @@ def finalize_manifest(args: argparse.Namespace) -> None:
         manifest.setdefault("artifacts", {})["market_environment"] = str(args.market_environment)
     if args.assessment.exists():
         manifest.setdefault("artifacts", {})["assessment"] = str(args.assessment)
-    if args.positions.exists():
+    if args.positions.is_file():
         manifest.setdefault("artifacts", {})["positions"] = str(args.positions)
     if args.options and args.options.is_file():
         manifest.setdefault("artifacts", {})["options"] = str(args.options)

@@ -9,7 +9,7 @@ import math
 import re
 import subprocess
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,7 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR))
 
 from analysis.analyze import LongbridgeDataFetcher
+from harness.close_session import closing_quote
 from analysis.engine import MarketEnvironmentAnalyzer  # noqa: E402
 
 
@@ -102,8 +103,8 @@ def fetch_quotes(symbols: list[str]) -> dict[str, dict[str, Any]]:
     return {item["symbol"]: item for item in parse_quotes(output) if item.get("symbol")}
 
 
-def fetch_kline(symbol: str, days: int = 260) -> list[dict[str, Any]]:
-    end = datetime.now().date()
+def fetch_kline(symbol: str, days: int = 260, end: date | None = None) -> list[dict[str, Any]]:
+    end = end or datetime.now().date()
     start = end - timedelta(days=days * 2)
     output = run_command([
         "longbridge",
@@ -116,6 +117,7 @@ def fetch_kline(symbol: str, days: int = 260) -> list[dict[str, Any]]:
         end.isoformat(),
         "--period",
         "day",
+        "--session", "intraday", "--adjust", "forward",
         "--format",
         "json",
     ])
@@ -186,32 +188,51 @@ def index_breadth(output: str) -> tuple[list[float], dict]:
                  valid_constituents=len(changes), complete=complete))
 
 
-def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str, Any]:
+def generate_environment(watchlist_quotes_path: Path | None = None, price_date: date | None = None) -> dict[str, Any]:
     market_temp = dict(LongbridgeDataFetcher.fetch_market_sentiment(market="US"), market="US")
-
-    quotes = fetch_quotes(DEFAULT_MARKET_SYMBOLS)
+    market_quotes = fetch_quotes([*DEFAULT_MARKET_SYMBOLS, ".SPX.US"])
+    watchlist_quotes = parse_quotes(watchlist_quotes_path.read_text()) if watchlist_quotes_path and watchlist_quotes_path.exists() else []
+    if price_date:
+        watchlist_quotes = [q for q in watchlist_quotes if q.get('price_date') == str(price_date)
+                            and q.get('price_source') == 'regular_session_close']
+        quotes = {row['symbol']: row for symbol in DEFAULT_MARKET_SYMBOLS if (row := closing_quote(symbol, price_date))}
+    else:
+        quotes = market_quotes
     trend_data: dict[str, Any] = {}
-    trend_data.update(trend_from_klines("SPY.US", fetch_kline("SPY.US")))
-    trend_data.update(trend_from_klines("QQQ.US", fetch_kline("QQQ.US")))
+    for symbol in ("SPY.US", "QQQ.US"):
+        history = fetch_kline(symbol, end=price_date)
+        if not price_date or (history and history[-1].get('time', '')[:10] == str(price_date)):
+            trend_data.update(trend_from_klines(symbol, history))
 
     breadth_data, breadth_source = index_breadth(run_command(
         ['longbridge', 'constituent', '.SPX.US', '--limit', '600', '--format', 'json']))
-    watchlist_changes = []
-    if watchlist_quotes_path and watchlist_quotes_path.exists():
-        watchlist_quotes = parse_quotes(watchlist_quotes_path.read_text())
-        watchlist_changes = [value for value in (quote_change_pct(item) for item in watchlist_quotes) if value is not None]
+    if price_date:
+        expected = next((q for q in watchlist_quotes if q.get('symbol') == '.SPX.US'), {})
+        market = market_quotes.get('.SPX.US', {})
+        matches = all(expected.get(field) is not None and to_float(market.get(field)) is not None
+                      and math.isclose(float(expected[field]), float(market[field]), abs_tol=.02)
+                      for field in ('last', 'prev_close'))
+        if not matches:
+            breadth_data = []
+            breadth_source.update(complete=False, reason='current SPX snapshot does not match requested close')
+        else:
+            breadth_source['date_basis'] = 'current constituent snapshot checked against SPX close and previous close'
+    watchlist_changes = [value for row in watchlist_quotes if row.get('symbol') not in ('.SPX.US', '.DJI.US', '.IXIC.US')
+                         if (value := quote_change_pct(row)) is not None]
 
+    hyg = quote_change_pct(quotes.get("HYG.US", {}))
+    dollar = quote_change_pct(quotes.get("UUP.US", {}))
     risk_appetite_data = {
         "qqq_spy": relative_trend(quotes, "QQQ.US", "SPY.US"),
         "smh_spy": relative_trend(quotes, "SMH.US", "SPY.US"),
         "rsp_spy": relative_trend(quotes, "RSP.US", "SPY.US"),
         "xlu_spy": relative_trend(quotes, "XLU.US", "SPY.US"),
         "xlp_spy": relative_trend(quotes, "XLP.US", "SPY.US"),
-        "hyg_trend": "up" if (quote_change_pct(quotes.get("HYG.US", {})) or 0) > 0 else "down",
+        "hyg_trend": None if hyg is None else "up" if hyg > 0 else "down" if hyg < 0 else "flat",
     }
     liquidity_data = {
-        "dxy_trend": "up" if (quote_change_pct(quotes.get("UUP.US", {})) or 0) > 0 else "down",
-        "credit_spread_trend": "narrowing" if (quote_change_pct(quotes.get("HYG.US", {})) or 0) > 0 else "widening",
+        "dxy_trend": None if dollar is None else "up" if dollar > 0 else "down" if dollar < 0 else "flat",
+        "credit_spread_trend": None if hyg is None else "narrowing" if hyg > 0 else "widening" if hyg < 0 else "flat",
     }
     vix = quote_last(quotes.get(".VIX.US", {}))
 
@@ -226,7 +247,9 @@ def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str,
     )
 
     return {
-        "generated_at": datetime.now().isoformat(),
+        "generated_at": datetime.now().astimezone().isoformat(),
+        "price_date": price_date.isoformat() if price_date else None,
+        "market_temp_basis": "snapshot at capture",
         "market_temp": market_temp,
         "market_quotes": quotes,
         "inputs": {
@@ -245,10 +268,11 @@ def generate_environment(watchlist_quotes_path: Path | None = None) -> dict[str,
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate market environment JSON")
     parser.add_argument("--quotes", type=Path, help="Watchlist quotes JSON for breadth")
+    parser.add_argument("--price-date", type=date.fromisoformat, help="US regular-session date")
     parser.add_argument("--output", type=Path, required=True, help="Output JSON path")
     args = parser.parse_args()
 
-    result = generate_environment(args.quotes)
+    result = generate_environment(args.quotes, args.price_date)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False))
 

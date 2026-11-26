@@ -133,7 +133,7 @@ Likely to fill back to $52 within 2 days
 
 ```bash
 # Get at least 60 days of daily K-line data
-longbridge kline history SYMBOL.US --start $(date -v-60d +%Y-%m-%d) --end $(date +%Y-%m-%d) --period day --format json
+longbridge kline history SYMBOL.US --start $(date -v-60d +%Y-%m-%d) --end $(date +%Y-%m-%d) --period day --adjust forward --session intraday --format json
 ```
 
 ### Step 2: Gap Identification

@@ -710,7 +710,7 @@ def calculate_comprehensive_risk_score(risk_metrics, weights=None):
 1. **Data Collection:**
    ```bash
    # Get historical price data for risk calculations
-   longbridge kline history SYMBOL.US --start $(date -v-365d +%Y-%m-%d) --end $(date +%Y-%m-%d) --period day --format json
+   longbridge kline history SYMBOL.US --start $(date -v-365d +%Y-%m-%d) --end $(date +%Y-%m-%d) --period day --adjust forward --session intraday --format json
    ```
 
 2. **Calculate Returns:**

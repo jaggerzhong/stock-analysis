@@ -334,6 +334,22 @@ class TestBacktest:
         assert backtest.resolve_latest_backtest_pair() == ("2026-06-26", "2026-06-26")
 
 
+    def test_closing_assessment_waits_for_subsequent_session(self, backtest, tmp_path):
+        predictions_dir = tmp_path / "predictions"
+        daily_dir = tmp_path / "daily"
+        predictions_dir.mkdir()
+        daily_dir.mkdir()
+        backtest.predictions_dir = predictions_dir
+        backtest.daily_reports_dir = daily_dir
+        (predictions_dir / "assessment-2026-11-26.json").write_text(
+            '{"price_date":"2026-11-25","watchlist_assessments":[{"symbol":"NVDA.US","deviation_pct":null}]}')
+        (daily_dir / "quotes-2026-11-26.json").write_text('[{"symbol":"NVDA.US","price_date":"2026-11-25"}]')
+        assert backtest.resolve_latest_backtest_pair() is None
+        assert backtest.generate_backtest_report("2026-11-26", "2026-11-26") is None
+        (daily_dir / "quotes-2026-11-28.json").write_text('[{"symbol":"NVDA.US","price_date":"2026-11-27"}]')
+        assert backtest.resolve_latest_backtest_pair() == ("2026-11-26", "2026-11-28")
+
+
 class TestStrategyRules:
     def test_hostile_market_downgrades_buy_actions(self):
         env = MarketEnvironment(sentiment=23, valuation=74, temperature=48)

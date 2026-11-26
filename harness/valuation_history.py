@@ -69,41 +69,72 @@ def vintage(root, date, symbols):
     raise ValueError(f'No archived point-in-time valuation for {date} covering {symbols}')
 
 
+def research_revision(old, new):
+    """Compare matching forward EPS periods when split evidence permits it."""
+    before, after = (row.get('research_evidence') or {} for row in (old, new))
+    if not before.get('forward_eps') or not after.get('forward_eps'):
+        return None
+    if 'stock_splits' not in before or 'stock_splits' not in after:
+        return {'status': 'split_history_unavailable'}
+    prior_day = (old.get('price_date') or '').replace('-', '')
+    current_day = (new.get('price_date') or '').replace('-', '')
+    if not prior_day or not current_day:
+        return {'status': 'price_date_unavailable'}
+    splits = [event for event in after['stock_splits'] if prior_day < str(event.get('date')) <= current_day]
+    if splits:
+        return {'status': 'check_split_basis', 'splits': splits}
+
+    def key(row):
+        return tuple(row.get(field) for field in ('fiscal_year', 'fiscal_period', 'report_type', 'currency', 'basis'))
+
+    baselines = {key(row): row['estimate'] for row in before['forward_eps']}
+    comparisons = [dict(row, previous=baselines[key(row)], change=round(row['estimate'] - baselines[key(row)], 8))
+                   for row in after['forward_eps'] if all(key(row)) and key(row) in baselines]
+    return {'status': 'matched_periods' if comparisons else 'no_matching_period', 'forward_eps': comparisons}
+
+
 def compare_and_archive(report, root=HISTORY):
     instant = datetime.fromisoformat(report['assessment_date']).astimezone(MARKET_TIME)
     date = instant.date().isoformat()
     if report['date'] != date:
         raise ValueError('Capture crossed the information-date boundary. Retry the live run.')
     remaining = {r['symbol']: r for r in report['watchlist_assessments']}
+    research_pending = {symbol: row for symbol, row in remaining.items()
+                        if (row.get('research_evidence') or {}).get('forward_eps')}
     for path in sorted(root.glob('*/*.json'), reverse=True):
-        if not remaining:
+        if not remaining and not research_pending:
             break
         prior = json.loads(path.read_text())
         if datetime.fromisoformat(prior['assessment_date']) >= instant:
             continue
         for old in prior['watchlist_assessments']:
             row = remaining.pop(old['symbol'], None)
-            if row is None:
-                continue
-            before, after = old.get('inputs', {}), row.get('inputs', {})
-            old_multiple = (old.get('models') or {}).get('multiple') or {}
-            new_multiple = (row.get('models') or {}).get('multiple') or {}
-            row['revision'] = {
-                'changed_multiple_assumptions': {
-                    k: [old_multiple.get(k), new_multiple.get(k)]
-                    for k in ('pe_median', 'pe_current', 'core_value_method', 'effective_growth_premium',
-                              'effective_moat_premium') if old_multiple.get(k) != new_multiple.get(k)},
-                'previous_financial_period': old.get('financial_period'),
-                'previous_price_date': old.get('price_date'),
-                'previous_as_of': prior['assessment_date'],
-                'previous_source': old.get('core_value_source'),
-                'previous_range': old.get('valuation_range', {}),
-                'changed_inputs': {k: [before.get(k), after.get(k)] for k in before.keys() | after.keys()
-                                   if before.get(k) != after.get(k)},
-                'previous_models': old.get('candidate_values'),
-                'previous_engine_version': prior.get('engine_version'),
-                'previous_research_scenarios': old.get('research_scenarios', []),
-            }
+            if row is not None:
+                before, after = old.get('inputs', {}), row.get('inputs', {})
+                old_multiple = (old.get('models') or {}).get('multiple') or {}
+                new_multiple = (row.get('models') or {}).get('multiple') or {}
+                row['revision'] = {
+                    'changed_multiple_assumptions': {
+                        k: [old_multiple.get(k), new_multiple.get(k)]
+                        for k in ('pe_median', 'pe_current', 'core_value_method', 'effective_growth_premium',
+                                  'effective_moat_premium') if old_multiple.get(k) != new_multiple.get(k)},
+                    'previous_financial_period': old.get('financial_period'),
+                    'previous_price_date': old.get('price_date'),
+                    'previous_as_of': prior['assessment_date'],
+                    'previous_source': old.get('core_value_source'),
+                    'previous_range': old.get('valuation_range', {}),
+                    'changed_inputs': {k: [before.get(k), after.get(k)] for k in before.keys() | after.keys()
+                                       if before.get(k) != after.get(k)},
+                    'previous_models': old.get('candidate_values'),
+                    'previous_engine_version': prior.get('engine_version'),
+                    'previous_research_scenarios': old.get('research_scenarios', []),
+                }
+            target = research_pending.get(old['symbol'])
+            if target is not None:
+                change = research_revision(old, target)
+                if change is not None:
+                    target['revision']['forecast_revision'] = dict(change, previous_as_of=prior['assessment_date'])
+                    research_pending.pop(old['symbol'])
     write_json(root / date / (instant.strftime('%H%M%S-%f') + '.json'), report, immutable=True)
 
 

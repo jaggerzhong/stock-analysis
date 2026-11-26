@@ -71,7 +71,7 @@ For AI infrastructure or capital-expenditure cycle requests, read `references/ai
 Quick data commands are allowed for lightweight user questions:
 
 ```bash
-longbridge market-temp US
+longbridge market-temp US --format json
 longbridge quote SPY.US QQQ.US .VIX.US VIXM.US --format json
 longbridge positions --format json
 python3 -c "from watchlist_utils import load_watchlist; print(' '.join(load_watchlist()))"
@@ -191,6 +191,10 @@ Use this structure for user-facing reports:
 - 本周调整金额
 - 优先买入、持有、减仓列表
 ```
+
+## Longbridge CLI
+
+See [the Longbridge CLI workflow](references/longbridge-cli.md) for regular-session closes, alternate financial statements, permission failures and optional research snapshots. The daily harness covers US entries. The watchlist entry point covers the configured markets.
 
 ## Data Sources
 

@@ -859,9 +859,10 @@ def construct_factor_portfolio(stocks, factor_scores, target_factors, constraint
 1. **Data Collection:**
    ```bash
    # Get comprehensive financial data
-   longbridge financials SYMBOL.US --period annual --count 10
-   longbridge quote SYMBOL.US --detail
-   longbridge estimate SYMBOL.US
+   longbridge financial-report SYMBOL.US --kind ALL --report af --format json
+   longbridge quote SYMBOL.US --format json
+   longbridge forecast-eps SYMBOL.US --format json
+   longbridge consensus SYMBOL.US --format json
    ```
 
 2. **Factor Calculation:**

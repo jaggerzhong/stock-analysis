@@ -39,7 +39,7 @@ def fetch_historical_kline(symbol: str, end_date: str, days: int = 200) -> List[
         'longbridge', 'kline', 'history', symbol,
         '--start', start_date,
         '--end', end_date,
-        '--period', 'day',
+        '--period', 'day', '--session', 'intraday', '--adjust', 'forward',
         '--format', 'json'
     ])
     

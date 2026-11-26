@@ -26,7 +26,7 @@ Market sentiment should NEVER be evaluated based on a single indicator. This ref
 ### Dimension 1: Sentiment Indicators (权重: 30%)
 
 #### 1.1 Longbridge Market Temperature
-**Command:** `longbridge market-temp`
+**Command:** `longbridge market-temp US`
 
 **Components:**
 ```
@@ -315,7 +315,7 @@ def analyze_market_pe(pe_ratio):
 ```
 
 #### 3.4 Longbridge Valuation Score
-**From:** `longbridge market-temp` → Valuation field
+**From:** `longbridge market-temp US` → Valuation field
 
 ```
 | Valuation | Interpretation |
@@ -411,7 +411,7 @@ def analyze_fed_environment():
 - Google Trends for "buy stocks"
 
 #### 5.3 Capital Flow
-**Command:** `longbridge capital --flow`
+**Command:** `longbridge capital SPY.US --flow --format json`
 
 **Implementation:**
 ```python
@@ -816,19 +816,20 @@ def apply_ath_cap(is_ath, calculated_position):
 
 ```bash
 # Sentiment
-longbridge market-temp
+longbridge market-temp US
 
 # Technical
 longbridge quote SPY.US QQQ.US VIXM.US
-longbridge intraday SPY.US QQQ.US
-longbridge kline history SPY.US --start 2025-01-01 --period week
+longbridge intraday SPY.US --format json
+longbridge intraday QQQ.US --format json
+longbridge kline history SPY.US --start 2025-01-01 --end "$(date +%F)" --period week --adjust forward --session intraday --format json
 
 # Valuation
-longbridge valuation SPY.US QQQ.US
+longbridge compare SPY.US QQQ.US --currency USD --format json
 longbridge calc-index SPY.US
 
 # Flow
-longbridge capital --flow
+longbridge capital SPY.US --flow --format json
 ```
 
 ### External Data Sources

@@ -376,7 +376,7 @@ Scale-out Strategy:
 
 ```bash
 # Get data
-longbridge kline history AAPL.US --start 2025-01-01 --end 2026-04-20 --period day --format json
+longbridge kline history AAPL.US --start 2025-01-01 --end 2026-04-20 --period day --adjust forward --session intraday --format json
 longbridge quote AAPL.US
 ```
 

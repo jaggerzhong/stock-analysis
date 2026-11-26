@@ -690,7 +690,7 @@ def calculate_valuation_score(valuation_metrics, sector=None):
 1. **Collect Financial Data:**
    ```bash
    # Get financial statements for valuation metrics
-   longbridge financials SYMBOL.US --period annual --count 5
+   longbridge financial-statement SYMBOL.US --kind CF --report af --format json
    ```
 
 2. **Calculate Valuation Metrics:**

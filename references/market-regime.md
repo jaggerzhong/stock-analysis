@@ -10,7 +10,7 @@ Market regime analysis determines the current state of the market (greed/fear, b
 
 ### Primary Indicator: Longbridge Market Temperature
 
-**Command:** `longbridge market-temp`
+**Command:** `longbridge market-temp US`
 
 **Output:**
 ```
@@ -357,7 +357,7 @@ def confirm_market_regime(comprehensive_score, sentiment=None, valuation=None, t
 
 4. **Valuation:**
    ```bash
-   longbridge valuation SPY.US QQQ.US
+   longbridge compare SPY.US QQQ.US --currency USD --format json
    # Check P/E, P/B ratios
    ```
 
@@ -375,7 +375,7 @@ def confirm_market_regime(comprehensive_score, sentiment=None, valuation=None, t
 
 **Step 1: Get Market Sentiment**
 ```bash
-longbridge market-temp
+longbridge market-temp US
 # Note the Sentiment value
 ```
 

@@ -356,7 +356,7 @@ longbridge quote VIXM.US
 ### jq 查询模板（已更新）
 
 ```bash
-longbridge kline history SYMBOL.US --start YYYY-MM-DD --period day --format json | \
+longbridge kline history SYMBOL.US --start START_DATE --end END_DATE --period day --format json | \
 jq -r '
   . as $data |
   range(1; $data | length) |
@@ -436,7 +436,7 @@ jq -r '
 ### jq 查询模板（已验证）
 
 ```bash
-longbridge kline history SYMBOL.US --start YYYY-MM-DD --period day --format json | \
+longbridge kline history SYMBOL.US --start START_DATE --end END_DATE --period day --format json | \
 jq -r '
   . as $data |
   range(1; $data | length) |

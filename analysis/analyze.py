@@ -26,6 +26,7 @@ from typing import Dict, List, Optional, Any, Union
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
+from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number
 from watchlist_utils import load_watchlist, load_watchlist_full
 
 from analysis.engine import (
@@ -110,7 +111,7 @@ def annual_free_cash_flows(accounts):
     for year in range(latest, latest - 5, -1):
         try:
             cfo, capex = [rows[f'FY {year}'] for rows in series]
-            if not cfo.get('fp_end') or cfo['fp_end'] != capex.get('fp_end'):
+            if not cfo.get('fp_end') or not capex.get('fp_end') or abs(int(cfo['fp_end']) - int(capex['fp_end'])) > 86400:
                 break
             amount = float(cfo['value']) - abs(float(capex['value']))
             if not math.isfinite(amount):
@@ -212,20 +213,21 @@ class LongbridgeDataFetcher:
         try:
             for attempt in range(4):
                 result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-                if '42900' not in result.stderr or attempt == 3:
+                code = error_code(result.stderr) or error_code(result.stdout)
+                if result.returncode == 0 or not (code or '').startswith('429') or attempt == 3:
                     break
                 time.sleep(1.25 * (attempt + 1))
             if result.returncode == 0:
                 return result.stdout
             else:
-                print(f"Command failed: {' '.join(cmd)}")
-                print(f"Error: {result.stderr}")
+                print(f"Command failed: {' '.join(cmd)}", file=sys.stderr)
+                print(result.stderr.strip() or result.stdout.strip(), file=sys.stderr)
                 return None
         except subprocess.TimeoutExpired:
-            print(f"Command timed out: {' '.join(cmd)}")
+            print(f"Command timed out: {' '.join(cmd)}", file=sys.stderr)
             return None
         except Exception as e:
-            print(f"Exception running command: {e}")
+            print(f"Exception running command: {e}", file=sys.stderr)
             return None
 
     @staticmethod
@@ -356,7 +358,7 @@ class LongbridgeDataFetcher:
             'longbridge', 'kline', 'history', symbol,
             '--start', start_date,
             '--end', end_date,
-            '--period', period, '--adjust', 'forward',
+            '--period', period, '--adjust', 'forward', '--session', 'intraday',
             '--format', 'json'
         ])
 
@@ -379,22 +381,23 @@ class LongbridgeDataFetcher:
     def fetch_calc_index(symbol: str, cache: Optional[DataCache] = None) -> Dict:
         """Fetch calculated indexes (PE, PB, market cap, etc.)"""
         if cache:
-            cached = cache.get('calc_index', symbol)
+            cached = cache.get('calc_index_v2', symbol)
             if cached:
                 try:
-                    return json.loads(cached)
+                    parsed = json.loads(cached)
+                    return parsed[0] if isinstance(parsed, list) and parsed else parsed if isinstance(parsed, dict) else {}
                 except json.JSONDecodeError:
                     pass
 
         output = LongbridgeDataFetcher.run_command([
-            'longbridge', 'calc-index', symbol, '--format', 'json'
+            'longbridge', 'calc-index', symbol, '--fields', 'last_done,pe,pb,dps_rate,turnover_rate,mktcap', '--format', 'json'
         ])
 
         if not output or not output.strip():
             return {}
 
         if cache and output:
-            cache.set('calc_index', symbol, output)
+            cache.set('calc_index_v2', symbol, output)
 
         try:
             data = json.loads(output)
@@ -422,23 +425,15 @@ class LongbridgeDataFetcher:
         if not output or not output.strip():
             return {}
 
-        # Remove "New version" message at end
-        lines = output.strip().split('\n')
-        json_lines = []
-        for line in lines:
-            if line.startswith('New version'):
-                continue
-            json_lines.append(line)
-
-        clean_output = '\n'.join(json_lines)
-
-        if cache and clean_output:
-            cache.set('valuation', symbol, clean_output)
-
         try:
-            return json.loads(clean_output)
-        except json.JSONDecodeError:
+            parsed = json.loads(output)
+        except ValueError:
             return {}
+        if not isinstance(parsed, dict) or cli_error(output):
+            return {}
+        if cache:
+            cache.set('valuation', symbol, output)
+        return parsed
 
     @staticmethod
     def fetch_financials(symbol: str, cache: Optional[DataCache] = None) -> Dict:
@@ -459,31 +454,59 @@ class LongbridgeDataFetcher:
             }
         """
         if cache:
-            cached = cache.get('financials_v5', symbol)
+            cached = cache.get('financials_v6', symbol)
             if cached:
                 try:
                     return json.loads(cached)
                 except json.JSONDecodeError:
                     pass
 
-        def _fetch_raw(report_type: str) -> Optional[Dict]:
+        def _fetch_raw(report_type: str) -> Dict:
             output = LongbridgeDataFetcher.run_command([
                 'longbridge', 'financial-report', symbol,
                 '--kind', 'ALL', '--report', report_type, '--format', 'json'
             ])
             if not output or not output.strip():
-                return None
-            lines = output.strip().split('\n')
-            json_lines = [l for l in lines if not l.startswith('New version')]
+                return {}
             try:
-                return json.loads('\n'.join(json_lines))
-            except json.JSONDecodeError:
-                return None
+                payload = json.loads(output)
+                tables = payload.get('list') if isinstance(payload, dict) else None
+                if isinstance(tables, dict) and all(isinstance(table, dict) for table in tables.values()):
+                    return payload
+            except ValueError:
+                pass
+            return {}
 
         raw_qf = _fetch_raw('qf')
         raw_af = _fetch_raw('af')
-
         result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af)
+        ttm, bs = result['ttm_data'], result['bs_data']
+        gaps = {
+            'IS': any(ttm[field] is None for field in ('revenue', 'net_income', 'eps')),
+            'CF': ttm['free_cash_flow'] is None,
+            'BS': any(bs[field] is None for field in ('cash', 'total_assets', 'total_liabilities')),
+        }
+        currency = MARKET_CURRENCIES.get(symbol.rsplit('.', 1)[-1])
+        as_of = datetime.now(MARKET_TIME).date()
+        provenance = []
+        if currency:
+            for report, primary, needed in [('qf', raw_qf, gaps),
+                                             ('af', raw_af, {'CF': not result['annual_fcf']})]:
+                for kind, missing in needed.items():
+                    if not missing:
+                        continue
+                    output = LongbridgeDataFetcher.run_command(
+                        ['longbridge', 'financial-statement', symbol, '--kind', kind,
+                         '--report', report, '--format', 'json'])
+                    try:
+                        fallback = json.loads(output or '{}')
+                    except ValueError:
+                        continue
+                    if isinstance(fallback, dict):
+                        provenance.extend(merge_statement(primary, fallback, kind, report, currency, as_of))
+        if provenance:
+            result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af)
+            result['statement_fallback'] = provenance
 
         if symbol.endswith('.US') and all(v is None for v in result['ttm_data'].values()):
             result['filing_check'] = periodic_filing(LongbridgeDataFetcher.run_command(
@@ -495,7 +518,7 @@ class LongbridgeDataFetcher:
         )
 
         if cache and result:
-            cache.set('financials_v5', symbol, json.dumps(result))
+            cache.set('financials_v6', symbol, json.dumps(result))
 
         return result
 
@@ -592,7 +615,8 @@ class LongbridgeDataFetcher:
 
         latest_period = ''
         if is_accounts_qf:
-            first_vals = is_accounts_qf[0].get('values', []) if is_accounts_qf else []
+            revenue_account = next((a for a in is_accounts_qf if a.get('field') == 'OperatingRevenue'), is_accounts_qf[0])
+            first_vals = revenue_account.get('values', [])
             if first_vals:
                 latest_period = first_vals[0].get('period', '')
 
@@ -835,7 +859,7 @@ class StockAnalyzer:
         live_price = quote.get('last') or quote.get('last_done')
         if live_price:
             current_price = float(live_price)
-            price_source = 'live_quote'
+            price_source = quote.get('price_source', 'live_quote')
         elif prices:
             current_price = prices[-1]
             price_source = 'kline_close_stale'
@@ -864,8 +888,11 @@ class StockAnalyzer:
 
         # Calculate EPS from PE ratio if we have it (fallback, replaced by financial_data if available)
         eps = None
-        if pe_ratio and pe_ratio > 0 and current_price > 0:
-            eps = current_price / pe_ratio
+        reference_price = number((calc_index or {}).get('last_done'))
+        if price_source != 'regular_session_close':
+            reference_price = reference_price or current_price
+        if pe_ratio and pe_ratio > 0 and reference_price and reference_price > 0:
+            eps = reference_price / pe_ratio
 
         # Use real EPS from financial statements if available (more accurate than PE-derived)
         bs_data = financial_data.get('bs_data', {}) if financial_data else {}
@@ -879,8 +906,8 @@ class StockAnalyzer:
 
         # Calculate book value per share from PB ratio
         book_value_per_share = None
-        if pb_ratio and pb_ratio > 0 and current_price > 0:
-            book_value_per_share = current_price / pb_ratio
+        if pb_ratio and pb_ratio > 0 and reference_price and reference_price > 0:
+            book_value_per_share = reference_price / pb_ratio
         # Real BPS from balance sheet takes priority
         real_bps = bs_data.get('book_value_per_share')
         if real_bps is not None:
@@ -907,10 +934,10 @@ class StockAnalyzer:
         gross_debt = financial_value(bs_data, 'total_debt', 'total_debt')
         if gross_debt is None and cash is not None and net_debt is not None:
             gross_debt = max(0.0, net_debt + cash)
-        # Compute shares outstanding from market_cap / current_price if available
+        # Match market cap to the price returned in the same snapshot.
         shares_outstanding = None
-        if market_cap and current_price and current_price > 0:
-            shares_outstanding = market_cap / current_price
+        if market_cap and reference_price and reference_price > 0:
+            shares_outstanding = market_cap / reference_price
 
         # Extract financial metrics — prefer real data from financial statements
         stock_data = StockData(
@@ -966,6 +993,12 @@ class StockAnalyzer:
 
         print("Fetching historical data...")
         kline_data = self.fetcher.fetch_kline(symbol, days=365)
+
+        price_date = quote.get('price_date')
+        if price_date:
+            kline_data = [row for row in kline_data if row.get('time', '')[:10] <= price_date]
+            if not kline_data or kline_data[-1].get('time', '')[:10] != price_date:
+                return {'symbol': symbol, 'error': f'Missing closing chart for {price_date}'}
 
         print("Fetching valuation metrics...")
         calc_index = self.fetcher.fetch_calc_index(symbol)
@@ -1038,6 +1071,7 @@ class StockAnalyzer:
                 'growth': financial_data.get('growth', {}),
                 'ttm_data': financial_data.get('ttm_data', {}),
                 'filing_check': financial_data.get('filing_check'),
+                'statement_fallback': financial_data.get('statement_fallback', []),
                 'data_quality': financial_data.get('data_quality', {}),
             }
 
@@ -1092,6 +1126,36 @@ class StockAnalyzer:
 
         overall['decision_label'] = cls._decision_label(overall.get('recommendation', original))
         overall['data_quality_gate'] = gate
+
+    def analyze_option_position(self, option):
+        underlying = self.fetcher.fetch_quote(f'{option.underlying}.US')
+        underlying_price = number(underlying.get('last', underlying.get('last_done')))
+        output = self.fetcher.run_command(['longbridge', 'option', 'quote', option.symbol, '--format', 'json'])
+        rows = self.fetcher.parse_batch_quotes(output or '')
+        contract = next((row for row in rows if row.get('symbol') == option.symbol), {})
+        mark = number(contract.get('last', contract.get('last_done')))
+        option.current_price = mark if mark is not None and mark >= 0 else None
+        multiplier = number(contract.get('multiplier') or contract.get('contract_multiplier'))
+        if multiplier is not None and multiplier > 0:
+            option.multiplier = multiplier
+        market_metrics = {
+            'delta': number(contract.get('delta')),
+            'iv': number(contract.get('implied_volatility')),
+            'open_interest': number(contract.get('open_interest')),
+        }
+        if contract and any(value is None for value in market_metrics.values()):
+            supplemental = self.fetcher.run_command(
+                ['longbridge', 'calc-index', option.symbol, '--fields', 'delta,iv,oi,exp,strike', '--format', 'json'])
+            rows = self.fetcher.parse_batch_quotes(supplemental or '')
+            indexes = next((row for row in rows if row.get('symbol') == option.symbol), {})
+            for field, provider_field in [('delta', 'delta'), ('iv', 'iv'), ('open_interest', 'oi')]:
+                if market_metrics[field] is None:
+                    market_metrics[field] = number(indexes.get(provider_field))
+        if market_metrics['iv'] is not None and market_metrics['iv'] > 0:
+            option.implied_volatility = market_metrics['iv']
+        result = OptionAnalyzer.analyze_option(option, underlying_price)
+        result['market_option_metrics'] = market_metrics
+        return result
 
     def analyze_portfolio(self) -> Dict:
         """Analyze entire portfolio including stocks and options"""
@@ -1172,39 +1236,30 @@ class StockAnalyzer:
             print(f"\nAnalyzing option position: {option.symbol}")
             print(f"  {option.underlying} {option.option_type} ${option.strike} exp {option.expiry}")
 
-            # Fetch underlying price
-            underlying_quote = self.fetcher.fetch_quote(f"{option.underlying}.US")
-            underlying_price = float(underlying_quote.get('last', 0)) if underlying_quote else 0
-
-            if underlying_price == 0:
-                print(f"  Warning: Could not fetch price for {option.underlying}")
-                underlying_price = option.strike
-
-            print(f"  Underlying price: ${underlying_price:.2f}")
-
-            opt_analysis = OptionAnalyzer.analyze_option(option, underlying_price)
-            print(f"  Strategy: {opt_analysis['strategy']['name']}")
-            print(f"  P/L: ${opt_analysis['pnl']:.2f}" if opt_analysis['pnl'] is not None else "  P/L: N/A")
-            print(f"  Prob of Profit: {opt_analysis['risk_metrics']['prob_of_profit']:.1%}")
-            print(f"  Recommendation: {opt_analysis['recommendation']['action']}")
-
+            opt_analysis = self.analyze_option_position(option)
             option_analyses.append(opt_analysis)
 
-            total_value += opt_analysis.get('market_value', 0)
-            if opt_analysis.get('pnl') is not None:
+            if opt_analysis['market_value'] is not None:
+                total_value += opt_analysis['market_value']
+            if opt_analysis['pnl'] is not None:
                 total_pnl += opt_analysis['pnl']
 
         # Generate portfolio summary
         all_count = len(analyses) + len(option_analyses)
+        unpriced_options = [a['symbol'] for a in option_analyses if a['market_value'] is None]
         portfolio_analysis['positions'] = analyses
         portfolio_analysis['option_positions'] = option_analyses
         portfolio_analysis['summary'] = {
             'total_positions': all_count,
             'stock_positions': len(analyses),
             'option_positions': len(option_analyses),
-            'total_market_value': total_value,
-            'total_profit_loss': total_pnl,
-            'total_return_percent': (total_pnl / (total_value - total_pnl) * 100) if total_value > total_pnl else 0,
+            'total_market_value': total_value if not unpriced_options else None,
+            'total_profit_loss': total_pnl if not unpriced_options else None,
+            'priced_market_value': total_value,
+            'priced_profit_loss': total_pnl,
+            'unpriced_options': unpriced_options,
+            'total_return_percent': (total_pnl / (total_value - total_pnl) * 100)
+            if not unpriced_options and total_value > total_pnl else None,
             'average_score': sum(a.get('overall_assessment', {}).get('overall_score', 50) for a in analyses) / len(analyses) if analyses else 0
         }
 

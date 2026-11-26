@@ -443,8 +443,8 @@ longbridge --version
 ### 数据来源
 - **市场数据：** Longbridge CLI (`longbridge quote`, `longbridge kline history`)
 - **持仓数据：** Longbridge CLI (`longbridge positions`, `longbridge portfolio`)
-- **新闻资讯：** Longbridge CLI (`longbridge news`, `longbridge topics`)
-- **情绪指数：** Longbridge CLI (`longbridge market-temp`)
+- **新闻资讯：** Longbridge CLI (`longbridge news`, `longbridge topic`)
+- **情绪指数：** Longbridge CLI (`longbridge market-temp US`)
 
 ### 缺口识别算法
 详见 [references/gap-theory.md](references/gap-theory.md)

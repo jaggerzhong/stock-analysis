@@ -7,7 +7,7 @@ Analyzes option positions from longbridge positions JSON.
 import sys
 import json
 import argparse
-import subprocess
+from contextlib import nullcontext, redirect_stdout
 from pathlib import Path
 from datetime import datetime
 
@@ -15,7 +15,8 @@ from datetime import datetime
 SKILL_DIR = Path(__file__).parent.parent.resolve()
 sys.path.insert(0, str(SKILL_DIR))
 
-from analysis.engine import OptionPosition, OptionAnalyzer
+from analysis.analyze import StockAnalyzer
+from analysis.engine import OptionAnalyzer
 
 
 def main():
@@ -34,64 +35,13 @@ def main():
     with open(positions_file) as f:
         positions = json.load(f)
 
-    if not positions:
-        print("No positions found")
-        return 0
-
     # Parse option positions
     options = OptionAnalyzer.parse_positions(positions)
 
-    if not options:
-        if args.output:
-            with open(args.output, 'w') as f:
-                f.write("No option positions found.\n")
-        if not args.json:
-            print("No option positions found")
-        return 0
-
-    # Fetch underlying prices and analyze each option
-    analyses = []
-
-    for opt in options:
-        # Find original position data to get current price
-        orig_pos = next((p for p in positions if p.get('symbol') == opt.symbol), {})
-        opt_cost_price = float(orig_pos.get('cost_price', 0))
-        opt.current_price = opt_cost_price  # Use entry price as current (simplified)
-        
-        # Get underlying stock price (separate from option premium)
-        underlying_price = 0
-        try:
-            result = subprocess.run(
-                ['longbridge', 'quote', f'{opt.underlying}.US', '--format', 'json'],
-                capture_output=True, text=True, timeout=10
-            )
-            if result.returncode == 0:
-                quote_data = json.loads(result.stdout.strip())
-                if quote_data and isinstance(quote_data, list):
-                    underlying_price = float(quote_data[0].get('last', 0))
-        except Exception as e:
-            print(f"Warning: Could not fetch underlying price for {opt.underlying}: {e}")
-        
-        # Fallback: use strike if we couldn't get underlying
-        if underlying_price == 0:
-            underlying_price = opt.strike
-
-        # Also try to get current option price from longbridge
-        try:
-            result = subprocess.run(
-                ['longbridge', 'quote', opt.symbol, '--format', 'json'],
-                capture_output=True, text=True, timeout=10
-            )
-            if result.returncode == 0:
-                quote_data = json.loads(result.stdout.strip())
-                if quote_data and isinstance(quote_data, list) and quote_data[0].get('last'):
-                    opt.current_price = float(quote_data[0].get('last', 0))
-        except Exception:
-            pass  # Use entry price as fallback
-
-        # Analyze
-        analysis = OptionAnalyzer.analyze_option(opt, underlying_price)
-        analyses.append(analysis)
+    analyzer = StockAnalyzer()
+    with redirect_stdout(sys.stderr) if args.json else nullcontext():
+        analyses = [analyzer.analyze_option_position(option) for option in options]
+    priced = [item for item in analyses if item['market_value'] is not None]
 
     # Output
     if args.json:
@@ -100,8 +50,9 @@ def main():
             'option_positions': analyses,
             'summary': {
                 'total_options': len(analyses),
-                'total_market_value': sum(a.get('market_value', 0) for a in analyses),
-                'total_pnl': sum(a.get('pnl', 0) for a in analyses if a.get('pnl') is not None),
+                'priced_options': len(priced),
+                'total_market_value': sum(a['market_value'] for a in priced) if len(priced) == len(analyses) else None,
+                'total_pnl': sum(a['pnl'] for a in priced) if len(priced) == len(analyses) else None,
             }
         }
         print(json.dumps(output_data, indent=2))
@@ -109,7 +60,7 @@ def main():
 
     # Generate markdown report
     lines = []
-    lines.append("### 期权持仓分析\n")
+    lines.append(f"### 期权持仓分析\n\n有合约报价 {len(priced)}/{len(analyses)}。\n")
 
     if not analyses:
         lines.append("无期权持仓\n")
@@ -123,7 +74,8 @@ def main():
             opt_type = 'Put' if a['option_type'] == 'put' else 'Call'
             direction = '卖出' if a['direction'] == 'short' else '买入'
             pnl_str = f"${a['pnl']:.0f}" if a.get('pnl') is not None else 'N/A'
-            prob = f"{a['risk_metrics']['prob_of_profit']:.0%}"
+            probability = a['risk_metrics'].get('prob_of_profit')
+            prob = f"{probability:.0%}" if probability is not None else "N/A"
             action = a['recommendation']['action']
             lines.append(f"| {symbol} | {opt_type} | {direction} | ${a['strike']:.0f} | {a['expiry']} | {pnl_str} | {prob} | {action} |")
 

@@ -1005,7 +1005,7 @@ def evaluate_support_resistance_score(indicators, current_price):
 1. **Data Collection:**
    ```bash
    # Get extended historical data for technical indicators
-   longbridge kline history SYMBOL.US --start $(date -v-200d +%Y-%m-%d) --end $(date +%Y-%m-%d) --period day --format json
+   longbridge kline history SYMBOL.US --start $(date -v-200d +%Y-%m-%d) --end $(date +%Y-%m-%d) --period day --adjust forward --session intraday --format json
    ```
 
 2. **Indicator Calculation:**

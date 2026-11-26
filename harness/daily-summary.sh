@@ -3,6 +3,15 @@
 # Run at 9:40 AM Beijing Time to analyze the latest completed US trading session
 
 set -e
+LATEST=false
+RESEARCH=()
+for arg in "$@"; do
+    case "$arg" in
+        --latest) LATEST=true ;;
+        --research) RESEARCH=(--research) ;;
+        *) echo "Usage: $0 [--latest] [--research]" >&2; exit 2 ;;
+    esac
+done
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,8 +40,7 @@ RELIABILITY_HELPER="$SCRIPT_DIR/reliability_cockpit.py"
 mkdir -p "$DAILY_REPORTS_DIR" "$PREDICTIONS_DIR" "$METRICS_DIR"
 
 # Get current date
-TODAY=$(date +%Y-%m-%d)
-YESTERDAY=$(date -v-1d +%Y-%m-%d)
+TODAY=$(TZ=Asia/Shanghai date +%Y-%m-%d)
 MANIFEST_FILE="$DAILY_REPORTS_DIR/run-manifest-$TODAY.json"
 TRUST_SECTIONS_FILE="$DAILY_REPORTS_DIR/trust-sections-$TODAY.md"
 
@@ -86,16 +94,21 @@ run_artifact_command() {
     return $status
 }
 
-# Check whether this Beijing-date run maps to a completed US trading session.
-DAY_OF_WEEK=$(date +%u)  # 1=Monday, 7=Sunday
-if [ "$DAY_OF_WEEK" -eq 7 ] || [ "$DAY_OF_WEEK" -eq 1 ]; then
-    SKIP_REASON="No completed US trading session for Beijing $(date +%A)"
+# Use the latest completed US session, including half days.
+if ! SESSION_CLOSE=$(python3 "$SCRIPT_DIR/close_session.py"); then
+    echo "Could not determine the latest US regular-session close" >&2
+    exit 1
+fi
+PRICE_DATE=${SESSION_CLOSE%%T*}
+CLOSE_BEIJING_DATE=$(python3 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; import sys; print(datetime.fromisoformat(sys.argv[1]).astimezone(ZoneInfo("Asia/Shanghai")).date())' "$SESSION_CLOSE")
+if [ "$CLOSE_BEIJING_DATE" != "$TODAY" ] && [ "$LATEST" = false ]; then
+    SKIP_REASON="No new US regular-session close for Beijing $TODAY (latest is $PRICE_DATE)"
     python3 "$RELIABILITY_HELPER" init-manifest \
         --date "$TODAY" \
         --mode daily \
         --manifest "$MANIFEST_FILE" \
         --skip-reason "$SKIP_REASON"
-    echo "$SKIP_REASON - skipping analysis"
+    echo "$SKIP_REASON"
     exit 0
 fi
 
@@ -104,88 +117,85 @@ echo "====================================="
 
 # Step 1: Get market sentiment
 echo "1. Fetching market sentiment..."
-MARKET_SENTIMENT_FILE="$DAILY_REPORTS_DIR/market-temp-$TODAY.txt"
-run_capture_command market_sentiment "$MARKET_SENTIMENT_FILE" longbridge market-temp US || true
-MARKET_SENTIMENT=$(cat "$MARKET_SENTIMENT_FILE" 2>/dev/null)
-[ -n "$MARKET_SENTIMENT" ] || MARKET_SENTIMENT="N/A"
+MARKET_SENTIMENT_FILE="$DAILY_REPORTS_DIR/market-temp-$TODAY.json"
+run_capture_command market_sentiment_json "$MARKET_SENTIMENT_FILE" longbridge market-temp US --format json || true
+MARKET_SENTIMENT=$(python3 -c '
+import json, sys
+try:
+    rows = json.load(open(sys.argv[1]))
+    print(" | ".join("{} {}".format(row["field"], row["value"]) for row in rows))
+except (ValueError, KeyError, TypeError):
+    print("N/A")
+' "$MARKET_SENTIMENT_FILE")
 echo "Market sentiment: $MARKET_SENTIMENT"
 
-# Step 2: Get major indices
-echo "2. Fetching major indices..."
-MAJOR_INDICES_FILE="$DAILY_REPORTS_DIR/market-indices-$TODAY.txt"
-run_capture_command major_indices "$MAJOR_INDICES_FILE" longbridge quote .^GSPC.US .^DJI.US .^IXIC.US || true
-MAJOR_INDICES=$(cat "$MAJOR_INDICES_FILE" 2>/dev/null)
-[ -n "$MAJOR_INDICES" ] || MAJOR_INDICES="N/A"
-
-# Step 3: Fetch quotes for watchlist
-echo "3. Fetching watchlist quotes..."
-# Load watchlist from references/watchlist.json (single source of truth)
-WATCHLIST_JSON="$SKILL_DIR/references/watchlist.json"
-if [ -f "$WATCHLIST_JSON" ]; then
-    WATCHLIST=($(python3 -c "
-import json
-with open('$WATCHLIST_JSON') as f:
-    data = json.load(f)
-print(' '.join(item['symbol'] for item in data['watchlist']))
-"))
-else
-    # Fallback if watchlist.json is missing
-    WATCHLIST=($(python3 -c "from watchlist_utils import load_watchlist; print(' '.join(load_watchlist()))"))
-fi
-
+# Fetch the same completed session for the index and watchlist rows.
+echo "2. Fetching regular-session closes for $PRICE_DATE..."
+WATCHLIST=($(PYTHONPATH="$SKILL_DIR" python3 -c 'from watchlist_utils import load_watchlist; print(" ".join(s for s in load_watchlist() if s.endswith(".US")))'))
 QUOTES_FILE="$DAILY_REPORTS_DIR/quotes-$TODAY.json"
-echo "Fetching quotes for: ${WATCHLIST[*]}"
-run_capture_command watchlist_quotes "$QUOTES_FILE" longbridge quote "${WATCHLIST[@]}" --format json || {
-    echo "Failed to fetch quotes"
-    echo "[]" > "$QUOTES_FILE"
+echo "[]" > "$QUOTES_FILE"
+run_artifact_command watchlist_quotes "$QUOTES_FILE" python3 "$SCRIPT_DIR/close_session.py" \
+    --price-date "$PRICE_DATE" --output "$QUOTES_FILE" .SPX.US .DJI.US .IXIC.US "${WATCHLIST[@]}" || {
+    echo "Some regular-session closes are unavailable" >&2
+    [ -s "$QUOTES_FILE" ] || echo "[]" > "$QUOTES_FILE"
 }
 
-# Step 4: Get news for each symbol
-echo "4. Fetching news for watchlist..."
+MAJOR_INDICES=$(python3 -c '
+import json, sys
+quotes = {row["symbol"]: row for row in json.load(open(sys.argv[1]))}
+for symbol in (".SPX.US", ".DJI.US", ".IXIC.US"):
+    row = quotes.get(symbol)
+    print("{} {:,.2f} ({:+.2f}%)".format(symbol, row["last"], row["change_percentage"]) if row else symbol + " N/A")
+' "$QUOTES_FILE")
+
+# Step 3: Get news for each symbol
+echo "3. Fetching news for watchlist..."
 NEWS_DIR="$DAILY_REPORTS_DIR/news-$TODAY"
 mkdir -p "$NEWS_DIR"
 for symbol in "${WATCHLIST[@]}"; do
     echo "  - $symbol"
-    longbridge news "$symbol" --limit 3 > "$NEWS_DIR/${symbol}.txt" 2>/dev/null || echo "No news for $symbol"
+    run_capture_command "news_${symbol}_json" "$NEWS_DIR/${symbol}.json" \
+        longbridge news "$symbol" --count 3 --format json || echo "News request failed for $symbol" >&2
 done
 
-# Step 5: Generate structured market environment assessment
+# Step 4: Generate structured market environment assessment
 echo "5. Generating market environment assessment..."
 MARKET_ENV_FILE="$DAILY_REPORTS_DIR/market-environment-$TODAY.json"
-run_artifact_command market_environment "$MARKET_ENV_FILE" python3 "$SCRIPT_DIR/market_environment.py" --quotes "$QUOTES_FILE" --output "$MARKET_ENV_FILE" || {
+run_artifact_command market_environment "$MARKET_ENV_FILE" python3 "$SCRIPT_DIR/market_environment.py" --quotes "$QUOTES_FILE" --price-date "$PRICE_DATE" --output "$MARKET_ENV_FILE" || {
     echo "Warning: Market environment generation failed"
     echo "{}" > "$MARKET_ENV_FILE"
 }
 
-# Step 6: Generate value assessment (MUST be before report, so valuation data is available)
-echo "6. Generating value assessment..."
+# Step 5: Generate value assessment (MUST be before report, so valuation data is available)
+echo "5. Generating value assessment..."
 PREDICTION_FILE="$PREDICTIONS_DIR/assessment-$TODAY.json"
 
-run_artifact_command valuation "$PREDICTION_FILE" python3 "$SCRIPT_DIR/generate_valuation.py" --output "$PREDICTION_FILE" || {
+run_artifact_command valuation "$PREDICTION_FILE" python3 "$SCRIPT_DIR/generate_valuation.py" --close-quotes "$QUOTES_FILE" --price-date "$PRICE_DATE" --output "$PREDICTION_FILE" "${RESEARCH[@]}" "${WATCHLIST[@]}" || {
     echo "Warning: Valuation generation failed, using fallback"
     echo "{}" > "$PREDICTION_FILE"
 }
 
 echo "Predictions saved to: $PREDICTION_FILE"
 
-# Step 7: Generate summary report with valuation ranges
+# Step 6: Generate summary report with valuation ranges
 echo "7. Generating summary report..."
 REPORT_FILE="$DAILY_REPORTS_DIR/report-$TODAY.md"
 
 # Fetch positions data (includes options)
 echo "  Fetching portfolio positions..."
 POSITIONS_FILE="$DAILY_REPORTS_DIR/positions-$TODAY.json"
-run_capture_command positions "$POSITIONS_FILE" longbridge positions --format json || {
-    echo "[]"> "$POSITIONS_FILE"
-}
-
-# Run option analysis via Python
-echo "  Running option analysis..."
-OPTION_REPORT_FILE="$DAILY_REPORTS_DIR/options-$TODAY.md"
-run_artifact_command option_analysis "$OPTION_REPORT_FILE" python3 "$SCRIPT_DIR/option-analysis.py" --positions "$POSITIONS_FILE" --output "$OPTION_REPORT_FILE" || {
-    echo "  Warning: Option analysis failed, will include raw data"
-    OPTION_REPORT_FILE=""
-}
+OPTION_REPORT_FILE=""
+if run_capture_command positions "$POSITIONS_FILE" longbridge positions --format json; then
+    echo "  Running option analysis..."
+    OPTION_REPORT_FILE="$DAILY_REPORTS_DIR/options-$TODAY.md"
+    run_artifact_command option_analysis "$OPTION_REPORT_FILE" python3 "$SCRIPT_DIR/option-analysis.py" \
+        --positions "$POSITIONS_FILE" --output "$OPTION_REPORT_FILE" || {
+        echo "  Warning: Option analysis failed, will include raw data"
+        OPTION_REPORT_FILE=""
+    }
+else
+    POSITIONS_FILE=""
+fi
 
 python3 "$RELIABILITY_HELPER" finalize-manifest \
     --date "$TODAY" \
@@ -252,6 +262,7 @@ except Exception:
 cat > "$REPORT_FILE" << EOF
 # 📊 Daily Stock Analysis Summary
 Date: $TODAY
+US regular session: $PRICE_DATE
 Generated: $(date)
 
 $(cat "$TRUST_SECTIONS_FILE")
@@ -381,7 +392,7 @@ for symbol in "${WATCHLIST[@]}"; do
 - **Price:** $PRICE
 - **Change:** $CHANGE%
 - **Volume:** $VOLUME${VALUATION_SECTION}
-- **Catalysts:** See news in ${NEWS_DIR}/${symbol}.txt
+- **Catalysts:** See news snapshot in ${NEWS_DIR}/${symbol}.json
 EOF
 done
 
@@ -392,7 +403,9 @@ cat >> "$REPORT_FILE" << EOF
 EOF
 
 # Append option analysis if available
-if [ -f "$OPTION_REPORT_FILE" ] && [ -s "$OPTION_REPORT_FILE" ]; then
+if [ -z "$POSITIONS_FILE" ]; then
+    echo "Option holdings unavailable (positions request failed)" >> "$REPORT_FILE"
+elif [ -f "$OPTION_REPORT_FILE" ] && [ -s "$OPTION_REPORT_FILE" ]; then
     cat "$OPTION_REPORT_FILE" >> "$REPORT_FILE"
 else
     # Fallback: include raw option positions from JSON
@@ -411,7 +424,7 @@ fi
 
 cat >> "$REPORT_FILE" << EOF
 
-## Predictions for Tomorrow ($(date -v+1d +%Y-%m-%d))
+## Valuation snapshot
 See predictions file: $PREDICTIONS_DIR/assessment-$TODAY.json
 See run manifest: $MANIFEST_FILE
 
@@ -434,8 +447,8 @@ python3 "$RELIABILITY_HELPER" finalize-manifest \
     --report "$REPORT_FILE" \
     --predictions-dir "$PREDICTIONS_DIR"
 
-# Step 8: Update metrics
-echo "8. Updating performance metrics..."
+# Step 7: Update metrics
+echo "7. Updating performance metrics..."
 METRICS_FILE="$METRICS_DIR/metrics-$TODAY.json"
 cat > "$METRICS_FILE" << EOF
 {

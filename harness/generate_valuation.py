@@ -18,13 +18,16 @@ import json
 import re
 import yaml
 from pathlib import Path
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from harness.valuation_history import HISTORY, MARKET_TIME, vintage, compare_and_archive, write_json, scenario_values
 from analysis.analyze import StockAnalyzer
+from harness.close_session import latest_close
+from harness.research_inputs import research_snapshot
+from analysis.longbridge_data import number
 from analysis.engine import material_valuation_disagreement
 from watchlist_utils import load_valuation_disabled_symbols, load_watchlist
 
@@ -97,25 +100,17 @@ def _calculate_fallback_value(analysis: dict, current_price: float, calc_metrics
     Try P/S ratio first, then industry PE median as last resort.
     """
     # Method 1: P/S ratio (price-to-sales)
-    ps_ratio = None
-    revenue = None
-    market_cap = None
-
-    financial = analysis.get('financial_data', {})
-    ttm = financial.get('ttm_data', {})
-
-    if ttm.get('revenue') and ttm.get('revenue') > 0:
-        revenue = ttm['revenue']
-
-    market_cap = (analysis.get('valuation_inputs') or {}).get('market_cap')
-    if market_cap and revenue and revenue > 0:
-        ps_ratio = market_cap / revenue
-        # Industry-average P/S (conservative estimates)
+    ttm = analysis.get('financial_data', {}).get('ttm_data', {})
+    revenue = ttm.get('revenue')
+    inputs = analysis.get('valuation_inputs') or {}
+    shares = inputs.get('shares_outstanding')
+    market_cap = inputs.get('market_cap')
+    if not shares and market_cap and inputs.get('price_source') != 'regular_session_close':
+        shares = market_cap / current_price
+    if shares and shares > 0 and revenue and revenue > 0:
         industry_ps = _get_industry_ps_ratio(analysis.get('symbol', ''), industry_config)
-        if industry_ps and industry_ps > 0 and ps_ratio and ps_ratio > 0:
-            sales_per_share = revenue / (market_cap / current_price) if market_cap > 0 else 0
-            if sales_per_share > 0:
-                return sales_per_share * industry_ps, 'sales'
+        if industry_ps and industry_ps > 0:
+            return revenue / shares * industry_ps, 'sales'
 
     # Method 2: Industry PE median from industry_config
     industry_pe = _get_industry_pe_median(analysis.get('symbol', ''), industry_config)
@@ -208,20 +203,16 @@ def calculate_core_value(analysis: dict, valuation_data: dict = None, industry_c
         pe_data = valuation_data.get('history', {}).get('metrics', {}).get('pe', {})
         overview_pe = valuation_data.get('overview', {}).get('metrics', {}).get('pe', {})
 
-        # Extract current PE
-        pe_str = overview_pe.get('metric', '')
-        if pe_str:
-            pe_current = float(pe_str.replace('x', ''))
+        pe_current = number(str(overview_pe.get('metric', '')).rstrip('xX'))
+        pe_median = number(pe_data.get('median'))
 
-        # Extract historical median
-        pe_median = float(pe_data.get('median', 0)) if pe_data.get('median') else None
-
-        # Longbridge reports how often the stock was MORE expensive than today.
-        desc = re.sub(r'<[^>]+>', '', pe_data.get('desc', ''))
-        match = re.search(r'比近.*?年\s*([\d.]+)%\s*的时间(便宜|贵|昂贵)', desc)
-        if match:
-            share = float(match[1])
-            pe_percentile = round(100 - share if match[2] == '便宜' else share, 2)
+        description = re.sub(r'<[^>]+>', '', pe_data.get('desc') or '')
+        zh = re.search(r'比近.*?年\s*([\d.]+)%\s*的时间(便宜|贵|昂贵)', description)
+        en = re.search(r'(cheaper|more expensive) than\s+([\d.]+)% of the time', description, re.I)
+        if zh or en:
+            direction, share = (zh[2], number(zh[1])) if zh else (en[1].lower(), number(en[2]))
+            if share is not None and 0 <= share <= 100:
+                pe_percentile = round(100 - share if direction in ('便宜', 'cheaper') else share, 2)
 
         if pe_current and pe_current > 0 and pe_median and pe_median > 0:
             reported_eps = analysis.get('financial_data', {}).get('ttm_data', {}).get('eps')
@@ -595,7 +586,7 @@ def calculate_value_deviation(current_price: float, core_value: float, pe_percen
     }
 
 
-def generate_value_assessment(date_str: str, watchlist: list) -> dict:
+def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=None, price_date=None, research=False) -> dict:
     """
     Generate value assessment for watchlist symbols.
 
@@ -622,16 +613,28 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
     # Load industry configuration
     industry_config = load_industry_config()
 
+    session_window = None
+    if research and price_date:
+        close = latest_close()
+        if close.date().isoformat() == price_date:
+            session_window = (latest_close(close - timedelta(seconds=1)), close)
+
     for symbol in watchlist:
         if symbol.upper() in valuation_disabled:
             print(f"  ⏭️  Skipping {symbol}: valuation disabled for ETF/index/watch-only entry")
             continue
         try:
-            analysis = analyzer.analyze_symbol(symbol, include_market=False)
+            if close_quotes is not None:
+                quote = close_quotes.get(symbol)
+                if not quote or quote.get('price_date') != price_date or quote.get('price_source') != 'regular_session_close':
+                    raise ValueError(f'Missing verified closing quote for {price_date}')
+                analysis = analyzer.analyze_symbol(symbol, include_market=False, prefetched_quote=quote)
+            else:
+                analysis = analyzer.analyze_symbol(symbol, include_market=False)
 
             current_price = analysis.get('current_price', 0)
             if not current_price:
-                raise ValueError('missing price')
+                raise ValueError(analysis.get('error', 'missing price'))
 
             # Fetch valuation data (PE percentile, historical range)
             print("Fetching valuation data...")
@@ -672,8 +675,17 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
                 'model_diagnostics': {'dcf': valuation_analysis.get('dcf_diagnostics'),
                                       'cape': valuation_analysis.get('cape_diagnostics')},
                 'filing_check': analysis.get('financial_data', {}).get('filing_check'),
+                'statement_fallback': analysis.get('financial_data', {}).get('statement_fallback', []),
             }
             cycle_sensitive = (valuation_analysis.get('dcf_diagnostics') or {}).get('cycle_sensitive')
+            if research:
+                provenance['research_evidence'] = research_snapshot(symbol, session_window)
+                provenance['research_evidence']['reported_share_basis'] = {
+                    'price_date': provenance['price_date'], 'forecast_basis': 'provider as supplied',
+                    'reported_eps_basis': provenance['inputs'].get('eps_basis'),
+                    'reported_eps_currency': provenance['inputs'].get('eps_currency'),
+                    'shares_outstanding': provenance['inputs'].get('shares_outstanding'),
+                }
             if not anchors or disagreement or suppressed_dcf_reason or cycle_sensitive:
                 status = 'model_disagreement' if anchors else 'insufficient_data'
                 if cycle_sensitive:
@@ -876,7 +888,8 @@ def generate_value_assessment(date_str: str, watchlist: list) -> dict:
         'requested_symbols': watchlist,
         'skipped_symbols': [s for s in watchlist if s.upper() in valuation_disabled],
         'assessment_date': datetime.now().astimezone().isoformat(),
-        'engine_version': '5.0-cycle-calibrated',
+        'engine_version': '5.1-longbridge',
+        'price_date': price_date,
         'information_timezone': 'America/New_York',
         'philosophy': 'Available independent models; material disagreement requires review',
         'watchlist_assessments': assessments,
@@ -887,6 +900,9 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description='Stock Value Assessment Tool')
     parser.add_argument('--date', default=datetime.now(MARKET_TIME).date().isoformat())
+    parser.add_argument('--close-quotes', type=Path, help='Regular-session closing quotes from close_session.py')
+    parser.add_argument('--price-date', type=date.fromisoformat, help='US regular session date for those quotes')
+    parser.add_argument('--research', action='store_true', help='Capture dated Longbridge research inputs')
     parser.add_argument('--scenarios', type=Path, help='Explicit dated analyst EPS/multiple assumptions (JSON list)')
     parser.add_argument('--output', '-o', help='Output JSON file path')
     parser.add_argument('symbols', nargs='*', default=None)
@@ -901,10 +917,20 @@ def main():
     symbols = [s.upper() for s in args.symbols] or None
 
     live = args.date == datetime.now(MARKET_TIME).date().isoformat()
-    if not live and args.scenarios:
-        parser.error('Historical runs replay the scenarios recorded in the requested vintage')
+    if bool(args.close_quotes) != bool(args.price_date):
+        parser.error('--close-quotes requires --price-date and vice versa')
+    if not live and (args.scenarios or args.close_quotes or args.research):
+        parser.error('Historical runs replay the archived vintage and its recorded inputs')
     try:
-        result = generate_value_assessment(args.date, symbols)
+        quotes = None
+        if args.close_quotes:
+            rows = json.loads(args.close_quotes.read_text())
+            if not isinstance(rows, list):
+                raise ValueError('Expected a list of closing quotes')
+            quotes = {q['symbol']: q for q in rows}
+        result = generate_value_assessment(
+            args.date, symbols, close_quotes=quotes, price_date=args.price_date.isoformat() if args.price_date else None,
+            research=args.research)
         if live:
             entries = json.loads(args.scenarios.read_text()) if args.scenarios else []
             for row in result['watchlist_assessments']:

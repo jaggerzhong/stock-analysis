@@ -24,7 +24,7 @@ Total portfolio position should adapt to market conditions, NOT remain fixed. Th
 
 ### Market Score to Position Mapping
 
-**Data Source:** `longbridge market-temp` command returns:
+**Data Source:** `longbridge market-temp US` command returns:
 - `Temperature` (0-100): Market heat index
 - `Sentiment` (0-100): Market sentiment index
 - `Valuation` (0-100): Valuation level

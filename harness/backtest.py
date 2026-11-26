@@ -101,6 +101,7 @@ class Backtest:
             'date': assessment.get('date', date),
             '_source_file': str(assessment_file),
             '_source_format': 'assessment',
+            'price_date': assessment.get('price_date'),
         }
         
         pred_items = []
@@ -108,6 +109,8 @@ class Backtest:
             symbol = item.get('symbol', '')
             action = item.get('action', 'HOLD')
             deviation_pct = item.get('deviation_pct', 0)
+            if deviation_pct is None:
+                continue
             current_price = item.get('current_price', 0)
             
             if deviation_pct < -5:
@@ -178,12 +181,25 @@ class Backtest:
         )
 
         for prediction_date in reversed(prediction_dates):
+            assessment_file = self.predictions_dir / f"assessment-{prediction_date}.json"
+            try:
+                with assessment_file.open() as source:
+                    price_date = json.load(source).get('price_date')
+            except (OSError, ValueError, AttributeError):
+                price_date = None
             for actual_date in actual_dates:
-                if actual_date >= prediction_date:
+                if actual_date >= prediction_date and self._subsequent_quotes(price_date, self.load_actual_quotes(actual_date)):
                     return prediction_date, actual_date
 
         return None
-    
+
+    @staticmethod
+    def _subsequent_quotes(price_date, quotes):
+        if not price_date:
+            return True  # Earlier archives keyed the prediction by its target date.
+        dates = {row.get('price_date') for row in (quotes or [])}
+        return len(dates) == 1 and all(day and day > price_date for day in dates)
+
     def _extract_actual_direction(self, actual_quote):
         """Extract actual price direction from quote data. Returns 'up', 'down', 'neutral', or None."""
         change_rate = actual_quote.get('change_rate')
@@ -450,6 +466,10 @@ class Backtest:
         
         if not actual_quotes:
             print(f"No actual quotes found for {actual_date}")
+            return None
+
+        if not self._subsequent_quotes(prediction.get('price_date'), actual_quotes):
+            print("No later closing session is available for this valuation snapshot")
             return None
         
         matched_symbols = set()
