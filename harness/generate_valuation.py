@@ -25,11 +25,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from harness.valuation_history import HISTORY, MARKET_TIME, vintage, compare_and_archive, write_json, scenario_values
 from analysis.analyze import StockAnalyzer
-from harness.close_session import latest_close
+from harness.close_session import latest_close, read_command
+from harness.valuation_review import apply_review, issuer_check
+from harness.valuation_continuity import attach_baselines, render_continuity
 from harness.research_inputs import research_snapshot
 from analysis.longbridge_data import number
 from analysis.engine import material_valuation_disagreement
-from watchlist_utils import load_valuation_disabled_symbols, load_watchlist
+from watchlist_utils import load_valuation_disabled_symbols, load_watchlist, load_watchlist_full
 
 
 # Load industry configuration
@@ -609,7 +611,9 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
     analyzer = StockAnalyzer()
     assessments = []
     valuation_disabled = load_valuation_disabled_symbols()
+    configs = {entry['symbol']: entry for entry in load_watchlist_full()['watchlist']}
 
+    static_by_symbol = None
     # Load industry configuration
     industry_config = load_industry_config()
 
@@ -689,17 +693,31 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
                     'reported_eps_currency': provenance['inputs'].get('eps_currency'),
                     'shares_outstanding': provenance['inputs'].get('shares_outstanding'),
                 }
+            consensus = provenance.get('research_evidence', {}).get('consensus_by_fiscal_period')
+            if consensus is None and provenance['inputs'].get('statement_currency'):
+                consensus = dict(source='consensus', data=read_command('consensus', symbol),
+                                 captured_at=datetime.now(MARKET_TIME).isoformat())
+            config = configs.get(symbol, {})
+            identity = None
+            if config and provenance['inputs'].get('statement_currency'):
+                if static_by_symbol is None:
+                    targets = [s for s in watchlist if s in configs and s not in valuation_disabled]
+                    static = read_command('static', *targets, '--lang', 'en') or []
+                    static_by_symbol = {v['symbol']: v for v in static if isinstance(v, dict) and v.get('symbol')}
+                identity = issuer_check(config, static_by_symbol.get(symbol, {}))
             if not anchors or disagreement or suppressed_dcf_reason or cycle_sensitive:
                 status = 'model_disagreement' if anchors else 'insufficient_data'
                 if cycle_sensitive:
                     status = 'cycle_sensitive'
-                assessments.append({
+                assessment = {
                     'symbol': symbol, 'current_price': current_price, 'core_value': None,
                     'core_value_source': status, 'action': 'HOLD', 'status': status,
                     'valuation_range': {}, 'deviation_pct': None, **provenance,
                     'data_quality_clean': analysis.get('financial_data', {}).get('data_quality', {}).get('is_clean', False),
                     'data_quality_warnings': analysis.get('financial_data', {}).get('data_quality', {}).get('warnings', []),
-                })
+                }
+                apply_review(assessment, consensus or {}, identity)
+                assessments.append(assessment)
                 continue
             elif valuation_range and valuation_range.get('valuation_mid'):
                 core_value = valuation_range['valuation_mid']
@@ -837,7 +855,11 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
                 'thesis': value_data.get('thesis', []),
                 'matched_industries': value_data.get('matched_industries', []),
             }
+            apply_review(assessment, consensus or {}, identity)
             assessments.append(assessment)
+            if assessment['core_value'] is None:
+                print(f"  {symbol}: headline withheld ({assessment['status']})")
+                continue
 
             # Print summary with three-layer breakdown
             action_emoji = {
@@ -886,17 +908,19 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
     # Sort by deviation (most undervalued first)
     assessments.sort(key=lambda x: (x['deviation_pct'] is None, x['deviation_pct']))
 
-    return {
+    report = {
         'date': date_str,
         'requested_symbols': watchlist,
         'skipped_symbols': [s for s in watchlist if s.upper() in valuation_disabled],
         'assessment_date': datetime.now().astimezone().isoformat(),
-        'engine_version': '5.2-validated-inputs',
+        'engine_version': '5.4-valuation-continuity',
         'price_date': price_date,
         'information_timezone': 'America/New_York',
         'philosophy': 'Available independent models; material disagreement requires review',
         'watchlist_assessments': assessments,
     }
+    attach_baselines(report, read_command)
+    return report
 
 
 def main():
@@ -907,6 +931,7 @@ def main():
     parser.add_argument('--price-date', type=date.fromisoformat, help='US regular session date for those quotes')
     parser.add_argument('--research', action='store_true', help='Capture dated Longbridge research inputs')
     parser.add_argument('--scenarios', type=Path, help='Explicit dated analyst EPS/multiple assumptions (JSON list)')
+    parser.add_argument('--continuity-report', type=Path, help='Write a research baseline comparison in Markdown')
     parser.add_argument('--output', '-o', help='Output JSON file path')
     parser.add_argument('symbols', nargs='*', default=None)
     args = parser.parse_args()
@@ -948,6 +973,13 @@ def main():
     if failed:
         parser.exit(1, 'All requested valuations failed. Keeping previous snapshots.\n')
     print(f"\n📊 Summary ({len(result['watchlist_assessments'])} stocks assessed)")
+
+    comparison = render_continuity(result)
+    if args.continuity_report:
+        args.continuity_report.parent.mkdir(parents=True, exist_ok=True)
+        args.continuity_report.write_text(comparison, encoding='utf-8')
+    if any((r.get('continuity') or {}).get('reference') for r in rows):
+        print(comparison)
 
     # Categorize
     onboard = [a for a in result['watchlist_assessments'] if a['action'] == 'GET_ON_BOARD']

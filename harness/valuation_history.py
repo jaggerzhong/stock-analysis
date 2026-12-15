@@ -9,6 +9,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from harness.valuation_continuity import compare_previous
+
 
 MARKET_TIME = ZoneInfo('America/New_York')
 HISTORY = Path(__file__).parent / 'data' / 'valuation-history'
@@ -99,15 +101,21 @@ def compare_and_archive(report, root=HISTORY):
     if report['date'] != date:
         raise ValueError('Capture crossed the information-date boundary. Retry the live run.')
     remaining = {r['symbol']: r for r in report['watchlist_assessments']}
+    baseline_pending = {s: r['continuity'] for s, r in remaining.items()
+                        if (r.get('continuity') or {}).get('reference')}
     research_pending = {symbol: row for symbol, row in remaining.items()
                         if (row.get('research_evidence') or {}).get('forward_eps')}
     for path in sorted(root.glob('*/*.json'), reverse=True):
-        if not remaining and not research_pending:
+        if not remaining and not research_pending and not baseline_pending:
             break
         prior = json.loads(path.read_text())
         if datetime.fromisoformat(prior['assessment_date']) >= instant:
             continue
         for old in prior['watchlist_assessments']:
+            if (old.get('continuity') or {}).get('reference'):
+                current = baseline_pending.pop(old['symbol'], None)
+                if current is not None:
+                    compare_previous(current, old['continuity'], prior['assessment_date'])
             row = remaining.pop(old['symbol'], None)
             if row is not None:
                 before, after = old.get('inputs', {}), row.get('inputs', {})

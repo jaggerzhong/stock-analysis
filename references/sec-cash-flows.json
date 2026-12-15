@@ -1,0 +1,23 @@
+[
+  {
+    "symbol": "CEG.US", "period": "Q3 2026", "verified_on": "2026-12-15",
+    "annual_source": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000032/ceg-20251231.htm",
+    "interim_source": "https://www.sec.gov/Archives/edgar/data/1168165/000186827526000119/ceg-20260930.htm",
+    "operating_usd_millions": [4237, 4979, 3432],
+    "capex_usd_millions": [2949, 3461, 1963]
+  },
+  {
+    "symbol": "DUK.US", "period": "Q3 2026", "verified_on": "2026-12-15",
+    "annual_source": "https://www.sec.gov/Archives/edgar/data/17797/000132616026000014/duk-20251231.htm",
+    "interim_source": "https://www.sec.gov/Archives/edgar/data/1094093/000132616026000051/duk-20260930.htm",
+    "operating_usd_millions": [12330, 7889, 8672],
+    "capex_usd_millions": [14024, 12566, 9881]
+  },
+  {
+    "symbol": "SPCX.US", "period": "Q3 2026", "verified_on": "2026-12-15",
+    "annual_source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+    "interim_source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm",
+    "operating_usd_millions": [6785, 13097, 4120],
+    "capex_usd_millions": [20737, 48069, 13846]
+  }
+]

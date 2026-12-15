@@ -1,0 +1,109 @@
+{
+  "review_policy": {
+    "forecast_change_pct": 10,
+    "fcf_change_pct": 20,
+    "capex_change_pct": 20,
+    "rate_change_bps": 100,
+    "max_age_days": 100,
+    "discounts_pct": [10, 20, 30, 40]
+  },
+  "review_events": [],
+  "companies": {
+    "GOOGL.US": [
+      {
+        "version": 1,
+        "as_of": "2026-12-15",
+        "currency": "USD",
+        "share_basis": "GOOGL Class A, 2026-12-14",
+        "range": [260, 290],
+        "source": "2026-12-15 用户回忆的研究区间，未找到一致的原始版本",
+        "reason": "首次登记独立研究假设。10 月 29 日公司模型的历史综合区间为 260–330 美元，单独保留。",
+        "assumptions": "以 2027 年正常化盈利和十年经营预测交叉核对。历史经营模型假设 2027 年收入增长 20%、营业利润率 33%、WACC 9%、永续增长 3%。",
+        "watch": ["搜索商业化和云业务利润率", "资本开支与折旧", "算力合同回款及融资摊薄"],
+        "reported_period": "Q3 2026",
+        "ttm_fcf": 19747000000,
+        "ttm_capex": 159804000000,
+        "engine_cost_of_equity": 0.11,
+        "forecast": {"period": "Q4 2026", "normalized_eps": 3.2531, "source": "Longbridge consensus 2026-12-15"},
+        "historical_forecast": {"as_of": "2026-11-04", "period": "Q4 2026", "normalized_eps": 3.2670, "source": "Longbridge consensus 2026-11-04"}
+      }
+    ],
+    "NVDA.US": [
+      {
+        "version": 1,
+        "as_of": "2026-12-15",
+        "currency": "USD",
+        "share_basis": "NVDA common, 2026-12-14",
+        "range": [160, 180],
+        "source": "2026-12-15 用户回忆的研究区间，未找到一致的原始版本",
+        "reason": "首次登记独立研究假设。11 月 25 日报告的历史盈利情景为 144.75–193 美元，单独保留。",
+        "assumptions": "以 FY2027 正常化 EPS 约 9.64 美元、17–19 倍 PE 和现金流折现交叉核对。研究区间为独立假设。",
+        "watch": ["AI 算力需求和毛利率", "应收账款及回款周期", "出口管制与客户资本开支"],
+        "reported_period": "Q3 2027",
+        "ttm_fcf": 148723000000,
+        "ttm_capex": 10140000000,
+        "engine_cost_of_equity": 0.11,
+        "forecast": {"period": "Q4 2027", "normalized_eps": 2.8671, "source": "Longbridge consensus 2026-12-15"},
+        "historical_forecast": {"as_of": "2026-11-04", "period": "Q4 2027", "normalized_eps": 2.7462, "source": "Longbridge consensus 2026-11-04"}
+      }
+    ],
+    "MSFT.US": [
+      {
+        "version": 1,
+        "as_of": "2026-12-15",
+        "currency": "USD",
+        "share_basis": "MSFT common, 2026-12-14",
+        "range": [
+          490,
+          630
+        ],
+        "source": "2026-11-04、11-11 自选股研究报告，2026-12-15 复核",
+        "reason": "首次登记已有研究情景。自动现金流模型与盈利法仍有分歧，复核价不生成买入指令。",
+        "assumptions": "FY2027 正常化 EPS 19–21 美元、26–30 倍 PE，对应 494–630 美元，保留原报告取整区间。FY2027 长桥一季实际和三季预测的调整后 EPS 合计 19.9326 美元。",
+        "watch": [
+          "Azure 增长和云毛利率",
+          "数据中心现金资本开支及融资租赁",
+          "自由现金流转化"
+        ],
+        "reported_period": "Q1 2027",
+        "ttm_fcf": 59957000000,
+        "ttm_capex": 135921000000,
+        "engine_cost_of_equity": 0.11,
+        "forecast": {
+          "period": "Q2 2027",
+          "normalized_eps": 4.8528,
+          "source": "Longbridge consensus 2026-12-15"
+        }
+      }
+    ],
+    "AAPL.US": [
+      {
+        "version": 1,
+        "as_of": "2026-12-15",
+        "currency": "USD",
+        "share_basis": "AAPL common, 2026-12-14",
+        "range": [
+          220,
+          280
+        ],
+        "source": "2026-11-03 苹果独立估值、11-11 自选股研究报告，2026-12-15 复核",
+        "reason": "首次登记已有研究情景。自动现金流模型与盈利法仍有分歧，复核价不生成买入指令。",
+        "assumptions": "FY2027 正常化 EPS 8.87–9.97 美元、25–29 倍 PE，单独盈利情景 221.75–289.13 美元。维持原综合研究区间。",
+        "watch": [
+          "硬件毛利率及内存成本",
+          "服务业务增长",
+          "回购后稀释股数"
+        ],
+        "reported_period": "Q4 2026",
+        "ttm_fcf": 136056000000,
+        "ttm_capex": 9041000000,
+        "engine_cost_of_equity": 0.11,
+        "forecast": {
+          "period": "Q1 2027",
+          "normalized_eps": 2.9164,
+          "source": "Longbridge consensus 2026-12-15"
+        }
+      }
+    ]
+  }
+}

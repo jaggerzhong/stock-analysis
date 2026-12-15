@@ -117,3 +117,30 @@ def merge_statement(raw, payload, kind, report, currency, as_of):
         statement['indicators'].append({'accounts': additions})
         statements[kind] = statement
     return provenance
+
+
+def reconcile_sec_flows(result, symbol, as_of, records):
+    """Bridge FY + current YTD - prior YTD on the same consolidated SEC basis."""
+    if not symbol.endswith('.US') or result.get('statement_currency') != 'USD':
+        return
+    matches = [r for r in records if r['symbol'] == symbol and r['period'] == result['latest_period']
+               and date.fromisoformat(r['verified_on']) <= as_of]
+    if not matches:
+        return
+    record = max(matches, key=lambda r: r['verified_on'])
+    if not all(record[k].startswith('https://www.sec.gov/Archives/') for k in ('annual_source', 'interim_source')):
+        return
+    def bridge(values):
+        annual, current, prior = values
+        return (annual + current - prior) * 1_000_000
+    operating = bridge(record['operating_usd_millions'])
+    capex = bridge(record['capex_usd_millions'])
+    if capex < 0 or not math.isfinite(operating - capex):
+        return
+    existing = result['ttm_data']['free_cash_flow']
+    result['sec_reconciliation'] = dict(record, provider_fcf=existing, sec_fcf=operating-capex)
+    if existing is not None and not math.isclose(existing, operating-capex, abs_tol=2e6, rel_tol=.005):
+        result['currency_warnings'].append('SEC and provider FCF differ. Review cash expenditure definitions.')
+        return
+    result['cash_components'] = dict(operating=operating, capex=capex, source='SEC FY + YTD - prior YTD')
+    result['ttm_data']['free_cash_flow'] = operating - capex

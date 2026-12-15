@@ -26,9 +26,9 @@ from typing import Dict, List, Optional, Any, Union
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
-from analysis.sessions import calendar, quote_warning
+from analysis.sessions import calendar, quote_warning, session_day
 from analysis.portfolio import check_collateral, constrain_targets, equity_risk, stock_values, summarize
-from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number
+from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number, reconcile_sec_flows
 from watchlist_utils import load_watchlist, load_watchlist_full
 
 from analysis.engine import (
@@ -457,7 +457,7 @@ class LongbridgeDataFetcher:
             }
         """
         if cache:
-            cached = cache.get('financials_v7', symbol)
+            cached = cache.get('financials_v8', symbol)
             if cached:
                 try:
                     return json.loads(cached)
@@ -515,13 +515,15 @@ class LongbridgeDataFetcher:
             result['filing_check'] = periodic_filing(LongbridgeDataFetcher.run_command(
                 ['longbridge', 'filing', symbol, '--count', '100', '--format', 'json']))
 
+        records = Path(__file__).resolve().parents[1] / 'references' / 'sec-cash-flows.json'
+        reconcile_sec_flows(result, symbol, as_of, json.loads(records.read_text()))
         # Run data quality validation before returning
         result['data_quality'] = LongbridgeDataFetcher._validate_financial_data(
             result, raw_qf, raw_af
         )
 
         if cache and result:
-            cache.set('financials_v7', symbol, json.dumps(result))
+            cache.set('financials_v8', symbol, json.dumps(result))
 
         return result
 
@@ -683,7 +685,14 @@ class LongbridgeDataFetcher:
                     if a.get('field') in ('NetOperateCashFlow', 'CapEx')]
         cash_rows = {a['field']: a.get('values', [])[:4] for a in cf_accounts_qf
                      if a.get('field') in ('NetOperateCashFlow', 'CapEx')}
-        cash_periods = [[(r.get('period'), r.get('fp_end')) for r in rows] for rows in cash_rows.values()]
+        # The alternate statement dates are UTC midnight. The US primary feed
+        # uses exchange midnight (04:00 or 05:00 UTC) for the same fiscal date.
+        def fiscal_day(row):
+            end = row.get('fp_end')
+            if currency == 'USD' and number(end) is not None:
+                return int(end) // 86400
+            return end
+        cash_periods = [[(r.get('period'), fiscal_day(r)) for r in rows] for rows in cash_rows.values()]
         if len(cash_periods) == 2 and cash_periods[0] != cash_periods[1]:
             currency_warnings.append('Quarterly cash-flow period mismatch')
             cf_accounts_qf = []
@@ -735,6 +744,8 @@ class LongbridgeDataFetcher:
             'cf_data': cf_data,
             'growth': growth,
             'ttm_data': ttm_data,
+            'cash_components': dict(operating=ttm_ocf, capex=abs(ttm_capex) if ttm_capex is not None else None,
+                                    source='Longbridge quarterly'),
             'latest_period': latest_period,
             'annual_eps': annual_rows,
             'annual_fcf': annual_free_cash_flows(_get_accounts(raw_af or {}, 'CF')),
@@ -1056,8 +1067,8 @@ class StockAnalyzer:
 
         price_date = quote.get('price_date')
         if price_date:
-            kline_data = [row for row in kline_data if row.get('time', '')[:10] <= price_date]
-            if not kline_data or kline_data[-1].get('time', '')[:10] != price_date:
+            kline_data = [row for row in kline_data if session_day(symbol, row) <= price_date]
+            if not kline_data or session_day(symbol, kline_data[-1]) != price_date:
                 return {'symbol': symbol, 'error': f'Missing closing chart for {price_date}'}
 
         print("Fetching valuation metrics...")
@@ -1102,7 +1113,9 @@ class StockAnalyzer:
         analysis['valuation_inputs'].update(
             eps_currency=(financial_data or {}).get('eps_currency'),
             eps_basis='four reported quarters' if (financial_data or {}).get('ttm_data', {}).get('eps') is not None else 'quote-implied or unavailable',
-            fcf_basis='four quarters of operating cash flow less cash capital expenditure',
+            cash_components=financial_data.get('cash_components'),
+            sec_reconciliation=financial_data.get('sec_reconciliation'),
+            fcf_basis='operating cash flow less capex, ' + (financial_data.get('cash_components') or {}).get('source', 'unavailable'),
             cpi_series='FRED CPIAUCNS' if stock_data.real_eps_history else None,
             cpi_month=max(us_monthly_cpi()) if stock_data.real_eps_history else None,
             annual_eps_observations=(financial_data or {}).get('annual_eps', [])[:10] if stock_data.real_eps_history else [],
@@ -1118,7 +1131,7 @@ class StockAnalyzer:
             'change': quote.get('change_value', quote.get('change_val')),
             'change_rate': quote.get('change_percentage', quote.get('change_rate')),
             'price_warning': price_issue,
-            'price_date': str(kline_data[-1].get('time', ''))[:10],
+            'price_date': session_day(symbol, kline_data[-1]),
             'volume': quote.get('volume'),
             'turnover': quote.get('turnover'),
             'high': quote.get('high'),
@@ -1171,6 +1184,10 @@ class StockAnalyzer:
         quality = (financial_data or {}).get('data_quality') or {}
         warnings = quality.get('warnings') or []
         is_clean = quality.get('is_clean', False)
+        fcf = (financial_data or {}).get('ttm_data', {}).get('free_cash_flow')
+        if fcf is not None and fcf <= 0:
+            is_clean = False
+            warnings = [*warnings, 'Nonpositive trailing FCF requires cash conversion review']
 
         overall = analysis.get('overall_assessment', {})
         original = overall.get('recommendation', 'HOLD')

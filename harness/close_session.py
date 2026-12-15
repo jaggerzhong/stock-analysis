@@ -1,15 +1,16 @@
-"""Select a completed US regular session and fetch its closing prices."""
+"""Select a completed exchange session and fetch its closing prices."""
 
 import argparse
 import json
 import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from analysis.analyze import LongbridgeDataFetcher
-from analysis.sessions import calendar
+from analysis.sessions import SESSIONS, calendar, session_day
 from analysis.longbridge_data import number
 from harness.valuation_history import MARKET_TIME, write_json
 
@@ -22,26 +23,28 @@ def read_command(*args):
         return None
 
 
-def completed_session(calendar, now):
-    regular = {date.fromisoformat(day): time(16) for day in calendar['trading_days']}
-    early = {date.fromisoformat(day): time(13) for day in calendar['half_trading_days']}
-    eastern_now = now.astimezone(MARKET_TIME)
-    closes = [datetime.combine(day, at, MARKET_TIME) for day, at in {**regular, **early}.items()]
-    return max((close for close in closes if close <= eastern_now), default=None)
+def completed_session(calendar, now, market='US'):
+    zone, _, closing, early_closing = SESSIONS[market]
+    tz = ZoneInfo(zone)
+    regular = {date.fromisoformat(day): time(*divmod(closing, 100)) for day in calendar['trading_days']}
+    early = {date.fromisoformat(day): time(*divmod(early_closing, 100)) for day in calendar['half_trading_days']}
+    local_now = now.astimezone(tz)
+    closes = [datetime.combine(day, at, tz) for day, at in {**regular, **early}.items()]
+    return max((close for close in closes if close <= local_now), default=None)
 
 
-def latest_close(now=None):
+def latest_close(now=None, market='US'):
     now = now or datetime.now(MARKET_TIME)
-    today = now.astimezone(MARKET_TIME).date()
-    calendar = read_command('trading', 'days', 'US', '--start', str(today - timedelta(days=10)), '--end', str(today))
+    today = now.astimezone(ZoneInfo(SESSIONS[market][0])).date()
+    calendar = read_command('trading', 'days', market, '--start', str(today - timedelta(days=10)), '--end', str(today))
     if not isinstance(calendar, dict) or not {'trading_days', 'half_trading_days'} <= calendar.keys():
-        raise ValueError('US exchange calendar is unavailable')
+        raise ValueError(f'{market} exchange calendar is unavailable')
     try:
-        close = completed_session(calendar, now)
+        close = completed_session(calendar, now, market)
     except (ValueError, TypeError) as exc:
-        raise ValueError('US exchange calendar contains invalid dates') from exc
+        raise ValueError(f'{market} exchange calendar contains invalid dates') from exc
     if close is None:
-        raise ValueError('US exchange calendar contains no completed session')
+        raise ValueError(f'{market} exchange calendar contains no completed session')
     return close
 
 
@@ -57,11 +60,11 @@ def closing_quote(symbol, day):
         return None
     if not isinstance(adjusted, list):
         adjusted = []
-    rows = {r['time'][:10]: r for r in raw}
-    comparable = {r['time'][:10]: r for r in adjusted}
+    rows = {session_day(symbol, r): r for r in raw}
+    comparable = {session_day(symbol, r): r for r in adjusted}
     session = str(day)
     current = rows.get(session, {})
-    previous_day = max((d for d in calendar('US', day) if d < day), default=None)
+    previous_day = max((d for d in calendar(symbol.rsplit('.', 1)[-1], day) if d < day), default=None)
     earlier = str(previous_day)
     last = number(current.get('close'))
     current_adjusted = number(comparable.get(session, {}).get('close'))
@@ -85,7 +88,10 @@ def main():
     parser.add_argument('symbols', nargs='*')
     args = parser.parse_args()
     try:
-        close = latest_close()
+        markets = {s.rsplit('.', 1)[-1].upper() for s in args.symbols}
+        if len(markets) > 1 or not markets.issubset(SESSIONS):
+            raise ValueError('Use one supported exchange per close file')
+        close = latest_close(market=next(iter(markets), 'US'))
         if not args.output:
             print(close.isoformat())
             return

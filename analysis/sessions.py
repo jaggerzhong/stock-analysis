@@ -11,7 +11,7 @@ from analysis.longbridge_data import number
 # Regular open, regular close and early close in exchange-local wall time.
 SESSIONS = {
     "US": ("America/New_York", 930, 1600, 1300),
-    "HK": ("Asia/Hong_Kong", 930, 1600, 1200),
+    "HK": ("Asia/Hong_Kong", 930, 1610, 1210),  # include random closing auction
     "SH": ("Asia/Shanghai", 930, 1500, 1130),
     "SZ": ("Asia/Shanghai", 930, 1500, 1130),
     "SG": ("Asia/Singapore", 900, 1700, 1200),
@@ -45,6 +45,20 @@ def calendar(market, day):
         return {}
 
 
+def session_day(symbol, row):
+    """UTC instants for Asian daily bars can fall on the previous UTC date."""
+    stamp = str(row.get("time", ""))
+    market = symbol.rsplit(".", 1)[-1]
+    if market in SESSIONS and len(stamp) > 10:
+        try:
+            instant = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            if instant.tzinfo:
+                return instant.astimezone(ZoneInfo(SESSIONS[market][0])).date().isoformat()
+        except ValueError:
+            return ""
+    return stamp[:10]
+
+
 def quote_warning(symbol, quote, bars, now=None):
     market = symbol.rsplit(".", 1)[-1]
     if market not in SESSIONS:
@@ -64,7 +78,7 @@ def quote_warning(symbol, quote, bars, now=None):
     last = number(quote.get("last")) or number(quote.get("last_done"))
     if not last or last < 0:
         return "Live price missing; K-line fallback is diagnostic only"
-    dates = [str(b.get("time", ""))[:10] for b in bars]
+    dates = [session_day(symbol, b) for b in bars]
     if not dates or dates[-1] != str(expected) or dates != sorted(set(dates)):
         return f"Stale or unordered K-line history; expected {expected}"
     if quote.get("price_date") and quote["price_date"] != str(expected):

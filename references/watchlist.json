@@ -107,21 +107,23 @@
     {
       "symbol": "SPCX.US",
       "name": "SpaceX",
-      "name_en": "SpaceX",
-      "sector": "Private / Other",
-      "description": "Longbridge 上的 SpaceX 相关可交易标的（主题/代理口径），用于跟踪航天发射、星链与卫星互联网叙事；非未上市 SpaceX 母公司直接股权",
+      "name_en": "Space Exploration Technologies",
+      "sector": "Industrials",
+      "description": "2026年6月12日在纳斯达克上市的SpaceX普通股，跟踪Falcon/Starship发射、Starlink卫星互联网、直连手机和太空AI基础设施的收入、资本开支与现金流",
       "priority": 1,
       "longbridge_group": "us",
       "is_pinned": true,
       "moat_override": {
-        "moat_width": "Narrow",
-        "moat_score": 4.0,
-        "moat_premium": 0.05,
+        "moat_width": "Wide",
+        "moat_score": 8.0,
+        "moat_premium": 0.18,
         "moat_types": [
           "technology_moat",
-          "cost_advantage"
+          "cost_advantage",
+          "network_effect",
+          "regulatory_license"
         ],
-        "notes": "主题代理口径：可走常规技术/风险/因子与可用估值流程，但仍需重点检查流动性、折溢价、结构风险，以及 RKLB/ASTS 板块情绪。默认仍作卫星仓，不因白名单自动升为核心重仓。"
+        "notes": "可重复使用火箭、发射频率、垂直整合、轨道资源与Starlink规模形成较强壁垒；但IPO后估值高、Starship执行风险、巨额资本开支、监管及比特币持仓波动需要折价"
       },
       "valuation_enabled": true,
       "related_symbols": [
@@ -129,7 +131,7 @@
         "ASTS.US",
         "SPCE.US"
       ],
-      "notes": "用户 2026-07-26 要求买入并加入分析白名单；valuation_enabled=true，之后每次 watchlist / valuation harness 都完整分析。标的为 Longbridge 上 SpaceX 相关可交易代理，非未上市 SpaceX 母公司直接股权。",
+      "notes": "当前证券为NASDAQ: SPCX的Space Exploration Technologies Corp普通股，SEC CIK 0001181412。该代码在SpaceX上市前曾属于The SPAC and New Issue ETF；Longbridge constituent接口返回的2026-03-31 ETF成分属于代码复用前的历史数据，不得用于判断当前证券身份。",
       "analysis_whitelist": true
     },
     {
@@ -210,10 +212,11 @@
     },
     {
       "symbol": "2513.HK",
-      "name": "知行汽车科技",
-      "name_en": "KNOWLEDGE ATLAS",
-      "sector": "Consumer Cyclical",
-      "description": "港股智能驾驶相关标的，用于跟踪辅助驾驶渗透和车企客户订单",
+      "name": "智谱",
+      "name_en": "Z.AI",
+      "issuer_aliases": ["Z.AI", "KNOWLEDGE ATLAS", "智谱", "智譜"],
+      "sector": "Technology",
+      "description": "北京智谱华章科技股份有限公司，跟踪大模型商业化、收入与现金消耗",
       "priority": 2,
       "longbridge_group": "hk",
       "is_pinned": false,
@@ -225,7 +228,7 @@
           "technology_moat",
           "switching_cost"
         ],
-        "notes": "智能驾驶供应链具备技术壁垒，但规模、客户集中、盈利和港股流动性风险较高"
+        "notes": "持续跟踪模型研发开支、现金消耗和股权稀释风险"
       }
     },
     {
@@ -425,20 +428,19 @@
   ],
   "metadata": {
     "created_at": "2026-04-20",
-    "updated_at": "2026-07-26",
+    "updated_at": "2026-08-05",
     "source": "longbridge watchlist --format json",
     "source_group": "all",
     "total_count": 21,
     "pinned_count": 6,
     "sectors": {
-      "Technology": 7,
+      "Technology": 8,
       "Utilities": 2,
-      "Consumer Cyclical": 3,
+      "Consumer Cyclical": 2,
       "Financial Services": 1,
-      "Private / Other": 1,
       "Basic Materials": 1,
       "Technology ETF": 1,
-      "Industrials": 1,
+      "Industrials": 2,
       "Broad Market ETF": 1,
       "Volatility ETF": 1,
       "Index": 2

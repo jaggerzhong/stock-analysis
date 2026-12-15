@@ -343,6 +343,8 @@ done
 
 cat >> "$REPORT_FILE" << EOF
 
+$(python3 "$SCRIPT_DIR/valuation_continuity.py" "$PREDICTION_FILE")
+
 ## Key Observations
 
 ### Market Sentiment Analysis
