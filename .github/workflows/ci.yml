@@ -28,17 +28,17 @@ jobs:
       with:
         python-version: '3.11'
         cache: 'pip'
+        cache-dependency-path: analysis/requirements.txt
     
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install pytest pytest-cov pyyaml
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        python -m pip install -r analysis/requirements.txt
     
     - name: Run unit tests
       run: |
-        cd harness
-        python -m pytest tests/unit/ -v --cov=. --cov-report=xml --cov-report=html
+        python -m pytest harness/tests -v --cov=analysis --cov=harness --cov-report=xml:harness/coverage.xml --cov-report=html
     
     - name: Validate golden examples
       run: |
@@ -98,17 +98,22 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install pyyaml
-    
-    - name: Run daily backtest
+        python -m pip install pytest -r analysis/requirements.txt
+
+    - name: Run deterministic backtest and inspect available snapshots
       run: |
-        cd harness
-        python -c "from backtest import Backtest; bh = Backtest(); print('Backtest system operational')"
-      env:
-        LONGBRIDGE_APP_KEY: ${{ secrets.LONGBRIDGE_APP_KEY }}
-        LONGBRIDGE_APP_SECRET: ${{ secrets.LONGBRIDGE_APP_SECRET }}
-        LONGBRIDGE_ACCESS_TOKEN: ${{ secrets.LONGBRIDGE_ACCESS_TOKEN }}
-    
+        python -m pytest -q harness/tests/unit/test_backtest.py harness/tests/unit/test_review_regressions.py
+        python - <<'PY'
+        import math
+        from harness.strategy_backtest import run_backtest
+        result = run_backtest()
+        if result['periods'] == 0:
+            print("::notice::No eligible archived sessions in checkout. Only fixture returns were verified.")
+        else:
+            assert math.isfinite(result['optimized_total_return'])
+            print(result['periods'], "eligible historical sessions")
+        PY
+
     - name: Alert on failure
       if: failure()
       run: |

@@ -632,6 +632,9 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
             else:
                 analysis = analyzer.analyze_symbol(symbol, include_market=False)
 
+            price_issue = analysis.get('quote_details', {}).get('price_warning')
+            if price_issue:
+                raise ValueError(price_issue)
             current_price = analysis.get('current_price', 0)
             if not current_price:
                 raise ValueError(analysis.get('error', 'missing price'))
@@ -888,7 +891,7 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
         'requested_symbols': watchlist,
         'skipped_symbols': [s for s in watchlist if s.upper() in valuation_disabled],
         'assessment_date': datetime.now().astimezone().isoformat(),
-        'engine_version': '5.1-longbridge',
+        'engine_version': '5.2-validated-inputs',
         'price_date': price_date,
         'information_timezone': 'America/New_York',
         'philosophy': 'Available independent models; material disagreement requires review',
@@ -931,7 +934,9 @@ def main():
         result = generate_value_assessment(
             args.date, symbols, close_quotes=quotes, price_date=args.price_date.isoformat() if args.price_date else None,
             research=args.research)
-        if live:
+        rows = result['watchlist_assessments']
+        failed = bool(rows) and all(row.get('status') == 'data_error' for row in rows)
+        if live and not failed:
             entries = json.loads(args.scenarios.read_text()) if args.scenarios else []
             for row in result['watchlist_assessments']:
                 row['research_scenarios'] = scenario_values(entries, row['symbol'], args.date)
@@ -940,6 +945,8 @@ def main():
         parser.error(str(exc))
 
     print("-" * 70)
+    if failed:
+        parser.exit(1, 'All requested valuations failed. Keeping previous snapshots.\n')
     print(f"\n📊 Summary ({len(result['watchlist_assessments'])} stocks assessed)")
 
     # Categorize

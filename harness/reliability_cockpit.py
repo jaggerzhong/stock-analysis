@@ -219,6 +219,8 @@ def compute_data_quality(
         elif not item:
             warnings.append("missing_assessment")
         else:
+            if item.get("status") == "data_error":
+                warnings.append("data_error")
             if item.get("data_quality_clean") is False:
                 warnings.append("assessment_marked_unclean")
             for warning in item.get("data_quality_warnings") or []:
@@ -232,7 +234,7 @@ def compute_data_quality(
             status = "Skipped"
         elif not warnings:
             status = "Clean"
-        elif "missing_quote" in warnings or "missing_assessment" in warnings:
+        elif {"missing_quote", "missing_assessment", "data_error"}.intersection(warnings):
             status = "Failed"
         else:
             status = "Partial"
@@ -327,7 +329,12 @@ def finalize_manifest(args: argparse.Namespace) -> None:
     manifest["backtest_truth"] = latest_backtest_truth()
 
     failures = manifest.get("failures", [])
-    if failures:
+    statuses = [r['status'] for r in manifest['data_quality'].values()]
+    disabled = load_valuation_disabled_symbols()
+    enabled = [r for s, r in manifest['data_quality'].items() if s not in disabled]
+    if enabled and all(row['status'] == 'Failed' for row in enabled):
+        manifest['status'] = 'failed'
+    elif failures or any(status in ('Partial','Failed') for status in statuses):
         manifest["status"] = "partial"
     elif manifest.get("status") == "running":
         manifest["status"] = "fresh"

@@ -38,3 +38,9 @@ longbridge corp-action SNDK.US --format json
 `--research` archives provider EPS forecast history, consensus by fiscal period and corporate actions with their capture times. With closing-session inputs it also captures facts between the previous and current regular closes, along with recent industry valuation ranks. The archive compares EPS estimates for matching fiscal periods, currency and EPS definitions. A reported split between snapshots flags a share-basis review. Check whether the provider's EPS already reflects any listed split before adjusting it. The provider's PE percentile and a percentile calculated from monthly observations use different sample sets. Industry ranks describe a cross-section of peers.
 
 For an explicitly requested account suitability review, use `longbridge risk-assessment --format json`. [Longbridge release notes](https://open.longbridge.com/docs/cli/release-notes)
+
+## Data quality and optional position metadata
+
+The portfolio report converts to USD using the Longbridge exchange-rate snapshot when available. Review native subtotals and missing rates before using the combined value. Intraday quote timestamps must describe the regular session. Extended-hours timestamps cannot certify a regular quote.
+
+Short-option collateral defaults to unverified. An enriched positions JSON file may include an account_id on each leg, unencumbered_shares on matching stock rows, and unencumbered_cash_usd as the account-wide free cash amount. These optional fields must already exclude other committed collateral. They are additional user-supplied inputs. No standard CLI response is presumed to include them. The report consumes collateral once per account in file order. Partial coverage does not remove single-leg risk. Maximum loss for an uncovered short call has a null numeric value and an explicit unbounded_loss flag.

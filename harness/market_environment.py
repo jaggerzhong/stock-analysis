@@ -38,8 +38,8 @@ DEFAULT_MARKET_SYMBOLS = [
 
 def run_command(args: list[str]) -> str:
     try:
-        return subprocess.check_output(args, text=True, stderr=subprocess.DEVNULL)
-    except (subprocess.CalledProcessError, FileNotFoundError):
+        return subprocess.check_output(args, text=True, stderr=subprocess.DEVNULL, timeout=30)
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         return ""
 
 
@@ -188,8 +188,8 @@ def index_breadth(output: str) -> tuple[list[float], dict]:
                  valid_constituents=len(changes), complete=complete))
 
 
-def generate_environment(watchlist_quotes_path: Path | None = None, price_date: date | None = None) -> dict[str, Any]:
-    market_temp = dict(LongbridgeDataFetcher.fetch_market_sentiment(market="US"), market="US")
+def generate_environment(watchlist_quotes_path: Path | None = None, price_date: date | None = None, *, market_temp=None) -> dict[str, Any]:
+    market_temp = dict(market_temp or LongbridgeDataFetcher.fetch_market_sentiment(market="US"), market="US")
     market_quotes = fetch_quotes([*DEFAULT_MARKET_SYMBOLS, ".SPX.US"])
     watchlist_quotes = parse_quotes(watchlist_quotes_path.read_text()) if watchlist_quotes_path and watchlist_quotes_path.exists() else []
     if price_date:
@@ -273,6 +273,9 @@ def main() -> None:
     args = parser.parse_args()
 
     result = generate_environment(args.quotes, args.price_date)
+    if not result['market_quotes'] and not result['inputs']['trend_data'] and not result['inputs']['breadth_data'] and not any(
+            result['market_temp'].get(field) is not None for field in ('temperature', 'sentiment','valuation')):
+        parser.exit(1, 'Market environment inputs unavailable.\n')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False))
 

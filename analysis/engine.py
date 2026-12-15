@@ -14,7 +14,8 @@ import numpy as np
 from typing import List, Dict, Tuple, Optional, Union, Any
 from dataclasses import dataclass
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import statistics
 import math
 from pathlib import Path
@@ -288,13 +289,27 @@ class OptionPosition:
             return None
         return (self.pnl / self.cost_basis) * 100
 
+    # Freeze a single valuation instant for the entire option calculation.
+    account_id: Optional[str] = None
+    as_of: Optional[datetime] = None
+    expiry_at: Optional[datetime] = None
+
     @property
-    def days_to_expiry(self) -> Optional[int]:
+    def remaining_days(self) -> Optional[float]:
         try:
-            expiry_date = datetime.strptime(self.expiry, '%Y-%m-%d')
-            return (expiry_date - datetime.now()).days
+            eastern = ZoneInfo('America/New_York')
+            end = self.expiry_at or datetime.strptime(self.expiry, '%Y-%m-%d').replace(hour=16, tzinfo=eastern)
+            now = self.as_of or datetime.now(timezone.utc)
+            if end.tzinfo is None or now.tzinfo is None:
+                return None
+            return max(0., (end.timestamp() - now.timestamp()) / 86400)
         except (ValueError, TypeError):
             return None
+
+    @property
+    def days_to_expiry(self) -> Optional[int]:
+        days = self.remaining_days
+        return math.ceil(days) if days is not None else None
 
     @property
     def is_itm(self) -> Optional[bool]:
@@ -366,7 +381,11 @@ class OptionAnalyzer:
                 continue
             parsed.quantity = float(pos.get('quantity', 0))
             parsed.direction = 'short' if parsed.quantity < 0 else 'long'
-            parsed.cost_price = float(pos.get('cost_price', 0))
+            parsed.cost_price = float(pos.get('cost_price') or 0)
+            parsed.account_id = pos.get('account_id')
+            supplied_multiplier = float(pos.get('multiplier') or pos.get('contract_multiplier') or 100)
+            if math.isfinite(supplied_multiplier) and supplied_multiplier > 0:
+                parsed.multiplier = supplied_multiplier
             options.append(parsed)
         return options
 
@@ -382,9 +401,11 @@ class OptionAnalyzer:
         If implied_vol is not provided, uses a heuristic based on moneyness and DTE.
         Returns the same OptionPosition with Greeks populated.
         """
-        T = (option.days_to_expiry or 30) / 365.0
-        if T <= 0:
-            T = 1 / 365.0
+        days = option.remaining_days
+        if not days:
+            option.delta = option.gamma = option.theta = option.vega = None
+            return option
+        T = days / 365.
         K = option.strike
         S = underlying_price
         r = risk_free_rate
@@ -401,8 +422,9 @@ class OptionAnalyzer:
             delta = distribution.cdf(d1) - 1
 
         gamma = distribution.pdf(d1) / (S * sigma * np.sqrt(T))
-        theta = (-(S * distribution.pdf(d1) * sigma) / (2 * np.sqrt(T))
-                 - r * K * np.exp(-r * T) * distribution.cdf(d2 if option.option_type == 'call' else -d2))
+        theta = -(S * distribution.pdf(d1) * sigma) / (2 * np.sqrt(T))
+        carry = r * K * np.exp(-r * T)
+        theta += -carry * distribution.cdf(d2) if option.option_type == 'call' else carry * distribution.cdf(-d2)
         theta /= 365.0
         vega = S * distribution.pdf(d1) * np.sqrt(T) / 100
 
@@ -423,7 +445,7 @@ class OptionAnalyzer:
     def _estimate_iv(option: OptionPosition, underlying_price: float) -> float:
         """Rough IV estimate based on moneyness and DTE for when no market IV is available."""
         moneyness = abs(underlying_price - option.strike) / option.strike
-        dte = option.days_to_expiry or 30
+        dte = option.remaining_days or 0
         base = 0.35
         if dte < 30:
             base = 0.45
@@ -443,7 +465,13 @@ class OptionAnalyzer:
         implied_vol: Optional[float] = None,
     ) -> float:
         """Estimate option premium using BSM model."""
-        T = max((option.days_to_expiry or 30) / 365.0, 1 / 365.0)
+        days = option.remaining_days
+        if days is None:
+            raise ValueError('Unknown option expiry')
+        if days == 0:
+            intrinsic = underlying_price - option.strike
+            return max(0., intrinsic if option.option_type == 'call' else -intrinsic)
+        T = days / 365.
         K = option.strike
         S = underlying_price
         r = risk_free_rate
@@ -474,17 +502,22 @@ class OptionAnalyzer:
         # Set underlying_price so that option.is_itm property works correctly
         option.underlying_price = underlying_price
 
-        if underlying_price is None or underlying_price <= 0:
+        if option.as_of is None:
+            from dataclasses import replace
+            option = replace(option, as_of=datetime.now(timezone.utc))
+        days = option.remaining_days
+        if not days or underlying_price is None or underlying_price <= 0:
+            reason = ('Unknown expiry' if days is None else 'Expired') if not days else 'Underlying quote unavailable'
             return {
                 'symbol': option.symbol, 'underlying': option.underlying, 'option_type': option.option_type,
                 'direction': option.direction, 'strike': option.strike, 'expiry': option.expiry,
                 'days_to_expiry': option.days_to_expiry, 'quantity': option.quantity,
                 'cost_price': option.cost_price, 'current_price': option.current_price,
-                'underlying_price': None, 'is_itm': None, 'moneyness': None, 'premium_estimated': None,
+                'underlying_price': underlying_price if underlying_price and underlying_price > 0 else None, 'is_itm': None, 'moneyness': None, 'premium_estimated': None,
                 'market_value': option.market_value, 'cost_basis': option.cost_basis,
                 'pnl': option.pnl, 'pnl_pct': option.pnl_pct, 'risk_metrics': {'prob_of_profit': None},
                 'greeks': {}, 'strategy': OptionAnalyzer._identify_strategy(option),
-                'recommendation': {'action': 'UNAVAILABLE', 'urgency': None, 'reasons': ['Underlying quote unavailable']},
+                'recommendation': {'action': 'UNAVAILABLE', 'urgency': None, 'reasons': [reason]},
             }
 
         iv_source = 'quote' if option.implied_volatility is not None else 'model'
@@ -498,7 +531,6 @@ class OptionAnalyzer:
         if option.option_type == 'put':
             moneyness = -moneyness
 
-        days = dte if dte is not None else 30
         iv = option.implied_volatility
         if option.option_type == 'put':
             break_even = option.strike - option.cost_price
@@ -507,7 +539,7 @@ class OptionAnalyzer:
         else:
             break_even = option.strike + option.cost_price
             probability_below = 1.0 - OptionAnalyzer._prob_short_call_itm(underlying_price, break_even, days, iv)
-            short_loss = float('inf')
+            short_loss = None
         max_loss = short_loss if option.is_short else option.cost_basis
         profit_below = (option.option_type == 'put') != option.is_short
         prob_profit = probability_below if profit_below else 1.0 - probability_below
@@ -516,6 +548,8 @@ class OptionAnalyzer:
         time_warning = OptionAnalyzer._time_decay_warning(option)
 
         recommendation = OptionAnalyzer._recommend_option(option, underlying_price, itm, prob_profit, dte)
+        if option.is_short:
+            recommendation = {'action': 'REVIEW', 'urgency': None, 'reasons': ['Verify collateral and other legs']}
         if option.current_price is None:
             recommendation = {'action': 'UNAVAILABLE', 'urgency': None, 'reasons': ['Contract quote unavailable']}
 
@@ -539,7 +573,8 @@ class OptionAnalyzer:
             'pnl': option.pnl,
             'pnl_pct': option.pnl_pct,
             'risk_metrics': {
-                'max_loss': max_loss,
+                'max_loss': max_loss, 'unbounded_loss': max_loss is None,
+                'scope': 'single leg',
                 'break_even': break_even,
                 'prob_of_profit': round(prob_profit, 4),
             },
@@ -578,23 +613,18 @@ class OptionAnalyzer:
     @staticmethod
     def _identify_strategy(option: OptionPosition) -> Dict:
         """Identify the option strategy and explain it."""
-        if option.is_short and option.option_type == 'put':
+        if option.is_short:
+            is_call = option.option_type == 'call'
+            units = option.abs_quantity * option.multiplier
             return {
-                'name': 'Cash-Secured Put (卖出看跌期权)',
-                'description': f'卖出{option.underlying}的看跌期权，行权价${option.strike:.0f}，到期日{option.expiry}',
-                'intent': '收取权利金，愿意在行权价买入正股',
-                'ideal_outcome': '正股保持高于行权价，权利金全部收入',
-                'risk_outcome': f'正股跌破${option.strike:.0f}，需以行权价买入100股/合约，最大亏损=行权价×数量',
-                'bullish_or_bearish': '看涨/中性',
-            }
-        elif option.is_short and option.option_type == 'call':
-            return {
-                'name': 'Covered Call (备兑看涨期权)',
-                'description': f'卖出{option.underlying}的看涨期权，行权价${option.strike:.0f}',
-                'intent': '收取权利金增厚收益，限制上行空间',
-                'ideal_outcome': '正股小幅上涨但不超行权价，权利金+正股收益',
-                'risk_outcome': '正股大涨，需以行权价卖出正股，错失上行收益',
-                'bullish_or_bearish': '中性/微看涨',
+                'name': 'Short Call（担保未核实）' if is_call else 'Short Put（担保未核实）',
+                'coverage': 'unverified',
+                'required_shares': units if is_call else None,
+                'required_cash_usd': None if is_call else units * option.strike,
+                'intent': '单腿卖出，须另行核实同账户担保和其他合约',
+                'ideal_outcome': '到期未被行权，保留权利金',
+                'risk_outcome': '单腿亏损无上限' if is_call else '被行权时须支付行权价对应的买入金额',
+                'bullish_or_bearish': '中性或看跌' if is_call else '中性或看涨',
             }
         elif not option.is_short and option.option_type == 'call':
             return {
@@ -693,14 +723,14 @@ class OptionAnalyzer:
     def generate_option_report(analysis: Dict) -> str:
         """Generate markdown report for a single option analysis."""
         a = analysis
-        if a['underlying_price'] is None or a['current_price'] is None:
+        if a['underlying_price'] is None or a['current_price'] is None or not a.get('days_to_expiry'):
             def display(value):
                 return 'N/A' if value is None else f'${value:,.2f}'
 
             return (f"### {a['symbol']}\n\n"
                     f"{a['direction']} {a['option_type']} | 数量 {a['quantity']} | 行权价 {a['strike']} | 到期 {a['expiry']}\n\n"
                     f"成本 {display(a['cost_price'])} | 标的 {display(a['underlying_price'])} | 权利金 {display(a['current_price'])}\n\n"
-                    f"市值 {display(a['market_value'])} | 盈亏 {display(a['pnl'])} | 估值信号待报价。")
+                    f"市值 {display(a['market_value'])} | 盈亏 {display(a['pnl'])} | {a['recommendation']['reasons']}")
         lines = []
         lines.append(f"### {a['symbol']} — {a['strategy']['name']}")
         lines.append('')
@@ -713,7 +743,7 @@ class OptionAnalyzer:
 
         lines.append('**风险指标:**')
         risk = a['risk_metrics']
-        max_loss_str = f"${risk['max_loss']:,.0f}" if risk['max_loss'] != float('inf') else '无限'
+        max_loss_str = f"${risk['max_loss']:,.0f}" if not risk.get('unbounded_loss') else '单腿无上限'
         lines.append(f"- 最大亏损: {max_loss_str}")
         lines.append(f"- 盈亏平衡: ${risk['break_even']:.2f}")
         lines.append(f"- 盈利概率: {risk['prob_of_profit']:.1%}")
@@ -843,8 +873,7 @@ class RiskMetricsCalculator:
         downside_returns = excess_returns[excess_returns < 0]
 
         if len(downside_returns) == 0:
-            # No downside risk
-            return np.inf if np.mean(excess_returns) > 0 else None
+            return None  # No measurable downside deviation
 
         downside_deviation = np.std(downside_returns)
 
@@ -877,7 +906,7 @@ class RiskMetricsCalculator:
 
         # Calculate covariance and variance
         covariance = np.cov(stock_returns_array, market_returns_array)[0, 1]
-        market_variance = np.var(market_returns_array)
+        market_variance = np.var(market_returns_array, ddof=1)
 
         if market_variance == 0:
             return None, None
@@ -885,6 +914,8 @@ class RiskMetricsCalculator:
         beta = covariance / market_variance
 
         # Calculate R-squared
+        if np.var(stock_returns_array) == 0:
+            return beta, None
         correlation = np.corrcoef(stock_returns_array, market_returns_array)[0, 1]
         r_squared = correlation ** 2
 
@@ -4646,7 +4677,8 @@ class StockAnalysisEngine:
         if market_environment:
             env_pos_cap = market_environment.get('position_cap', 1.0)
             capped_size = position_recommendation['recommended_position_size'] * env_pos_cap
-            position_recommendation['recommended_position_size'] = round(max(0.02, capped_size), 3)
+            target = market_environment.get('target_exposure', 1.)
+            position_recommendation['recommended_position_size'] = round(max(0., min(capped_size, target or 0.)), 3)
             position_recommendation['environment_cap_applied'] = env_pos_cap
 
         rec_thresholds = get_config('overall', 'recommendation_thresholds', default={
@@ -4793,7 +4825,10 @@ class StockAnalysisEngine:
             report: Formatted report
         """
         if format == 'json':
-            return json.dumps(analysis, indent=2, default=str)
+            return json.dumps(analysis, indent=2, default=str, allow_nan=False)
+
+        if analysis.get('error'):
+            return f"数据不可用 · {analysis.get('symbol', '')} {analysis['error']}"
 
         # Detect portfolio report (has positions+summary but no top-level symbol)
         if 'positions' in analysis and 'summary' in analysis and 'symbol' not in analysis:
@@ -5034,7 +5069,9 @@ Fundamental data is incomplete or inconsistent. Aggressive entry signals are cap
         rec = overall.get('recommendation', 'HOLD')
         rec_pos = pos_sizing.get('recommended_position_size', 0.10)
 
-        if 'BUY' in rec and current_price:
+        if rec == 'UNAVAILABLE':
+            md += "- 行情待核验，暂停生成交易计划。\n"
+        elif 'BUY' in rec and current_price:
             support = tech.get('nearest_support')
             resistance = tech.get('nearest_resistance')
             entry = current_price * 0.98
@@ -5111,40 +5148,37 @@ Fundamental data is incomplete or inconsistent. Aggressive entry signals are cap
         summary = analysis.get('summary', {})
         risk = analysis.get('portfolio_risk', {})
 
+        def display(v, fmt=',.2f'):
+            return format(v, fmt) if v is not None else 'N/A'
+
         md = f"""# Portfolio Analysis Report
 **Analysis Date:** {analysis.get('analysis_date', 'N/A')}
 
-## Portfolio Summary
-- **Total Positions:** {summary.get('total_positions', 0)} ({summary.get('stock_positions', 0)} stocks, {summary.get('option_positions', 0)} options)
-- **Total Market Value:** ${summary.get('total_market_value', 0):,.2f}
-- **Total P/L:** ${summary.get('total_profit_loss', 0):,.2f}
-- **Average Score:** {summary.get('average_score', 0):.1f}/100
+## Portfolio Summary · USD
+- Positions {summary.get('total_positions', 0)}
+- Total market value {display(summary.get('total_market_value'))}
+- Total P/L {display(summary.get('total_profit_loss'))}
+- Priced subtotal {display(summary.get('priced_market_value'))}
+- Unpriced {', '.join(summary.get('unpriced_stocks', []) + summary.get('unpriced_options', [])) or 'None'}
+- Missing currency rates {', '.join(summary.get('missing_fx', [])) or 'None'}
+- Average score {display(summary.get('average_score'), '.1f')}
 
 ## Stock Positions
 """
         for pos in analysis.get('positions', []):
-            symbol = pos.get('symbol', 'N/A')
             oa = pos.get('overall_assessment', {})
-            score = oa.get('overall_score', 'N/A')
-            rec = oa.get('decision_label') or oa.get('recommendation', 'N/A')
             pd = pos.get('position_details', {})
-            mv = pd.get('market_value', 0)
-            pnl = pd.get('profit_loss', 0)
-            pnl_pct = pd.get('pnl_percent', 0)
-            md += f"- **{symbol}**: Score {score}/100 | {rec} | ${mv:,.2f} | P/L ${pnl:,.2f} ({pnl_pct:+.1f}%)\n"
-
+            rec = pos.get('error') or oa.get('decision_label') or oa.get('recommendation', 'N/A')
+            md += (f"- **{pos.get('symbol')}** · {rec} · {pd.get('currency', '')} "
+                   f"{display(pd.get('market_value'))} · P/L {display(pd.get('profit_loss'))} "
+                   f"({display(pd.get('pnl_percent'), '+.1f')}%)\n")
         md += "\n## Option Positions\n"
         for opt in analysis.get('option_positions', []):
-            strategy = opt.get('strategy', {})
-            md += f"- {strategy.get('name', 'N/A')}: P/L ${opt.get('pnl', 0):,.2f}\n"
-
-        if risk:
-            md += f"""
-## Portfolio Risk
-- **Concentration Risk:** {risk.get('concentration_risk', 'N/A')}
-- **Sector Diversification:** {risk.get('sector_diversification', 'N/A')}
-"""
-
+            name = opt.get('strategy', {}).get('name', 'N/A')
+            md += f"- {opt.get('symbol', '')} · {name} · USD P/L {display(opt.get('pnl'))}\n"
+        md += (f"\n## Equity risk · options excluded\n"
+               f"- Beta {display(risk.get('weighted_beta'))} · {risk.get('risk_level', 'Unknown')}\n"
+               f"- Beta coverage {display(risk.get('beta_coverage'), '.1%')}\n")
         md += "\n---\n"
         md += "*This report is generated automatically for informational purposes only.*\n"
         return md

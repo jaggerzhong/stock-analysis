@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from analysis.analyze import LongbridgeDataFetcher
+from analysis.sessions import calendar
 from analysis.longbridge_data import number
 from harness.valuation_history import MARKET_TIME, write_json
 
@@ -52,20 +53,27 @@ def candles(symbol, day, adjust):
 def closing_quote(symbol, day):
     raw = candles(symbol, day, 'none')
     adjusted = candles(symbol, day, 'forward')
-    if not isinstance(raw, list) or not isinstance(adjusted, list):
+    if not isinstance(raw, list):
         return None
+    if not isinstance(adjusted, list):
+        adjusted = []
     rows = {r['time'][:10]: r for r in raw}
     comparable = {r['time'][:10]: r for r in adjusted}
     session = str(day)
     current = rows.get(session, {})
-    earlier = max((d for d in rows if d < session), default='')
+    previous_day = max((d for d in calendar('US', day) if d < day), default=None)
+    earlier = str(previous_day)
     last = number(current.get('close'))
     current_adjusted = number(comparable.get(session, {}).get('close'))
     prior_adjusted = number(comparable.get(earlier, {}).get('close'))
-    if not all(value is not None and value > 0 for value in (last, current_adjusted, prior_adjusted)):
+    if last is None or last <= 0:
         return None
+    if earlier not in rows or not all(value is not None and value > 0 for value in (current_adjusted, prior_adjusted)):
+        return {**current, 'symbol': symbol, 'last': last, 'prev_close': None,
+                'change_value': None, 'change_percentage': None, 'price_date': session,
+                'price_source': 'regular_session_close', 'warning': 'Missing comparable previous session'}
     previous = prior_adjusted * (last / current_adjusted)
-    return {**current, 'symbol': symbol, 'last': last, 'prev_close': previous,
+    return {**current, 'symbol': symbol, 'last': last, 'prev_close': previous, 'prev_price_date': earlier,
             'change_value': last - previous, 'change_percentage': (last / previous - 1) * 100,
             'price_date': session, 'price_source': 'regular_session_close'}
 

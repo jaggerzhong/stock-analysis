@@ -122,15 +122,10 @@ def score_candidate(candidate: Candidate, thesis: str = "") -> Dict:
     if candidate.moat_score < 4:
         misunderstanding = max(1, misunderstanding - 1)
 
+    # Free text, including negations and watchlist notes, is discovery input only.
+    # This offline overlay has no verified filings or operating data.
     evidence_quality = 2
-    if candidate.moat_score >= 8:
-        evidence_quality = 3
-    if "cooperation" in blob or "合作" in blob or "contract" in blob:
-        evidence_quality = 3
-
     financial_validation = 2
-    if any(term in blob for term in ["growth", "增长", "strong", "强劲", "stable", "稳定"]):
-        financial_validation = 3
 
     capital_flow = 3 if candidate.symbol.endswith(".US") else 2
 
@@ -163,19 +158,8 @@ def score_candidate(candidate: Candidate, thesis: str = "") -> Dict:
     else:
         research_priority = "low"
 
-    if evidence_quality >= 4:
-        evidence_tier = "2 reported"
-    elif evidence_quality >= 3:
-        evidence_tier = "3 ecosystem mapping"
-    else:
-        evidence_tier = "4 inference"
-
-    if total >= 28 and evidence_quality >= 4 and financial_validation >= 4:
-        investment_confidence = "high"
-    elif total >= 21 and evidence_quality >= 3 and financial_validation >= 3:
-        investment_confidence = "medium"
-    else:
-        investment_confidence = "low"
+    evidence_tier = "4 inference"
+    investment_confidence = "low"
 
     return {
         "layer": layer,
@@ -193,13 +177,13 @@ def evidence_table(candidate: Candidate, assessment: Dict) -> List[Dict[str, str
         {
             "claim": f"{candidate.name} maps to {assessment['layer']} in the next infrastructure stack",
             "tier": "3 ecosystem mapping",
-            "confidence": "medium",
+            "confidence": "low",
             "source_needed": "Confirm with filings, transcripts, product pages, and customer disclosures.",
         },
         {
             "claim": f"Moat signals: {', '.join(candidate.moat_types) or 'not specified'}",
             "tier": "4 inference",
-            "confidence": "medium" if candidate.moat_score >= 5 else "low",
+            "confidence": "low",
             "source_needed": "Tie moat labels to public financial or operational evidence.",
         },
     ]

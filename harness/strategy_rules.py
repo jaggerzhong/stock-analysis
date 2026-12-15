@@ -121,6 +121,10 @@ def downgrade_action(
     action = (action or "HOLD").upper()
     assessment = assessment or {}
 
+    if action not in BUY_ACTIONS:
+        return action
+    if assessment.get("data_quality_clean") is False or assessment.get("data_quality_warnings"):
+        return "HOLD_REVIEW"
     if _has_unstable_valuation(assessment) and action in BUY_ACTIONS:
         return "HOLD_REVIEW"
 
@@ -133,10 +137,6 @@ def downgrade_action(
 
     if not environment:
         return action
-
-    if environment.is_defensive_rotation and _is_defensive_candidate(assessment):
-        if action in {"AVOID", "HOLD", "WAIT"}:
-            return "DEFENSIVE_HOLD"
 
     if environment.is_tech_rotation and _is_growth_beta(assessment):
         action = {
@@ -174,9 +174,6 @@ def action_weight(
     moat_score = float(assessment.get("moat_score") or 0)
     trap_score = float(assessment.get("value_trap_score") or 0)
     moat_width = str(assessment.get("moat_width", "")).lower()
-
-    if adjusted_action == "DEFENSIVE_HOLD":
-        return 0.25 if trap_score < 15 and (moat_score >= 6 or moat_width == "wide") else 0.0
 
     if adjusted_action == "GET_ON_BOARD":
         if trap_score < 10 and (moat_score >= 8 or moat_width == "wide"):

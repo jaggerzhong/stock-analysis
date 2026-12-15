@@ -4,6 +4,7 @@ Backtest script to compare predictions vs actual performance.
 Run this script at 9:30 AM Beijing Time to evaluate yesterday's predictions vs yesterday's actual US market performance.
 """
 
+import math
 import os
 import sys
 import json
@@ -313,8 +314,9 @@ class Backtest:
         Returns:
             Accuracy score between 0.0 and 1.0
         """
+        self.target_samples = 0
         if not prediction or not actual_quotes:
-            return 0.0
+            return None
         
         within_threshold = 0
         total = 0
@@ -339,7 +341,7 @@ class Backtest:
             except (ValueError, TypeError):
                 continue
             
-            if target_price <= 0:
+            if not math.isfinite(target_price) or target_price <= 0:
                 continue
             
             if symbol in actual_dict:
@@ -354,13 +356,14 @@ class Backtest:
                         except (ValueError, TypeError):
                             continue
                 
-                if actual_price is not None and actual_price > 0:
+                if actual_price is not None and math.isfinite(actual_price) and actual_price > 0:
                     diff_pct = abs(actual_price - target_price) / target_price
                     if diff_pct <= 0.10:
                         within_threshold += 1
                     total += 1
         
-        return within_threshold / total if total > 0 else 0.0
+        self.target_samples = total
+        return within_threshold / total if total else None
     
     def calculate_recommendation_accuracy(self, prediction, actual_quotes):
         """
@@ -501,13 +504,14 @@ class Backtest:
             'symbols_in_actual': list(matched_symbols),
             'metrics': {
                 'price_direction_accuracy': round(price_direction_acc, 4),
-                'target_price_accuracy': round(target_price_acc, 4),
+                'target_price_accuracy': round(target_price_acc, 4) if target_price_acc is not None else None,
+                'target_price_samples': self.target_samples,
                 'recommendation_accuracy': round(recommendation_acc, 4),
             },
             'thresholds': self.config.get('backtest', {}).get('thresholds', {}),
             'passed_thresholds': {
                 'price_direction_accuracy': price_direction_acc >= self.config.get('backtest', {}).get('thresholds', {}).get('price_direction_accuracy', 0.6),
-                'target_price_accuracy': target_price_acc >= self.config.get('backtest', {}).get('thresholds', {}).get('target_price_accuracy', 0.3),
+                'target_price_accuracy': None if target_price_acc is None else target_price_acc >= self.config.get('backtest', {}).get('thresholds', {}).get('target_price_accuracy', 0.3),
                 'recommendation_accuracy': recommendation_acc >= self.config.get('backtest', {}).get('thresholds', {}).get('recommendation_accuracy', 0.7),
             },
             'summary': 'Good' if price_direction_acc >= 0.6 else 'Needs Improvement'
@@ -563,9 +567,12 @@ class Backtest:
             metrics['average_accuracy']['price_direction'] = round(sum(
                 h['metrics']['price_direction_accuracy'] for h in history
             ) / len(history), 4)
-            metrics['average_accuracy']['target_price'] = round(sum(
-                h['metrics']['target_price_accuracy'] for h in history
-            ) / len(history), 4)
+            valid = [h['metrics'] for h in history if h['metrics'].get('target_price_accuracy') is not None
+                     and h['metrics'].get('target_price_samples', 0) > 0]
+            samples = sum(m['target_price_samples'] for m in valid)
+            metrics['average_accuracy']['target_price'] = (round(sum(
+                m['target_price_accuracy'] * m['target_price_samples'] for m in valid
+            ) / samples, 4) if samples else None)
             metrics['average_accuracy']['recommendation'] = round(sum(
                 h['metrics'].get('recommendation_accuracy', 0) for h in history
             ) / len(history), 4)
@@ -597,11 +604,12 @@ class Backtest:
             print(f"Symbols Matched: {report.get('symbols_matched', [])}")
             print(f"\nMetrics:")
             print(f"  Price Direction Accuracy: {report['metrics']['price_direction_accuracy']:.2%}")
-            print(f"  Target Price Accuracy:    {report['metrics']['target_price_accuracy']:.2%}")
+            acc = report['metrics']['target_price_accuracy']
+            print("  Target Price Accuracy:    " + (f"{acc:.2%}" if acc is not None else "N/A"))
             print(f"  Recommendation Accuracy:  {report['metrics']['recommendation_accuracy']:.2%}")
             print(f"\nThreshold Checks:")
             print(f"  Price Direction: {'PASS' if report['passed_thresholds']['price_direction_accuracy'] else 'FAIL'}")
-            print(f"  Target Price:    {'PASS' if report['passed_thresholds']['target_price_accuracy'] else 'FAIL'}")
+            print(f"  Target Price:    {'N/A' if acc is None else 'PASS' if report['passed_thresholds']['target_price_accuracy'] else 'FAIL'}")
             print(f"\nSummary: {report['summary']}")
             print("="*50)
             

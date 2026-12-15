@@ -122,6 +122,15 @@ Hard gates:
 - Do not treat a single price decline, headline, or one-quarter CapEx change as a thesis break; require corroborating independent indicators.
 - The AI cycle overlay can change research priority and timing, but it cannot bypass the normal data-quality, valuation, market-regime, or portfolio-risk gates.
 
+## Input and report checks
+
+- Check the exchange session, price source, and the data-quality warnings. During trading, an undated quote or a quote older than five minutes cannot support an entry. After the close the regular price must match the latest completed daily bar. A missing comparable prior session leaves the change unavailable.
+- On `UNAVAILABLE` withhold trading actions. Treat the raw score and the model signal as diagnostics. Keep valuation-only signals separate from the overall assessment. Report excluded symbols, failed symbols and model disagreements separately.
+- Use each statement field only on a verified currency basis. For positions use the USD summary plus original-currency subtotals. Unknown prices, costs and exchange rates must remain visible. Read equity Beta together with its market-value coverage. The metric excludes derivatives.
+- US options use a single New York expiry instant for pricing and sensitivities. The standard close assumption is 16:00, with calendar half days checked for near expiries. Verify special settlements separately. Short legs have unverified collateral by default. Never infer cover from a contract symbol.
+- The offline architecture overlay assigns research priority from descriptive text. Investment confidence stays low until independent evidence is reviewed.
+- The daily strategy backtest aligns by US trading sessions. For timestamped signals, measure the next available eligible session from open to close. Older dated sessions without capture times are labeled separately. A zero sample count is unavailable evidence.
+
 ## Recommendation Wording
 
 Keep the model signal internally compatible (`STRONG BUY`, `BUY`, `HOLD`, `SELL`), but present user-facing actions conservatively:
@@ -149,6 +158,8 @@ The authoritative score-to-position mapping is `analysis/config.yaml` under `ove
 | 40-60 | Neutral | 50-65% | 35-50% | Hold / selective buy |
 | 30-40 | Fear | 65-80% | 20-35% | Selective buy |
 | 0-30 | Extreme Fear | 80-95% | 5-20% | Buy high-conviction names gradually |
+
+The live model uses the local market temperature as a proxy for the table score, capped by the environment assessment. US inputs include the market-wide model. Other exchanges use available local sentiment and valuation. Allocation targets are model weights. Check cash, existing positions, option obligations and sector exposure before proposing account changes.
 
 Execution discipline:
 

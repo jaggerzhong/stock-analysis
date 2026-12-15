@@ -145,7 +145,9 @@ import json, sys
 quotes = {row["symbol"]: row for row in json.load(open(sys.argv[1]))}
 for symbol in (".SPX.US", ".DJI.US", ".IXIC.US"):
     row = quotes.get(symbol)
-    print("{} {:,.2f} ({:+.2f}%)".format(symbol, row["last"], row["change_percentage"]) if row else symbol + " N/A")
+    change = row.get("change_percentage") if row else None
+    label = "{:+.2f}%".format(change) if change is not None else "N/A"
+    print("{} {:,.2f} ({})".format(symbol, row["last"], label) if row else symbol + " N/A")
 ' "$QUOTES_FILE")
 
 # Step 3: Get news for each symbol
@@ -163,6 +165,7 @@ echo "5. Generating market environment assessment..."
 MARKET_ENV_FILE="$DAILY_REPORTS_DIR/market-environment-$TODAY.json"
 run_artifact_command market_environment "$MARKET_ENV_FILE" python3 "$SCRIPT_DIR/market_environment.py" --quotes "$QUOTES_FILE" --price-date "$PRICE_DATE" --output "$MARKET_ENV_FILE" || {
     echo "Warning: Market environment generation failed"
+    MARKET_ENV_FILE="$DAILY_REPORTS_DIR/failed-environment-$TODAY.json"
     echo "{}" > "$MARKET_ENV_FILE"
 }
 
@@ -171,11 +174,12 @@ echo "5. Generating value assessment..."
 PREDICTION_FILE="$PREDICTIONS_DIR/assessment-$TODAY.json"
 
 run_artifact_command valuation "$PREDICTION_FILE" python3 "$SCRIPT_DIR/generate_valuation.py" --close-quotes "$QUOTES_FILE" --price-date "$PRICE_DATE" --output "$PREDICTION_FILE" "${RESEARCH[@]}" "${WATCHLIST[@]}" || {
-    echo "Warning: Valuation generation failed, using fallback"
+    echo "Valuation failed. Retaining earlier successful assessment." >&2
+    PREDICTION_FILE="$DAILY_REPORTS_DIR/failed-assessment-$TODAY.json"
     echo "{}" > "$PREDICTION_FILE"
 }
 
-echo "Predictions saved to: $PREDICTION_FILE"
+echo "Assessment input: $PREDICTION_FILE"
 
 # Step 6: Generate summary report with valuation ranges
 echo "7. Generating summary report..."
@@ -450,19 +454,21 @@ python3 "$RELIABILITY_HELPER" finalize-manifest \
 # Step 7: Update metrics
 echo "7. Updating performance metrics..."
 METRICS_FILE="$METRICS_DIR/metrics-$TODAY.json"
-cat > "$METRICS_FILE" << EOF
-{
-  "date": "$TODAY",
-  "metrics": {
-    "report_generated": true,
-    "predictions_saved": true,
-    "market_environment_saved": true,
-    "symbols_analyzed": ${#WATCHLIST[@]}
-  }
-}
-EOF
-
-echo "Daily summary completed successfully!"
+python3 - "$MANIFEST_FILE" "$METRICS_FILE" "$PREDICTION_FILE" "$MARKET_ENV_FILE" "$REPORT_FILE" <<'PYMETRICS'
+import json, sys
+from pathlib import Path
+manifest, target, predictions, env, report = map(Path, sys.argv[1:])
+run = json.loads(manifest.read_text())
+rows = json.loads(predictions.read_text()).get("watchlist_assessments", [])
+count = sum(row.get("status") != "data_error" for row in rows)
+metrics = dict(report_generated=report.is_file(), predictions_saved=bool(count),
+               market_environment_saved=bool(json.loads(env.read_text()).get("assessment")),
+               symbols_analyzed=count)
+target.write_text(json.dumps(dict(date=run["date"], status=run["status"], metrics=metrics), indent=2))
+print("Daily summary status", run["status"])
+if run["status"] == "failed":
+    sys.exit(1)
+PYMETRICS
 echo "====================================="
 echo "Next steps:"
 echo "1. Review report: $REPORT_FILE"

@@ -26,6 +26,8 @@ from typing import Dict, List, Optional, Any, Union
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
+from analysis.sessions import calendar, quote_warning
+from analysis.portfolio import check_collateral, constrain_targets, equity_risk, stock_values, summarize
 from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number
 from watchlist_utils import load_watchlist, load_watchlist_full
 
@@ -38,6 +40,7 @@ from analysis.engine import (
     MultiFactorCalculator,
     OptionPosition,
     OptionAnalyzer,
+    MarketEnvironmentAnalyzer, comprehensive_score_to_position,
 )
 
 
@@ -454,7 +457,7 @@ class LongbridgeDataFetcher:
             }
         """
         if cache:
-            cached = cache.get('financials_v6', symbol)
+            cached = cache.get('financials_v7', symbol)
             if cached:
                 try:
                     return json.loads(cached)
@@ -479,14 +482,14 @@ class LongbridgeDataFetcher:
 
         raw_qf = _fetch_raw('qf')
         raw_af = _fetch_raw('af')
-        result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af)
+        currency = MARKET_CURRENCIES.get(symbol.rsplit('.', 1)[-1])
+        result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af, currency)
         ttm, bs = result['ttm_data'], result['bs_data']
         gaps = {
             'IS': any(ttm[field] is None for field in ('revenue', 'net_income', 'eps')),
             'CF': ttm['free_cash_flow'] is None,
             'BS': any(bs[field] is None for field in ('cash', 'total_assets', 'total_liabilities')),
         }
-        currency = MARKET_CURRENCIES.get(symbol.rsplit('.', 1)[-1])
         as_of = datetime.now(MARKET_TIME).date()
         provenance = []
         if currency:
@@ -505,7 +508,7 @@ class LongbridgeDataFetcher:
                     if isinstance(fallback, dict):
                         provenance.extend(merge_statement(primary, fallback, kind, report, currency, as_of))
         if provenance:
-            result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af)
+            result = LongbridgeDataFetcher._extract_financial_data(raw_qf, raw_af, currency)
             result['statement_fallback'] = provenance
 
         if symbol.endswith('.US') and all(v is None for v in result['ttm_data'].values()):
@@ -518,7 +521,7 @@ class LongbridgeDataFetcher:
         )
 
         if cache and result:
-            cache.set('financials_v6', symbol, json.dumps(result))
+            cache.set('financials_v7', symbol, json.dumps(result))
 
         return result
 
@@ -541,7 +544,7 @@ class LongbridgeDataFetcher:
                     val = values[period_offset].get('value', '')
                     if val is not None and str(val).strip() not in ('', 'None'):
                         try:
-                            return float(val)
+                            return number(val)
                         except (ValueError, TypeError):
                             pass
         return None
@@ -587,24 +590,37 @@ class LongbridgeDataFetcher:
         if quarters != list(range(quarters[0], quarters[0] - 4, -1)):
             return None
         try:
-            return sum(float(row['value']) for row in rows)
+            values = [number(row['value']) for row in rows]
+            return sum(values) if None not in values else None
         except (ValueError, KeyError, TypeError):
             return None
 
     @staticmethod
-    def _extract_financial_data(raw_qf: Optional[Dict], raw_af: Optional[Dict] = None) -> Dict:
+    def _extract_financial_data(raw_qf: Optional[Dict], raw_af: Optional[Dict] = None, currency=None) -> Dict:
         """Parse financial-report JSON into structured financial data.
 
         Args:
             raw_qf: Quarterly financial data (for BS snapshots, quarterly metrics, growth)
             raw_af: Annual financial data (for the historical EPS series)
         """
+        currency_warnings = []
         def _get_accounts(raw: Dict, stype: str) -> List[Dict]:
             items = raw.get('list', {}).get(stype, {})
             accts = []
             for ind in items.get('indicators', []):
                 accts.extend(ind.get('accounts', []))
-            return accts
+            if not currency:
+                return accts
+            monetary = {'OperatingRevenue', 'NetProfit', 'EPS', 'OperatingIncome', 'NetOperateCashFlow',
+                        'CapEx', 'NetFreeCashFlow', 'CashSTInvest', 'TotalAssets', 'TotalLiability', 'BPS', 'NetDebt'}
+            checked = []
+            for acct in accts:
+                field = acct.get('field')
+                if field in monetary and f'({currency})' not in (acct.get('name') or ''):
+                    currency_warnings.append(f'Unverified {currency} basis for {field}')
+                    continue
+                checked.append(acct)
+            return checked
 
         # TTM flows use the quarterly feed. Annual EPS supports CAPE.
         raw_main = raw_qf or raw_af or {}
@@ -663,6 +679,17 @@ class LongbridgeDataFetcher:
         # --- Cash Flow (quarterly snapshot and TTM) ---
         cf_accounts_qf = _get_accounts(raw_main, 'CF') if raw_qf else []
 
+        cf_units = [re.search(r'[(]([A-Z]{3})[)]', a.get('name') or '') for a in cf_accounts_qf
+                    if a.get('field') in ('NetOperateCashFlow', 'CapEx')]
+        cash_rows = {a['field']: a.get('values', [])[:4] for a in cf_accounts_qf
+                     if a.get('field') in ('NetOperateCashFlow', 'CapEx')}
+        cash_periods = [[(r.get('period'), r.get('fp_end')) for r in rows] for rows in cash_rows.values()]
+        if len(cash_periods) == 2 and cash_periods[0] != cash_periods[1]:
+            currency_warnings.append('Quarterly cash-flow period mismatch')
+            cf_accounts_qf = []
+        if len(cf_units) != 2 or not all(cf_units) or cf_units[0][1] != cf_units[1][1]:
+            currency_warnings.append('Quarterly cash-flow currency missing or mismatched')
+            cf_accounts_qf = []
         operating_cf = LongbridgeDataFetcher._get_latest_value(cf_accounts_qf, 'NetOperateCashFlow')
         free_cash_flow = LongbridgeDataFetcher._get_latest_value(cf_accounts_qf, 'NetFreeCashFlow')
         capex = LongbridgeDataFetcher._get_latest_value(cf_accounts_qf, 'CapEx')
@@ -712,12 +739,13 @@ class LongbridgeDataFetcher:
             'annual_eps': annual_rows,
             'annual_fcf': annual_free_cash_flows(_get_accounts(raw_af or {}, 'CF')),
             'eps_currency': eps_currency[1] if eps_currency else None,
+            'statement_currency': currency, 'currency_warnings': sorted(set(currency_warnings)),
         }
 
     @staticmethod
     def _validate_financial_data(result: Dict, raw_qf: Optional[Dict] = None, raw_af: Optional[Dict] = None) -> Dict:
         """Check TTM and EPS coverage and flag jumps in reported quarterly figures."""
-        warnings = []
+        warnings = list(result.get("currency_warnings", []))
         checks = {}
         has_error = False
         ttm = result.get('ttm_data', {})
@@ -808,17 +836,12 @@ class LongbridgeDataFetcher:
             'longbridge', 'positions', '--format', 'json'
         ])
 
-        if not output or not output.strip():
-            print("Warning: Empty response for positions")
-            return []
-
-        try:
-            data = json.loads(output)
-            return data if isinstance(data, list) else []
-        except json.JSONDecodeError as e:
-            print(f"JSON decode error for positions: {e}")
-            print(f"Response preview: {output[:200] if output else 'None'}")
-            return []
+        if not output:
+            raise ValueError('Unable to retrieve positions. Check Longbridge access.')
+        data = json.loads(output)
+        if not isinstance(data, list):
+            raise ValueError('Invalid positions response')
+        return data
 
 
 class StockAnalyzer:
@@ -829,6 +852,43 @@ class StockAnalyzer:
         self.cache = DataCache(ttl_seconds=cache_ttl)
         self.fetcher = LongbridgeDataFetcher(cache_ttl=cache_ttl)
         self.fetcher.cache = self.cache
+        self.environments = {}
+        self.benchmarks = {}
+
+    def market_snapshot(self, market):
+        if market not in self.environments:
+            temp = self.fetcher.fetch_market_sentiment(market=market)
+            if market == 'US' and temp:
+                from harness.market_environment import generate_environment
+                try:
+                    env = generate_environment(market_temp=temp)['assessment']
+                except (ValueError, TypeError, OSError, KeyError, subprocess.TimeoutExpired):
+                    env = MarketEnvironmentAnalyzer.assess_market_environment()
+                    env['warnings'].append('Market environment unavailable')
+                    temp = {}
+            else:
+                env = MarketEnvironmentAnalyzer.assess_market_environment(
+                    market_sentiment=temp.get('sentiment'), market_valuation=temp.get('valuation'))
+                env['warnings'].append('Full US breadth and trend model not available for this market')
+            score = number(temp.get('temperature'))
+            target = comprehensive_score_to_position(score) / 100 if score is not None else None
+            env['target_exposure'] = min(.95, target, env['position_cap']) if target is not None else None
+            env['market'] = market
+            self.environments[market] = (temp, env)
+        return self.environments[market]
+
+    def benchmark_returns(self, symbol, bars):
+        market = symbol.rsplit('.', 1)[-1]
+        if market != 'US' or len(bars) < 3:
+            return None
+        if market not in self.benchmarks:
+            rows = self.fetcher.fetch_kline('SPY.US', days=365)
+            self.benchmarks[market] = {row['time'][:10]: number(row['close']) for row in rows if row.get('time')}
+        levels = [self.benchmarks[market].get(b.get('time', '')[:10]) for b in bars]
+        if not all(v and v > 0 for v in levels):
+            return None
+        return [b / a - 1 for a,b in zip(levels, levels[1:])]
+
 
     def prepare_stock_data(self, symbol: str, quote: Dict, kline_data: List[Dict],
                            calc_index: Optional[Dict] = None,
@@ -856,8 +916,8 @@ class StockAnalyzer:
             volumes.append(float(candle.get('volume', 0)))
 
         # Get current price from quote (prefer live price over stale kline close)
-        live_price = quote.get('last') or quote.get('last_done')
-        if live_price:
+        live_price = number(quote.get('last')) or number(quote.get('last_done'))
+        if live_price and live_price > 0:
             current_price = float(live_price)
             price_source = quote.get('price_source', 'live_quote')
         elif prices:
@@ -1006,23 +1066,30 @@ class StockAnalyzer:
         print("Fetching financial statements...")
         financial_data = self.fetcher.fetch_financials(symbol)
 
-        if not kline_data:
+        if not kline_data or any((number(r.get('close')) or 0) <= 0 for r in kline_data):
             print(f"Warning: No historical data available for {symbol}")
             return {"error": "No data available", "symbol": symbol}
 
+        price_issue = quote_warning(symbol, quote, kline_data)
+        financial_data = dict(financial_data or {})
+        quality = dict(financial_data.get('data_quality') or {})
+        if price_issue:
+            quality.update(is_clean=False, warnings=[*quality.get('warnings', []), price_issue])
+        quality['price_warning'] = price_issue
+        financial_data['data_quality'] = quality
         # Prepare stock data
         print("Preparing stock data...")
         stock_data = self.prepare_stock_data(symbol, quote, kline_data, calc_index, financial_data)
 
-        # Fetch market sentiment for context
-        market_context = {}
+        market_context, environment = {}, None
+        market_returns = None
         if include_market:
-            print("Fetching market sentiment...")
-            market_context = self.fetcher.fetch_market_sentiment(market=symbol.rsplit('.', 1)[-1])
-
-        # Run comprehensive analysis
-        print("Running comprehensive analysis...")
-        analysis = self.engine.analyze_stock(stock_data)
+            market_context, environment = self.market_snapshot(symbol.rsplit('.', 1)[-1])
+            if environment['target_exposure'] is None:
+                quality.update(is_clean=False, warnings=[*quality.get('warnings', []), 'Market context unavailable'])
+            market_returns = self.benchmark_returns(symbol, kline_data)
+        analysis = self.engine.analyze_stock(stock_data, market_returns=market_returns,
+                                             market_environment=environment)
 
         # Data quality should cap recommendation strength before reports are rendered.
         self._apply_data_quality_gate(analysis, financial_data)
@@ -1039,16 +1106,18 @@ class StockAnalyzer:
             cpi_series='FRED CPIAUCNS' if stock_data.real_eps_history else None,
             cpi_month=max(us_monthly_cpi()) if stock_data.real_eps_history else None,
             annual_eps_observations=(financial_data or {}).get('annual_eps', [])[:10] if stock_data.real_eps_history else [],
-            price_source=stock_data._price_source,
+            price_source=stock_data._price_source, price_warning=price_issue,
+            statement_currency=financial_data.get('statement_currency'),
             cape_input_gap=stock_data._cape_input_gap,
         )
 
         # Add quote details
         analysis['quote_details'] = {
             'symbol': symbol,
-            'current_price': quote.get('last') or quote.get('last_done'),
+            'current_price': stock_data.current_price if not price_issue else None,
             'change': quote.get('change_value', quote.get('change_val')),
             'change_rate': quote.get('change_percentage', quote.get('change_rate')),
+            'price_warning': price_issue,
             'price_date': str(kline_data[-1].get('time', ''))[:10],
             'volume': quote.get('volume'),
             'turnover': quote.get('turnover'),
@@ -1076,8 +1145,8 @@ class StockAnalyzer:
             }
 
         # Ensure current_price uses live quote, not stale kline close
-        live_price = quote.get('last') or quote.get('last_done')
-        if live_price:
+        live_price = number(quote.get('last')) or number(quote.get('last_done'))
+        if live_price and live_price > 0:
             analysis['current_price'] = float(live_price)
 
         return analysis
@@ -1124,7 +1193,15 @@ class StockAnalyzer:
         else:
             overall['model_signal'] = original
 
-        overall['decision_label'] = cls._decision_label(overall.get('recommendation', original))
+        if quality.get('price_warning'):
+            overall.update(recommendation='UNAVAILABLE', recommendation_note=quality['price_warning'])
+            gate['applied'] = True
+        if not is_clean:
+            sizing = overall.get('position_sizing', {})
+            sizing['recommended_position_size'] = 0
+            overall['confidence'] = 'LOW'
+        overall['decision_label'] = ('行情待核验' if quality.get('price_warning') else
+                                     cls._decision_label(overall.get('recommendation', original)))
         overall['data_quality_gate'] = gate
 
     def analyze_option_position(self, option):
@@ -1153,7 +1230,12 @@ class StockAnalyzer:
                     market_metrics[field] = number(indexes.get(provider_field))
         if market_metrics['iv'] is not None and market_metrics['iv'] > 0:
             option.implied_volatility = market_metrics['iv']
+        expiry_day = datetime.fromisoformat(option.expiry).date()
+        if option.expiry_at is None and abs((expiry_day - datetime.now(MARKET_TIME).date()).days) <= 21:
+            if calendar('US', expiry_day).get(expiry_day):
+                option.expiry_at = datetime.combine(expiry_day, datetime.min.time(), MARKET_TIME).replace(hour=13)
         result = OptionAnalyzer.analyze_option(option, underlying_price)
+        result['expiry_basis'] = option.expiry_at.isoformat() if option.expiry_at else 'assumed 16:00 New York'
         result['market_option_metrics'] = market_metrics
         return result
 
@@ -1165,140 +1247,33 @@ class StockAnalyzer:
 
         # Fetch positions
         print("Fetching portfolio positions...")
-        positions = self.fetcher.fetch_positions()
-
-        if not positions:
-            print("No positions found")
-            return {"error": "No positions found"}
-
-        portfolio_analysis = {
-            'analysis_date': datetime.now().isoformat(),
-            'positions': [],
-            'option_positions': [],
-            'summary': {}
-        }
-
-        total_value = 0
-        total_pnl = 0
-        analyses = []
-        option_analyses = []
-
-        # Separate option positions from stock positions
-        option_positions = OptionAnalyzer.parse_positions(positions)
-        option_symbols = {o.symbol for o in option_positions}
-
-        # Analyze stock positions (skip option symbols)
+        try:
+            positions = self.fetcher.fetch_positions()
+        except (ValueError, OSError) as exc:
+            return {'error': str(exc)}
+        stocks = []
+        options = OptionAnalyzer.parse_positions(positions)
+        contracts = {o.symbol for o in options}
         for position in positions:
-            symbol = position.get('symbol', '')
-            if not symbol or symbol in option_symbols:
+            symbol = position.get('symbol')
+            if not symbol or symbol in contracts:
                 continue
+            quote = self.fetcher.fetch_quote(symbol)
+            try:
+                row = self.analyze_symbol(symbol, prefetched_quote=quote)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                row = {'error': str(exc)}
+            row['symbol'] = symbol
+            invalid = row.get('quote_details', {}).get('price_warning')
+            row['position_details'] = stock_values(position, {} if invalid else quote)
+            stocks.append(row)
+        option_rows = [self.analyze_option_position(o) for o in options]
+        check_collateral(positions, options, option_rows)
+        return dict(analysis_date=datetime.now().isoformat(), positions=stocks, option_positions=option_rows,
+                    summary=summarize(stocks, option_rows, self.fetcher), portfolio_risk=equity_risk(stocks),
+                    allocation=constrain_targets(stocks))
 
-            print(f"\nAnalyzing position: {symbol}")
-
-            # Get position details from positions data
-            quantity = float(position.get('quantity', 0))
-            cost_price = float(position.get('cost_price', 0))
-
-            # Fetch current quote to get current price
-            print(f"  Fetching current price for {symbol}...")
-            current_quote = self.fetcher.fetch_quote(symbol)
-
-            # Get current price from quote (longbridge uses 'last' field)
-            current_price = float(current_quote.get('last', 0)) if current_quote else 0
-
-            # Calculate market value and P/L
-            market_value = current_price * quantity if current_price > 0 else 0
-            pnl = (current_price - cost_price) * quantity if current_price > 0 and cost_price > 0 else 0
-            pnl_percent = ((current_price / cost_price) - 1) * 100 if cost_price > 0 else 0
-
-            print(f"  Current Price: ${current_price:.2f}")
-            print(f"  Market Value: ${market_value:.2f}")
-            print(f"  P/L: ${pnl:.2f} ({pnl_percent:+.2f}%)")
-
-            total_value += market_value
-            total_pnl += pnl
-
-            # Run analysis
-            analysis = self.analyze_symbol(symbol, include_market=False)
-            analysis['position_details'] = {
-                'quantity': quantity,
-                'cost_price': cost_price,
-                'current_price': current_price,
-                'market_value': market_value,
-                'profit_loss': pnl,
-                'pnl_percent': pnl_percent
-            }
-
-            analyses.append(analysis)
-
-        # Analyze option positions
-        for option in option_positions:
-            print(f"\nAnalyzing option position: {option.symbol}")
-            print(f"  {option.underlying} {option.option_type} ${option.strike} exp {option.expiry}")
-
-            opt_analysis = self.analyze_option_position(option)
-            option_analyses.append(opt_analysis)
-
-            if opt_analysis['market_value'] is not None:
-                total_value += opt_analysis['market_value']
-            if opt_analysis['pnl'] is not None:
-                total_pnl += opt_analysis['pnl']
-
-        # Generate portfolio summary
-        all_count = len(analyses) + len(option_analyses)
-        unpriced_options = [a['symbol'] for a in option_analyses if a['market_value'] is None]
-        portfolio_analysis['positions'] = analyses
-        portfolio_analysis['option_positions'] = option_analyses
-        portfolio_analysis['summary'] = {
-            'total_positions': all_count,
-            'stock_positions': len(analyses),
-            'option_positions': len(option_analyses),
-            'total_market_value': total_value if not unpriced_options else None,
-            'total_profit_loss': total_pnl if not unpriced_options else None,
-            'priced_market_value': total_value,
-            'priced_profit_loss': total_pnl,
-            'unpriced_options': unpriced_options,
-            'total_return_percent': (total_pnl / (total_value - total_pnl) * 100)
-            if not unpriced_options and total_value > total_pnl else None,
-            'average_score': sum(a.get('overall_assessment', {}).get('overall_score', 50) for a in analyses) / len(analyses) if analyses else 0
-        }
-
-        # Add risk metrics at portfolio level
-        portfolio_analysis['portfolio_risk'] = self._calculate_portfolio_risk(analyses)
-
-        return portfolio_analysis
-
-    def _calculate_portfolio_risk(self, analyses: List[Dict]) -> Dict:
-        """Calculate portfolio-level risk metrics"""
-        if not analyses:
-            return {}
-
-        # Weight-average portfolio metrics
-        total_value = sum(a.get('position_details', {}).get('market_value', 0) for a in analyses)
-
-        if total_value == 0:
-            return {}
-
-        weighted_beta = 0
-        weighted_volatility = 0
-
-        for analysis in analyses:
-            market_value = analysis.get('position_details', {}).get('market_value', 0)
-            weight = market_value / total_value
-
-            beta = analysis.get('risk_analysis', {}).get('beta', 1.0)
-            volatility = analysis.get('risk_analysis', {}).get('historical_volatility', 0.3)
-
-            if beta:
-                weighted_beta += weight * beta
-            if volatility:
-                weighted_volatility += weight * volatility
-
-        return {
-            'weighted_beta': weighted_beta,
-            'weighted_volatility': weighted_volatility,
-            'risk_level': 'Low' if weighted_beta < 0.8 else 'Medium' if weighted_beta < 1.2 else 'High'
-        }
+    _calculate_portfolio_risk = staticmethod(equity_risk)
 
     def generate_watchlist_report(self, symbols: List[str], format: str = 'markdown') -> str:
         """Generate watchlist analysis report"""
@@ -1309,7 +1284,12 @@ class StockAnalyzer:
         # Fetch market sentiment
         markets = [s.rsplit('.', 1)[-1] for s in symbols]
         market = max(dict.fromkeys(markets), key=markets.count) if markets else 'US'
-        market_sentiment = dict(self.fetcher.fetch_market_sentiment(market=market), market=market)
+        for exchange in set(markets):
+            self.market_snapshot(exchange)
+        if 'US' in markets and 'US' not in self.benchmarks:
+            rows = self.fetcher.fetch_kline('SPY.US', days=365)
+            self.benchmarks['US'] = {r['time'][:10]: number(r['close']) for r in rows if r.get('time')}
+        market_sentiment = dict(self.market_snapshot(market)[0], market=market)
 
         # Batch quote fetch keeps the watchlist path responsive and still lets
         # each symbol run full k-line, financial, valuation, and scoring logic.
@@ -1323,7 +1303,7 @@ class StockAnalyzer:
                 executor.submit(
                     self.analyze_symbol,
                     symbol,
-                    False,
+                    True,
                     batch_quotes.get(symbol),
                 ): symbol
                 for symbol in symbols
@@ -1340,10 +1320,12 @@ class StockAnalyzer:
         order = {symbol: idx for idx, symbol in enumerate(symbols)}
         analyses.sort(key=lambda a: order.get(a.get('symbol', ''), len(symbols)))
 
-        # Generate report
+        allocation = constrain_targets(analyses)
+        self.all_failed = bool(analyses) and all('error' in r for r in analyses)
         if format == 'json':
-            return json.dumps({'market': market_sentiment, 'analyses': analyses}, indent=2, default=str)
+            return json.dumps({'market': market_sentiment, 'analyses': analyses, 'allocation': allocation}, indent=2, default=str, allow_nan=False)
         report = self._format_watchlist_report(analyses, market_sentiment)
+        report += f"\n模型分配合计 {allocation['proposed_exposure']:.1%}，尚未核对账户现金和已有持仓。\n"
 
         return report
 
@@ -1367,6 +1349,9 @@ Date: {report_date}
 
         for analysis in analyses:
             symbol = analysis.get('symbol', 'N/A')
+            if analysis.get('error'):
+                md += f"| {symbol} | N/A | N/A | N/A | 数据不可用 | N/A |\n"
+                continue
             quote = analysis.get('quote_details', {})
             overall = analysis.get('overall_assessment', {})
             risk = analysis.get('risk_analysis', {})
@@ -1394,7 +1379,8 @@ Date: {report_date}
                 except (ValueError, TypeError):
                     price_str = str(price)
 
-            md += f"| {symbol} | ${price_str} | {change} | {score:.1f}/100 | {recommendation} | {risk_label} |\n"
+            currency = MARKET_CURRENCIES.get(symbol.rsplit('.', 1)[-1], '')
+            md += f"| {symbol} | {currency} {price_str} | {change} | {score:.1f}/100 | {recommendation} | {risk_label} |\n"
 
         md += "\n---\n\n## Detailed Analysis\n\n"
 
@@ -1402,6 +1388,9 @@ Date: {report_date}
             symbol = analysis.get('symbol', 'N/A')
             md += f"### {symbol}\n\n"
 
+            if analysis.get('error'):
+                md += f"数据不可用 · {analysis['error']}\n\n"
+                continue
             # Overall assessment
             overall = analysis.get('overall_assessment', {})
             md += f"**Action:** {overall.get('decision_label') or self._decision_label(overall.get('recommendation', 'N/A'))} "
@@ -1433,7 +1422,9 @@ Date: {report_date}
                 if value is None or value == 'N/A':
                     return default
                 try:
-                    return f"{float(value)}{format_spec}"
+                    spec = format_spec.lstrip(':')
+                    suffix = next((x for x in ('/100', 'x') if spec.endswith(x)), '')
+                    return format(float(value), spec.removesuffix(suffix)) + suffix
                 except (ValueError, TypeError):
                     return default
 
@@ -1541,6 +1532,7 @@ def main():
 
     args = parser.parse_args()
 
+    analysis = {}
     with redirect_stdout(sys.stderr) if args.format == 'json' else nullcontext():
         analyzer = StockAnalyzer()
 
@@ -1548,7 +1540,7 @@ def main():
             # Analyze portfolio
             analysis = analyzer.analyze_portfolio()
             if args.format == 'json':
-                report = json.dumps(analysis, indent=2, default=str)
+                report = json.dumps(analysis, indent=2, default=str, allow_nan=False)
             else:
                 report = analyzer.engine.generate_report(analysis, format='markdown')
 
@@ -1580,6 +1572,8 @@ def main():
         print("ANALYSIS REPORT")
         print("="*60 + "\n")
         print(report)
+    if analysis.get('error') or getattr(analyzer, 'all_failed', False):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ def test_us_session_calendar_holiday_and_early_close():
 
 
 def test_closing_quote_keeps_raw_close_and_comparable_previous(monkeypatch):
+    monkeypatch.setattr(close_session, 'calendar', lambda market, day: {date(2026, 11, 19): False})
     def candles(symbol, day, adjust):
         previous = '800' if adjust == 'none' else '100'
         return [{'time': '2026-11-19T05:00:00Z', 'close': previous},
@@ -72,6 +73,7 @@ def test_provider_percentile_is_language_independent(desc, expected):
 
 @pytest.mark.parametrize('premium, underlying, value, pnl', [(None, 150, None, None), (0, 150, 0, -200), (1, None, 100, -100)])
 def test_missing_option_inputs_never_become_prices(monkeypatch, premium, underlying, value, pnl):
+    monkeypatch.setattr('analysis.analyze.calendar', lambda *args: {})
     analyzer = StockAnalyzer()
     option = OptionPosition.parse_symbol('NVDA261231C150000.US')
     option.cost_price = 2

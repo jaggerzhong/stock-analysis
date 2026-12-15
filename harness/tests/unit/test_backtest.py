@@ -220,7 +220,7 @@ class TestBacktest:
         # Should handle invalid values gracefully
         accuracy = backtest.calculate_target_price_accuracy(prediction, actual_quotes)
         
-        assert isinstance(accuracy, float)
+        assert accuracy is None and backtest.target_samples == 0
     
     # ==========================================
     # Test: Backtest Report Generation
@@ -401,7 +401,7 @@ class TestStrategyRules:
             env,
         ) == "WAIT"
 
-    def test_defensive_rotation_allows_small_utility_weight(self):
+    def test_defensive_rotation_cannot_override_avoid(self):
         env = MarketEnvironment(
             sentiment=45,
             valuation=68,
@@ -424,7 +424,7 @@ class TestStrategyRules:
             env,
         )
 
-        assert weight == 0.25
+        assert weight == 0.0
 
     def test_valuation_model_jump_forces_hold_review(self):
         env = MarketEnvironment(sentiment=50, valuation=65)
@@ -515,7 +515,7 @@ class TestBacktestEdgeCases:
         accuracy = backtest.calculate_target_price_accuracy(prediction, actual_quotes)
         
         # Should not crash
-        assert isinstance(accuracy, float)
+        assert accuracy is None and backtest.target_samples == 0
     
     def test_extreme_price_movements(self, backtest):
         """Test with extreme price movements (e.g., +100%, -50%)"""
@@ -553,7 +553,7 @@ class TestBacktestEdgeCases:
         accuracy = backtest.calculate_target_price_accuracy(prediction, actual_quotes)
         
         # Should not crash
-        assert isinstance(accuracy, float)
+        assert accuracy is None and backtest.target_samples == 0
 
 
 class TestBacktestIntegration:

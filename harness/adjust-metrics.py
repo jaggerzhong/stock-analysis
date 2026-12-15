@@ -81,7 +81,8 @@ class MetricsAdjuster:
         metrics_to_check = ['price_direction_accuracy', 'target_price_accuracy']
         
         for metric in metrics_to_check:
-            values = [h['metrics'].get(metric, 0) for h in history]
+            values = [h['metrics'][metric] for h in history if h['metrics'].get(metric) is not None
+                      and (metric != 'target_price_accuracy' or h['metrics'].get('target_price_samples'))]
             if len(values) >= 2:
                 # Simple linear trend: (last - first) / first
                 first_avg = sum(values[:3]) / 3 if len(values) >= 3 else values[0]
@@ -121,7 +122,7 @@ class MetricsAdjuster:
             accuracy = avg_accuracy.get(metric_name, 0)
             threshold = thresholds.get(config_name, 0.5)
             
-            if accuracy < threshold:
+            if accuracy is not None and accuracy < threshold:
                 poor_performers.append({
                     'metric': metric_name,
                     'accuracy': accuracy,

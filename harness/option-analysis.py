@@ -17,6 +17,7 @@ sys.path.insert(0, str(SKILL_DIR))
 
 from analysis.analyze import StockAnalyzer
 from analysis.engine import OptionAnalyzer
+from analysis.portfolio import check_collateral
 
 
 def main():
@@ -41,6 +42,7 @@ def main():
     analyzer = StockAnalyzer()
     with redirect_stdout(sys.stderr) if args.json else nullcontext():
         analyses = [analyzer.analyze_option_position(option) for option in options]
+    check_collateral(positions, options, analyses)
     priced = [item for item in analyses if item['market_value'] is not None]
 
     # Output
@@ -55,7 +57,7 @@ def main():
                 'total_pnl': sum(a['pnl'] for a in priced) if len(priced) == len(analyses) else None,
             }
         }
-        print(json.dumps(output_data, indent=2))
+        print(json.dumps(output_data, indent=2, allow_nan=False))
         return 0
 
     # Generate markdown report
