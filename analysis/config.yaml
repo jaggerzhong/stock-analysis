@@ -31,7 +31,6 @@ valuation:
   cyclical_fcf_symbols: [SNDK.US, WDC.US, MU.US, SBSW.US, COIN.US]
   weights:
     dcf: 0.25
-    shiller: 0.25
     pe: 0.15
     peg: 0.15
     p_fcf: 0.10

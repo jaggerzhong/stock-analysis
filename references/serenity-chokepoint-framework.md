@@ -71,4 +71,4 @@ Suggested interpretation:
 
 Use this framework before the normal value/risk engine when the user asks about AI infrastructure, supply-chain bottlenecks, thematic re-rating, chokepoints, or whether a company is being misclassified.
 
-Then run the standard stock-analysis workflow for market regime, data quality, valuation, technical timing, and position sizing. The Serenity overlay can raise research priority, but it does not bypass data-quality gates or portfolio risk limits.
+For industry exploration, stop with the candidate table in [the three-stage workflow](investment-research.md). Scorecard tiers describe research priority only. Use dated primary evidence to propose inclusion. Continue into company valuation or portfolio strategy only when requested, with all data-quality and risk checks preserved.

@@ -1,0 +1,6 @@
+[
+  {"symbol":"MRVL.US","filed":"2024-03-07","kind":"plan","source":"https://investor.marvell.com/sec-filings/all-sec-filings/content/0001835632-24-000004/q424_8kx232024ex-991.htm","note":"预告定制 AI 芯片初始出货，不等同于量产"},
+  {"symbol":"MRVL.US","filed":"2024-05-30","kind":"ramp","segment_yoy":0.87,"source":"https://investor.marvell.com/sec-filings/all-sec-filings/content/0001835632-24-000060/q125_8kx542024ex-991.htm","note":"定制 AI 开始放量，数据中心收入同比增 87%"},
+  {"symbol":"BE.US","filed":"2024-05-09","kind":"customer","buyer":"Intel","source":"https://www.bloomenergy.com/news/bloom-energy-announces-largest-silicon-valley-data-center-power-capacity-agreement/","note":"Santa Clara 项目扩大部署，金额未披露"},
+  {"symbol":"BE.US","filed":"2024-07-16","kind":"customer","buyer":"CoreWeave","source":"https://www.bloomenergy.com/news/bloom-energy-and-coreweave-partner-to-revolutionize-ai-data-center-power-solutions/","note":"数据中心项目，未据此计入未来营收"}
+]

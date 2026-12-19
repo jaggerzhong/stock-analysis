@@ -33,15 +33,32 @@ def closes(symbol, start, end):
     return {date.fromisoformat(r['time'][:10]): float(r['close']) for r in rows if float(r['close']) > 0}
 
 
-def evaluate(reports, as_of, prices=closes, return_basis=None):
-    """First eligible observation per symbol per NY day. Execution at the next session close."""
+def evaluate(reports, as_of, prices=closes, return_basis=None, *, reviewed=False):
+    """Keep one observation per price session and NY information day."""
+    def signal_time(report):
+        stamp = datetime.fromisoformat(report['assessment_date'])
+        if reviewed and report.get('reviewed_at'):
+            stamp = max(stamp, datetime.fromisoformat(report['reviewed_at']))
+        return stamp
+
     observations = {}
-    for report in sorted(reports, key=lambda r: datetime.fromisoformat(r['assessment_date'])):
-        day = datetime.fromisoformat(report['assessment_date']).astimezone(MARKET_TIME).date()
+    seen = set()
+    for report in sorted(reports, key=signal_time):
+        day = signal_time(report).astimezone(MARKET_TIME).date()
         if day > as_of:
             continue
         for row in report['watchlist_assessments']:
+            if reviewed:
+                gate = row.get('research_gate') or {}
+                if (not report.get('reviewed_at') or gate.get('as_of') != report['reviewed_at']
+                        or gate.get('state') != 'available' or gate.get('pending') != [] or gate.get('gaps') != []
+                        or report.get('price_date') != day.isoformat()):
+                    continue
             if row['symbol'].endswith('.US') and row.get('core_value') is not None:
+                key = (report.get('engine_version'), report.get('price_date') or day.isoformat(), row['symbol'])
+                if key in seen:
+                    continue
+                seen.add(key)
                 observations.setdefault((report.get('engine_version'), day, row['symbol']), row)
 
     def window(symbol, start):
@@ -87,6 +104,7 @@ def evaluate(reports, as_of, prices=closes, return_basis=None):
     summaries = [dict(engine_version=k[0], months=k[1], signal=k[2], count=len(v),
                       mean_excess_return=mean(v)) for k, v in groups.items()]
     return dict(as_of=as_of.isoformat(), benchmark='SPY.US', observations=len(observations),
+                sample='reviewed_closes' if reviewed else 'raw_valuation',
                 by_signal=summaries,
                 return_basis=return_basis or 'Longbridge forward-adjusted close to close; dividend reinvestment unverified',
                 outcomes=outcomes)
@@ -115,6 +133,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--total-return-csv', type=Path, help='date,symbol,total_return_index (include SPY.US)')
     parser.add_argument('--engine-version', help='Restrict observations to an archived model version')
+    parser.add_argument('--reviewed', action='store_true', help='Only same-day research closes passing the review gates')
     args = parser.parse_args()
     # The latest partial session cannot supply a realized closing price.
     now = datetime.now(MARKET_TIME)
@@ -129,8 +148,9 @@ def main():
     if args.engine_version:
         reports = (r for r in reports if r.get('engine_version') == args.engine_version)
     basis = f'Total-return indices from {args.total_return_csv}' if args.total_return_csv else None
-    result = evaluate(reports, args.as_of, completed_prices, basis)
-    path = args.output or HISTORY.parent / 'backtests' / f'valuation-horizons-{args.as_of}.json'
+    result = evaluate(reports, args.as_of, completed_prices, basis, reviewed=args.reviewed)
+    prefix = 'reviewed' if args.reviewed else 'valuation'
+    path = args.output or HISTORY.parent / 'backtests' / f'{prefix}-horizons-{args.as_of}.json'
     write_json(path, result)
     print(f"{result['observations']} dated stock valuations; "
           f"{sum(o['status'] == 'measured' for o in result['outcomes'])} matured returns. {path}")

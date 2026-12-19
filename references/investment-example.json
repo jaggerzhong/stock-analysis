@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "kind": "illustration",
+  "known_on": "2025-07-25",
+  "thesis": "虚构企业的收入占比较低，增量毛利是否足以支持进一步研究？",
+  "cases": [
+    {
+      "symbol": "DEMO.US",
+      "node": "cooling",
+      "known_on": "2025-07-25",
+      "review_by": "2025-10-25",
+      "buyer": "假设客户甲",
+      "mechanism": "客户新建机柜将增加配套散热用量。",
+      "alternative": "客户可能更换供应商。",
+      "invalid_if": "主要客户取消订单。",
+      "next_check": "检查毛利率与新增订单可撤销性。",
+      "events": [
+        {
+          "known_on": "2025-07-25",
+          "valid_through": "2025-11-30",
+          "source": "synthetic",
+          "note": "纯演示。金额和股数均以百万为单位，单价为每股美元。预期和政策变化均为假设。",
+          "facts": {
+            "stage": "contract",
+            "exposure": {
+              "theme_revenue": 100,
+              "revenue": 1000,
+              "theme_delta_gross_profit_24m": 45,
+              "delta_gross_profit_24m": 100
+            },
+            "pricing_power": true,
+            "visibility_quarters": 5,
+            "balance": {
+              "method": "operating",
+              "net_debt": 100,
+              "ebitda": 240,
+              "audit_clear": true
+            },
+            "cash": {
+              "current": {
+                "revenue": 1000,
+                "cfo": 200,
+                "capex": 130,
+                "fcf": 70
+              },
+              "prior": {
+                "revenue": 950,
+                "cfo": 180,
+                "capex": 70,
+                "fcf": 110
+              },
+              "quarter": {
+                "revenue": 260,
+                "cfo": 50,
+                "capex": 30,
+                "fcf": 20
+              },
+              "prior_quarter": {
+                "revenue": 240,
+                "cfo": 45,
+                "capex": 20,
+                "fcf": 25
+              }
+            },
+            "thesis_intact": true,
+            "liquidity": {
+              "market_cap_usd": 1500000000,
+              "daily_turnover_usd": 57000000
+            },
+            "options_verified": false,
+            "bridge": {
+              "method": "market",
+              "basis": "未来两年，百万美元，单件以百万美元计",
+              "currency": "USD",
+              "incremental_systems": 1000,
+              "units_per_system": 2,
+              "share": 0.25,
+              "price": 0.3,
+              "unit_cost": 0.21
+            },
+            "valuation": {
+              "currency": "USD",
+              "unit": "millions",
+              "revenue": 1000,
+              "net_debt": 100,
+              "shares": 100,
+              "price": 15,
+              "operating_margin": 0.2,
+              "tax_rate": 0.21,
+              "scenarios": {
+                "bear": {
+                  "growth": 0.02,
+                  "target_margin": 0.17,
+                  "roic": 0.12,
+                  "wacc": 0.11,
+                  "terminal_growth": 0.01,
+                  "terminal_roic": 0.1
+                },
+                "base": {
+                  "growth": 0.08,
+                  "target_margin": 0.21,
+                  "roic": 0.18,
+                  "wacc": 0.1,
+                  "terminal_growth": 0.025,
+                  "terminal_roic": 0.13
+                },
+                "bull": {
+                  "growth": 0.14,
+                  "target_margin": 0.25,
+                  "roic": 0.24,
+                  "wacc": 0.09,
+                  "terminal_growth": 0.03,
+                  "terminal_roic": 0.16
+                }
+              }
+            },
+            "policy_shock": {
+              "driver": "target_margin",
+              "delta": -0.015
+            },
+            "alternative_return": {
+              "name": "假设年化 7% 的替代方案",
+              "years": 3,
+              "annual_rate": 0.07,
+              "net_terminal_wealth": {
+                "bear": 8,
+                "base": 19,
+                "bull": 30
+              }
+            },
+            "bom": [
+              {
+                "basis": "单个虚构散热模块",
+                "currency": "USD",
+                "total_cost": 210000,
+                "items": [
+                  {
+                    "component": "换热单元",
+                    "quantity": 2,
+                    "unit_cost": 51000
+                  },
+                  {
+                    "component": "泵组",
+                    "quantity": 4,
+                    "unit_cost": 12000
+                  }
+                ]
+              },
+              {
+                "basis": "单套虚构系统",
+                "currency": "USD",
+                "total_cost": 3000000,
+                "items": [
+                  {
+                    "component": "外购散热模块",
+                    "quantity": 2,
+                    "unit_cost": 300000
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "known_on": "2025-08-12",
+          "valid_through": "2025-11-30",
+          "source": "synthetic",
+          "note": "假设主要客户取消订单，原盈利假设必须复核。",
+          "facts": {
+            "thesis_intact": false
+          }
+        }
+      ]
+    }
+  ]
+}

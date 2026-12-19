@@ -94,5 +94,6 @@ def test_auxiliary_multiple_cannot_authorize_buy(monkeypatch):
     monkeypatch.setattr(valuation, 'StockAnalyzer', lambda: fake)
     report = valuation.generate_value_assessment(datetime.now(MARKET_TIME).date().isoformat(), ['BABA.US'])
     actual, = report['watchlist_assessments']
-    assert actual['pricing_models'] == ['cape'] and actual['cross_check_models'] == ['multiple']
+    assert actual['pricing_models'] == ['multiple'] and actual['cross_check_models'] == []
+    assert actual['risk_references']['cape'] == cape and 'cape' not in actual['candidate_values']
     assert actual['independent_pricing_families'] == ['earnings'] and actual['action'] == 'HOLD'

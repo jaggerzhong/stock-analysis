@@ -1,0 +1,22 @@
+{
+  "version": "ab-risk-research-1",
+  "active_share": 0.30,
+  "trend_months": 10,
+  "momentum_months": 12,
+  "vol_days": 63,
+  "vol_target": 0.20,
+  "bear_exposure": 0.50,
+  "max_weight": 0.40,
+  "valuation_floor": 0.50,
+  "fee": 0.0005,
+  "min_names": 3,
+  "test_start": "2021-01",
+  "training_months": 36,
+  "training_active": 24,
+  "exclusions": ["NVDA.US","SMCI.US"],
+  "execution": false,
+  "tests": ["blend", "valuation", "momentum", "market", "stock", "both", "rotate", "volatility"],
+  "exploratory": ["supported", "confirmed", "pullback", "cashflow", "balanced", "guarded"],
+  "combined": ["priced","scaled"],
+  "matched": ["market", "stock", "both", "rotate", "volatility"]
+}

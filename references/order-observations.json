@@ -1,0 +1,196 @@
+{
+  "notes": [
+    "scope_changes lists known acquisition closing dates. Suppress comparisons of as-filed RPO across these dates. No claim of exhaustive corporate action coverage.",
+    "MSFT issuer-reported Commercial bookings growth, quarterly GAAP % (first column, never constant currency or annual), from that quarter's investor metrics. Includes acquisition effects. No dollar amounts inferred.",
+    "BE figures are separate pairs from each original release. FY22 total backlog and the approximate current product backlog on slide 6 of the February 2026 release are different scopes. The latter uses publication day, not an assumed December balance."
+  ],
+  "rpo_scope_examples": {
+    "NVDA.US": {
+      "coverage": "Contracts longer than one year. Excludes short-cycle sales. Does not measure GPU orders.",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000093/nvda-20230430.htm"
+    },
+    "SMCI.US": {
+      "coverage": "Exemption for contracts lasting one year or less. RPO cannot establish server order volume.",
+      "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000027/smci-20250630.htm"
+    },
+    "TSLA.US": {
+      "coverage": "The USD 7.18 billion observation at FY24 is in the energy generation and storage disclosure. It does not represent vehicle demand.",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm"
+    }
+  },
+  "scope_changes": {
+    "CEG.US": {
+      "2026-01-07": "https://investors.constellationenergy.com/news-releases/news-release-details/constellation-completes-calpine-transaction-powering-americas"
+    },
+    "GOOGL.US": {
+      "2022-09-12": "https://cloud.google.com/blog/products/identity-security/mandiant-joins-google-cloud",
+      "2026-03-11": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/wiz-acquisition/"
+    },
+    "MSFT.US": {
+      "2018-10-26": "https://blogs.microsoft.com/blog/2018/10/26/microsoft-completes-github-acquisition/",
+      "2022-03-04": "https://news.microsoft.com/source/2022/03/04/microsoft-completes-acquisition-of-nuance-ushering-in-new-era-of-outcomes-based-ai/",
+      "2023-10-13": "https://blogs.microsoft.com/blog/2023/10/13/welcoming-the-legendary-teams-at-activision-blizzard-king-to-team-xbox/"
+    },
+    "NVDA.US": {
+      "2020-04-27": "https://nvidianews.nvidia.com/news/nvidia-completes-acquisition-of-mellanox-creating-major-force-driving-next-gen-data-centers"
+    }
+  },
+  "observations": [
+    {
+      "symbol": "BE.US",
+      "day": "2023-02-09",
+      "end": "2022-12-31",
+      "kind": "backlog",
+      "scope": "total",
+      "value": 10000000000,
+      "prior": 8500000000,
+      "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2023/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2022-Financial-Results/default.aspx"
+    },
+    {
+      "symbol": "BE.US",
+      "day": "2026-02-05",
+      "end": "2026-02-05",
+      "kind": "backlog",
+      "scope": "current_product_approx",
+      "value": 6000000000,
+      "prior": 2500000000,
+      "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026005798/q4-2025xsupplementalxdec.htm"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2022-10-25",
+      "end": "2022-09-30",
+      "kind": "bookings",
+      "reported_yoy": -0.03,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2023-q1/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2023-01-24",
+      "end": "2022-12-31",
+      "kind": "bookings",
+      "reported_yoy": 0.07,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2023-q2/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2023-04-25",
+      "end": "2023-03-31",
+      "kind": "bookings",
+      "reported_yoy": 0.11,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2023-q3/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2023-07-25",
+      "end": "2023-06-30",
+      "kind": "bookings",
+      "reported_yoy": -0.02,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2023-q4/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2023-10-24",
+      "end": "2023-09-30",
+      "kind": "bookings",
+      "reported_yoy": 0.14,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2024-q1/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2024-01-30",
+      "end": "2023-12-31",
+      "kind": "bookings",
+      "reported_yoy": 0.17,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2024-q2/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2024-04-25",
+      "end": "2024-03-31",
+      "kind": "bookings",
+      "reported_yoy": 0.29,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2024-q3/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2024-07-30",
+      "end": "2024-06-30",
+      "kind": "bookings",
+      "reported_yoy": 0.17,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2024-q4/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2024-10-30",
+      "end": "2024-09-30",
+      "kind": "bookings",
+      "reported_yoy": 0.3,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q1/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2025-01-29",
+      "end": "2024-12-31",
+      "kind": "bookings",
+      "reported_yoy": 0.67,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q2/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2025-04-30",
+      "end": "2025-03-31",
+      "kind": "bookings",
+      "reported_yoy": 0.18,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q3/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2025-07-30",
+      "end": "2025-06-30",
+      "kind": "bookings",
+      "reported_yoy": 0.37,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q4/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2025-10-29",
+      "end": "2025-09-30",
+      "kind": "bookings",
+      "reported_yoy": 1.12,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q1/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2026-01-28",
+      "end": "2025-12-31",
+      "kind": "bookings",
+      "reported_yoy": 2.3,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q2/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2026-04-29",
+      "end": "2026-03-31",
+      "kind": "bookings",
+      "reported_yoy": -0.04,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q3/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2026-07-29",
+      "end": "2026-06-30",
+      "kind": "bookings",
+      "reported_yoy": 0.1,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/metrics"
+    },
+    {
+      "symbol": "MSFT.US",
+      "day": "2026-10-28",
+      "end": "2026-09-30",
+      "kind": "bookings",
+      "reported_yoy": -0.12,
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/metrics"
+    }
+  ]
+}

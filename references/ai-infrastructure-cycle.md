@@ -1,6 +1,48 @@
 # AI Infrastructure Cycle Framework
 
-Use this framework for AI infrastructure, hyperscaler capital expenditure, storage, optical networking, compute, semiconductor equipment, data-center power, and related thematic ETFs. It complements the architecture/chokepoint overlay; it does not replace market-regime, valuation, data-quality, or portfolio-risk analysis.
+Use this reference for AI infrastructure and applications, capital spending, storage, compute, optical networking, semiconductor equipment, data centers and power. For an industry-only request, finish with the candidate table in [the three-stage workflow](investment-research.md). Apply valuation and execution sections only when those stages are in scope.
+
+## 先识别谁出钱，谁收钱
+
+平台和数据中心运营商重点核实现金资本支出、租赁义务、投产率及增量回报。设备商重点核实订单转验收、存货、应收和回款。按[现金流复核规则](sector-models.md)把经营现金流与自由现金流拆开。扩建期仍有充足自由现金流可作为正面证据。经营现金流为负、应收增长失控或依赖再融资要单独标记，不能单凭 AI 主题豁免。
+
+## 从用户需求反推，再沿交付过程验证
+
+先定义时间、地域、工作负载和计量单位。例如把“AI 会发展”拆成付费请求数、每次请求的计算量、缓存命中率和单位算力效率。用训练与推理两张表。一次模型更新和持续在线服务的容量需求不同。先比较同等质量、延时和可用性下的几种方案，再选一条有证据的路线走到底，说明其他路线会削弱谁的收入。
+
+| 环节 | 要调查的具体问题 | 建议核对的证据或单位 |
+|---|---|---|
+| 需求与替代 | 训练、后训练、批量推理、低延时在线和端侧推理分别需要什么？比较通用 GPU、定制加速器、CPU 或端侧芯片，以及小模型、量化、蒸馏和缓存 | 任务成功率、首字延迟、每秒输出、每项成功任务成本、峰值并发、迁移软件的工程代价 |
+| 设计与制造 | 谁设计，谁提供工具、IP、晶圆代工、设备和材料？从晶圆到可用裸片损耗在哪里？ | 设计冻结、流片、晶圆月产、每片良品、良率变化、代工和设备交期 |
+| 内存、封装与板卡 | 需要多少 HBM、硅中介层、基板、先进封装、测试、PCB、供电器件及散热部件？兼容与认证由谁控制？ | 逐型号物料表、每套数量、单价、已认证供应商、封装可交付良品及备选路线 |
+| 买家及整机 | 谁提出需求、签约、付款、组装、拥有设备、租用算力？芯片厂、整机代工厂、服务器品牌、云厂、模型团队之间如何结算？ | 采购标书、预付款、不可撤销订单、渠道库存、实际交付和收入确认。区分采购服务器、自建、托管与租云 |
+| 集群部署 | 谁负责机柜上架、供配电、散热、互联、光模块、交换机、存储和软件集成？验收卡在哪里？ | 机柜功率、互联拓扑及端口数、光铜方案、存储吞吐、单机测试、集群压测、故障率、可用加速卡小时 |
+| 场地与能源 | 土地、供电、水、网络和设备到货，哪条路径决定实际开机日？谁承担电网改造、延期或最低用量成本？ | 按下方项目表核对合同容量、实际送电、已装和已验收负载。并行路径取最晚完成时间，串行工程才相加 |
+| 模型迭代 | 数据授权及清洗、预训练、微调或对齐、评测、安全审查、推理优化、灰度发布、线上监控和反馈迭代分别在哪一环消耗资源？ | 每次有效训练时长、利用率、重试、同质量推理成本、模型更新周期、线上付费工作量。注明算力归属及租赁方式 |
+| 个人用户 | 入口是独立应用、搜索、社交还是终端？谁付钱？ | 付费转化、留存、广告增量毛利、推理补贴。免费使用量单列 |
+| 企业 | 调用 API、购买软件席位或私有化部署？能否接入企业数据和工作流、通过权限与安全验收？ | 从试点到生产、付费活跃席位、续费、任务完成成本、部署运维、可量化节省。区分客户节省和供应商收入 |
+| 政府 | 谁负责预算、采购、数据分级、云或本地部署审批、评测验收及后续审计？ | 按司法辖区查预算、框架协议、授标、实际任务订单、验收和拨款。框架上限不计作已实现收入 |
+| 反馈到下一轮 | 使用量、价格和续费能否支付电费、租赁及折旧，并支持下一轮资本开支？ | 单位贡献、现金回收期、增量投入资本回报、下一轮采购或取消。比较效率提高令总需求上升与下降的两种情况 |
+
+## 每张卡成本和利润归属
+
+明确型号、版本、内存容量、形态、币种、报价时间、批量和资料层级。分别建立下列分母，客户的整机价不能当作制造商的物料成本。
+
+1. **单颗封装芯片的制造成本**。从逻辑裸片、HBM、先进封装、基板、测试和损耗分项计算。已包含良率的良品报价不再扣损耗。若来源只给其中一项，就计算该项占比，其余合并列为未拆分。
+2. **单张板卡或模组**。以封装芯片为一项，加外部供电、板材、连接、散热和组装等。标明哪些已含在供应商成交价内。区分物料成本、出厂价、渠道价和客户实付。
+3. **每张已上线卡的投资额**。按实际架构分摊主机、网络、机柜、建筑、供配电和冷却等，记录已购买与已验收数量。若整机报价包含加速器，不重复加裸卡价格。
+4. **每小时可用算力或每个成功任务成本**。在相同计量期内把折旧或租金、电费、运维等分摊到实际可用卡小时或已完成任务。避免把整笔资本开支和同一资产折旧重复算入。
+
+每张表列分项、数量、单价或区间、分项金额、分母、占比、来源日期、可信度和受益企业。占比用同一口径的分项除以总额。可比区间用成套情景重算。可用总额与已知分项之差列残余，负残余先查口径。总额未知时只报用量或有依据的区间。成本权重、供货份额和毛利率各自独立。
+
+## 能源、资质与项目审批
+
+先锁定项目、地址或县市、国家或州、供电公司及电网区域。资料不够时写明示范辖区，项目与示范规则分开。对比电网新增供电、专用线路、现场发电或热电联产、购电协议及储能。分别说明电力从哪里物理送达、谁付电费、合同覆盖什么时段、备用多久、燃料和可靠性约束。购电合同与可通电容量分列，电池功率和储能时长分列。
+
+- 写出从电源、输变电、配电、备用和不间断供电到机柜的路径。平均设施功率约为平均 IT 功率乘同口径 PUE。用实际负载曲线估算电量，区分铭牌峰值、平均负载与可用兆瓦。若已知设施总功率，不重复乘 PUE。
+- 每个项目给出「事项、申请方、主管机构或合同方、适用条件、规则或案号、申请与获批日期、剩余步骤、预计送电或投产日、延期对收入的影响」。分开核对土地用途与建设、消防、取水排水、环保和备用机组排放、用电接入及输电扩建、自建电源和燃料安排。区分新增负荷接电与发电侧并网。明确哪些是法定许可、合同条件、客户认证或待查事项。
+- 核实最新有效原文、生效及过渡安排。追踪芯片出口许可、能源费率、隐私、数据跨境、模型上线和政府采购限制。不得把某县规定推广到整个国家，或把另一厂商的设备配置套用到客户项目。
+- 项目卡点要落实到谁能多交付、谁有议价权、何时验收、谁承担延期损失。用上游供货与下游项目进展交叉核对，列出催化事件、替代路线和可证伪条件。
 
 ## Non-Negotiable Principle
 
@@ -22,8 +64,8 @@ Do not skip a link. Label missing evidence explicitly and lower investment confi
 6. Check whether revenue converts into gross margin, operating cash flow, and free cash flow.
 7. Apply cycle-appropriate valuation and an explicit bear/base/bull range.
 8. Measure crowding, liquidity, leverage, ETF/ADR premiums, and portfolio concentration.
-9. Separate the action for new money, existing core holdings, oversized winners, and impaired positions.
-10. Define add, hold, trim, and exit triggers before presenting an action.
+9. For a portfolio request, separate the action for new money, existing core holdings, oversized winners, and impaired positions.
+10. Define add, hold, trim, and exit triggers before presenting an action. Stop at the requested stage.
 
 ## Cycle States
 

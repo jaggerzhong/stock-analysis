@@ -1,0 +1,162 @@
+{
+  "symbol": "BE.US",
+  "rows": [
+    {
+      "filed": "2025-02-27",
+      "end": "2024-12-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2024-Financial-Results-with-Record-Full-Year-Revenues/default.aspx",
+      "revenue": 572.393,
+      "prior_revenue": 356.917,
+      "operating": 104.706,
+      "prior_operating": 12.939,
+      "diluted_shares": 294.429,
+      "next_sales": null,
+      "fy_sales": [
+        1650,
+        1850
+      ],
+      "fy_target": 2025,
+      "cfo": 484.228,
+      "capex": 11.106,
+      "fcf": 473.122,
+      "note": "第四季度集中回款，全年营业利润由负转正。全年指引对应下一财年。"
+    },
+    {
+      "filed": "2025-04-30",
+      "end": "2025-03-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-First-Quarter-2025-Financial-Results/default.aspx",
+      "revenue": 326.021,
+      "prior_revenue": 235.298,
+      "operating": -19.07,
+      "prior_operating": -49.017,
+      "diluted_shares": 230.21,
+      "next_sales": null,
+      "fy_sales": [
+        1650,
+        1850
+      ],
+      "fy_target": 2025,
+      "cfo": -110.682,
+      "capex": 14.259,
+      "fcf": -124.941,
+      "note": "营业亏损同比收窄，但经营现金流为负。亏损期基本、稀释股数相同。"
+    },
+    {
+      "filed": "2025-07-31",
+      "end": "2025-06-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-Second-Quarter-2025-Financial-Results/default.aspx",
+      "revenue": 401.242,
+      "prior_revenue": 335.767,
+      "operating": -3.503,
+      "prior_operating": -23.128,
+      "diluted_shares": 232.542,
+      "next_sales": null,
+      "fy_sales": [
+        1650,
+        1850
+      ],
+      "fy_target": 2025,
+      "cfo": -213.111,
+      "capex": 7.245,
+      "fcf": -220.356,
+      "note": "营业亏损继续收窄，重申年指引。扩产计划不能等同已签订单。"
+    },
+    {
+      "filed": "2025-10-28",
+      "end": "2025-09-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-Third-Quarter-2025-Financial-Results/default.aspx",
+      "revenue": 519.048,
+      "prior_revenue": 330.399,
+      "operating": 7.846,
+      "prior_operating": -9.651,
+      "diluted_shares": 234.931,
+      "next_sales": null,
+      "fy_sales": null,
+      "fy_target": null,
+      "cfo": 19.669,
+      "capex": 12.301,
+      "fcf": 7.368,
+      "note": "营业利润同比转正，关联方收入 288 百万美元。公告未给全年收入区间。"
+    },
+    {
+      "filed": "2026-02-05",
+      "end": "2025-12-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-with-Record-Full-Year-Revenues/default.aspx",
+      "revenue": 777.683,
+      "prior_revenue": 572.393,
+      "operating": 87.529,
+      "prior_operating": 104.706,
+      "diluted_shares": 263.616,
+      "next_sales": null,
+      "fy_sales": [
+        3100,
+        3300
+      ],
+      "fy_target": 2026,
+      "cfo": 418.073,
+      "capex": 22.954,
+      "fcf": 395.119,
+      "note": "收入增加，营业利润同比下降。关联方收入 574.2 百万美元。全年指引对应下一财年。"
+    },
+    {
+      "filed": "2026-04-28",
+      "end": "2026-03-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-First-Quarter-2026-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+      "revenue": 751.054,
+      "prior_revenue": 326.021,
+      "operating": 72.19,
+      "prior_operating": -19.07,
+      "diluted_shares": 319.708,
+      "next_sales": null,
+      "fy_sales": [
+        3400,
+        3800
+      ],
+      "fy_target": 2026,
+      "cfo": 73.61,
+      "capex": 26.182,
+      "fcf": 47.428,
+      "note": "营业利润同比转正，年指引上调。关联方收入 373.3 百万美元。"
+    },
+    {
+      "filed": "2026-07-28",
+      "end": "2026-06-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Second-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+      "revenue": 1065.365,
+      "prior_revenue": 401.242,
+      "operating": 182.237,
+      "prior_operating": -3.503,
+      "diluted_shares": 323.331,
+      "next_sales": null,
+      "fy_sales": [
+        3900,
+        4200
+      ],
+      "fy_target": 2026,
+      "cfo": 226.432,
+      "capex": 51.641,
+      "fcf": 174.791,
+      "note": "再次上调年指引，营收和利润率上升，经营现金流为正。"
+    },
+    {
+      "filed": "2026-10-22",
+      "end": "2026-09-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Third-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+      "revenue": 1235.837,
+      "prior_revenue": 519.048,
+      "operating": 225.449,
+      "prior_operating": 7.846,
+      "diluted_shares": 324.289,
+      "next_sales": null,
+      "fy_sales": [
+        4400,
+        4600
+      ],
+      "fy_target": 2026,
+      "cfo": -27.147,
+      "capex": 153.487,
+      "fcf": -180.634,
+      "note": "上调年指引。资本开支增加且经营现金流转负，需核实回款及潜在股本稀释。"
+    }
+  ]
+}

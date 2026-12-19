@@ -1,0 +1,127 @@
+{
+  "method": "仅在关系公开后使用客户首次提交的合并现金投资同比。公司总投资还包含大量无关项目，不等同于 AI 支出、直采订单、供应商收入或回款。关系自披露日生效，至 until 前有效。超过 1461 日未取得更新证据暂停，四年为研究参数。仅采用双方具名的公告、客户部署或供应安排。未列出代表未核实。",
+  "strength": {
+    "high": "具名供应或购电协议",
+    "medium": "双方具名的产品部署或具体项目合作，未确认直接采购额",
+    "low": "已宣布的产品计划，仅反映潜在需求"
+  },
+  "cash_basis": "ppe 为 PaymentsToAcquirePropertyPlantAndEquipment。AMZN 与 APLD 按各自现金流量表使用范围较宽的 PaymentsToAcquireProductiveAssets，可能包含其他资产。只比较同一公司、同一标签的同期数据。单位为美元。",
+  "max_link_age_days": 1461,
+  "customers": {
+    "MSFT.US": {"cik": 789019, "tag": "ppe"},
+    "GOOGL.US": {"cik": 1652044, "tag": "ppe"},
+    "AMZN.US": {"cik": 1018724, "tag": "productive"},
+    "META.US": {"cik": 1326801, "tag": "ppe"},
+    "ORCL.US": {"cik": 1341439, "tag": "ppe"},
+    "APLD.US": {"cik": 1144879, "tag": "productive"}
+  },
+  "links": [
+    {
+      "symbol": "DUK.US", "customers": ["GOOGL.US"], "day": "2015-11-24",
+      "kind": "power", "status": "data_center_solar_project", "strength": "medium",
+      "url": "https://news.duke-energy.com/releases/duke-energy-google-team-up-on-solar-power-project-in-n-c"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["MSFT.US"], "day": "2016-08-04",
+      "kind": "gpu", "status": "azure_n_series_preview", "strength": "medium",
+      "url": "https://azure.microsoft.com/en-us/blog/azure-n-series-preview-availability/"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["GOOGL.US"], "day": "2017-02-21",
+      "kind": "gpu", "status": "k80_public_beta", "strength": "medium",
+      "url": "https://cloud.google.com/blog/products/gcp/gpus-are-now-available-for-google-compute-engine-and-cloud-machine-learning"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["ORCL.US"], "day": "2017-10-03",
+      "kind": "gpu", "status": "oci_p100", "strength": "medium",
+      "url": "https://blogs.oracle.com/cloud-infrastructure/oracle-and-nvidia-collaborate-to-provide-accelerated-compute-offerings-in-the-cloud"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["AMZN.US"], "day": "2017-10-25",
+      "kind": "gpu", "status": "ec2_p3_launch", "strength": "medium",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2017/10/introducing-amazon-ec2-p3-instances/"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["AMZN.US","GOOGL.US","MSFT.US","ORCL.US"], "day": "2020-05-14",
+      "kind": "gpu", "status": "a100_adoption_planned", "strength": "low",
+      "url": "https://nvidianews.nvidia.com/news/nvidias-new-ampere-data-center-gpu-in-full-production"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["GOOGL.US"], "day": "2020-07-07",
+      "kind": "gpu", "status": "a2_a100_preview", "strength": "medium",
+      "url": "https://cloud.google.com/blog/products/compute/announcing-google-cloud-a2-vm-family-based-on-nvidia-a100-gpu"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["AMZN.US"], "day": "2020-11-02",
+      "kind": "gpu", "status": "p4d_a100", "strength": "medium",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2020/11/announcing-new-amazon-ec2-p4d-instances/"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["MSFT.US"], "day": "2021-06-01",
+      "kind": "gpu", "status": "nd_a100_available", "strength": "medium",
+      "url": "https://azure.microsoft.com/en-us/blog/azure-announces-general-availability-of-scaleup-scaleout-nvidia-a100-gpu-instances-claims-title-of-fastest-public-cloud-super/"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["META.US"], "day": "2022-01-24",
+      "kind": "gpu", "status": "rsc_dgx_a100", "strength": "medium",
+      "url": "https://blogs.nvidia.com/blog/meta-ai-supercomputer-dgx/"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["MSFT.US","ORCL.US"], "day": "2023-03-21",
+      "kind": "gpu", "status": "h100_limited_availability", "strength": "medium",
+      "url": "https://investor.nvidia.com/news/press-release-details/2023/NVIDIA-Hopper-GPUs-Expand-Reach-as-Demand-for-AI-Grows/default.aspx"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["AMZN.US","GOOGL.US"], "day": "2023-03-21",
+      "kind": "gpu", "status": "h100_adoption_planned", "strength": "low",
+      "url": "https://investor.nvidia.com/news/press-release-details/2023/NVIDIA-Hopper-GPUs-Expand-Reach-as-Demand-for-AI-Grows/default.aspx"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["GOOGL.US"], "day": "2023-04-04",
+      "kind": "gpu", "status": "g2_l4_public_preview", "strength": "medium",
+      "url": "https://cloud.google.com/blog/products/compute/introducing-g2-vms-with-nvidia-l4-gpus"
+    },
+    {
+      "symbol": "SMCI.US", "customers": ["APLD.US"], "day": "2023-05-24",
+      "kind": "server", "status": "ai_cloud_collaboration", "strength": "medium",
+      "url": "https://ir.applieddigital.com/news-events/press-releases/detail/58/applied-digital-teams-with-supermicro-to-deliver-ai-cloud",
+      "until": "2025-07-30",
+      "until_url": "https://ir.applieddigital.com/news-events/press-releases/detail/126/applied-digital-reports-fiscal-fourth-quarter-and-full-year"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["AMZN.US"], "day": "2023-07-26",
+      "kind": "gpu", "status": "p5_h100_available", "strength": "medium",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2023/07/amazon-ec2-p5-instances-generative-ai-hpc-generally-available/"
+    },
+    {
+      "symbol": "NVDA.US", "customers": ["META.US"], "day": "2024-03-12",
+      "kind": "gpu", "status": "genai_cluster", "strength": "medium",
+      "url": "https://engineering.fb.com/2024/03/12/data-center-engineering/building-metas-genai-infrastructure/"
+    },
+    {
+      "symbol": "CEG.US", "customers": ["MSFT.US"], "day": "2024-09-20",
+      "kind": "power", "status": "crane_ppa_signed", "strength": "high",
+      "url": "https://www.constellationenergy.com/news/2024/Constellation-to-Launch-Crane-Clean-Energy-Center-Restoring-Jobs-and-Carbon-Free-Power-to-The-Grid.html"
+    },
+    {
+      "symbol": "MRVL.US", "customers": ["AMZN.US"], "day": "2024-12-02",
+      "kind": "silicon", "status": "five_year_supply_agreement", "strength": "high",
+      "url": "https://www.marvell.com/company/newsroom/marvell-expands-strategic-collaboration-aws-enable-accelerated-infrastructure-ai-cloud.html"
+    },
+    {
+      "symbol": "CEG.US", "customers": ["META.US"], "day": "2025-06-03",
+      "kind": "power", "status": "clinton_ppa_from_2027", "strength": "high",
+      "url": "https://about.fb.com/news/2025/06/meta-constellation-partner-clean-energy-project/"
+    },
+    {
+      "symbol": "BE.US", "customers": ["ORCL.US"], "day": "2025-07-24",
+      "kind": "power", "status": "onsite_power_collaboration", "strength": "medium",
+      "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Oracle-and-Bloom-Energy-Collaborate-to-Deliver-Power-to-Data-Centers-at-the-Speed-of-AI/default.aspx"
+    },
+    {
+      "symbol": "BE.US", "customers": ["ORCL.US"], "day": "2026-04-13",
+      "kind": "power", "status": "master_services_agreement", "strength": "high",
+      "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-and-Oracle-Expand-Strategic-Partnership-to-Deploy-up-to-2-8-GW-to-Accelerate-AI-Infrastructure-Build-Out/default.aspx"
+    }
+  ]
+}

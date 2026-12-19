@@ -57,7 +57,8 @@ def test_conflict_symmetric(values):
     assert material_valuation_disagreement(values)
     dcf = dict(dcf_value=values[0], dcf_lower=5, dcf_upper=110)
     cape = dict(shiller_intrinsic_mid=values[1], shiller_intrinsic_lower=5, shiller_intrinsic_upper=110)
-    assert Model.calculate_valuation_range(dcf, cape)['valuation_mid'] is None
+    assert Model.calculate_valuation_range(dcf, cape, legacy_cape=True)['valuation_mid'] is None
+    assert Model.calculate_valuation_range(dcf, cape)['valuation_mid'] == values[0]
 
 
 def snapshot(day, hour, price):

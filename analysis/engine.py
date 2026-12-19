@@ -1431,22 +1431,6 @@ class ValuationMetricsCalculator:
             else:
                 scores['dcf'] = 90
 
-        # Shiller P/E margin of safety scoring
-        shiller_mos = valuation_metrics.get('shiller_margin_of_safety')
-        if shiller_mos is not None:
-            if shiller_mos > 0.30:
-                scores['shiller'] = 10
-            elif shiller_mos > 0.15:
-                scores['shiller'] = 25
-            elif shiller_mos > 0:
-                scores['shiller'] = 45
-            elif shiller_mos > -0.10:
-                scores['shiller'] = 60
-            elif shiller_mos > -0.25:
-                scores['shiller'] = 75
-            else:
-                scores['shiller'] = 90
-
         p_fcf = valuation_metrics.get('p_fcf_ratio')
         if p_fcf:
             if p_fcf < 10:
@@ -1475,7 +1459,6 @@ class ValuationMetricsCalculator:
 
         weights = get_config('valuation', 'weights', default={
             'dcf': 0.25,
-            'shiller': 0.25,
             'pe': 0.15,
             'peg': 0.15,
             'p_fcf': 0.10,
@@ -1629,9 +1612,9 @@ class ValuationMetricsCalculator:
     def calculate_valuation_range(dcf_result: Optional[Dict] = None,
                                     shiller_result: Optional[Dict] = None,
                                     graham_value: Optional[float] = None,
-                                    current_price: float = 0) -> Dict:
+                                    current_price: float = 0, *, legacy_cape: bool = False) -> Dict:
         """
-        Calculate composite valuation range using DCF (55%) + Shiller P/E (45%).
+        Calculate a DCF range. Only explicit historical replays use the 55/45 blend.
 
         Graham intrinsic value is reference-only (透支预期), NOT part of the composite.
 
@@ -1640,12 +1623,15 @@ class ValuationMetricsCalculator:
             shiller_result: Output from calculate_shiller_pe_intrinsic_value()
             graham_value: Graham intrinsic value (reference only)
             current_price: Current stock price
+            legacy_cape: Reproduce the pre-5.5 CAPE pricing and disagreement rule.
 
         Returns:
             Dict with valuation_lower, valuation_mid, valuation_upper,
             margin_of_safety, price_vs_range, and graham_reference
         """
-        DCF_WEIGHT = 0.55
+        if not legacy_cape:
+            shiller_result = None
+        DCF_WEIGHT = 0.55 if legacy_cape else 1.0
         SHILLER_WEIGHT = 0.45
 
         dcf_available = dcf_result is not None and dcf_result.get('dcf_value') is not None
@@ -1745,7 +1731,8 @@ class ValuationMetricsCalculator:
         }
 
     @staticmethod
-    def analyze_stock_valuation(stock_data: StockData, bond_yield: float = 0.055) -> Dict:
+    def analyze_stock_valuation(stock_data: StockData, bond_yield: float = 0.055, *,
+                                legacy_cape: bool = False) -> Dict:
         """
         Comprehensive valuation analysis for a stock
 
@@ -1883,7 +1870,17 @@ class ValuationMetricsCalculator:
 
         eps_history = stock_data.real_eps_history or []
         observations = stock_data.cape_observations or {}
-        cape = {'calibration_months': len(observations), 'reason': 'requires ten consecutive real annual EPS'}
+        if not legacy_cape:
+            # Missing or malformed historical observations must not disable DCF.
+            if not isinstance(eps_history, (list, tuple)) or not all(
+                    type(x) in (int, float) and math.isfinite(x) for x in eps_history):
+                eps_history = []
+            if not isinstance(observations, dict) or len(observations) > 60:
+                observations = {}
+            observations = {k: v for k, v in observations.items()
+                            if type(v) in (int, float) and math.isfinite(v) and v > 0}
+        cape = {'calibration_months': len(observations), 'reason': 'requires ten consecutive real annual EPS',
+                'role': 'legacy_pricing' if legacy_cape else 'risk_only', 'risk': 'unavailable'}
         analysis['cape_diagnostics'] = cape
         fair_cape_range = None
         if len(eps_history) == 10 and statistics.mean(eps_history) > 0:
@@ -1891,12 +1888,15 @@ class ValuationMetricsCalculator:
             recent, early = statistics.mean(eps_history[:5]), statistics.mean(eps_history[5:])
             cape.update(normalized_eps=normalized_eps, observed_cape=stock_data.current_price / normalized_eps)
             if min(recent, early) <= 0 or max(recent, early) > 2 * min(recent, early):
-                cape['reason'] = 'earnings regime changed across five-year halves'
+                cape.update(reason='earnings regime changed across five-year halves', risk='regime_change')
             elif len(observations) < 36:
                 cape['reason'] = 'requires 36 prior monthly same-stock CAPE observations within five years'
             else:
                 fair_cape_range = tuple(np.percentile(list(observations.values()), [25, 75]))
-                cape.update(reason='calibrated', calibration_range=list(fair_cape_range))
+                low, high = fair_cape_range
+                risk = 'above_q3' if cape['observed_cape'] > high else (
+                    'below_q1' if cape['observed_cape'] < low else 'interquartile')
+                cape.update(reason='calibrated', calibration_range=list(fair_cape_range), risk=risk)
         elif len(eps_history) == 10:
             cape['reason'] = 'nonpositive normalized EPS'
         if fair_cape_range:
@@ -1911,23 +1911,18 @@ class ValuationMetricsCalculator:
                 shiller_mos = (shiller_result['shiller_intrinsic_mid'] - stock_data.current_price) / shiller_result['shiller_intrinsic_mid']
                 analysis['shiller_margin_of_safety'] = shiller_mos
 
-        # Calculate valuation_range (DCF 55% + Shiller 45%, Graham reference-only)
+        # CAPE is a diagnostic in the live path. Only archived research uses it to price.
         valuation_range = ValuationMetricsCalculator.calculate_valuation_range(
             dcf_result=analysis.get('dcf_result'),
             shiller_result=analysis.get('shiller_result'),
             graham_value=analysis.get('graham_intrinsic_value'),
-            current_price=stock_data.current_price or 0
+            current_price=stock_data.current_price or 0,
+            legacy_cape=legacy_cape,
         )
         if diagnostics.get('cycle_sensitive'):
             valuation_range.update(valuation_lower=None, valuation_mid=None, valuation_upper=None,
                                    margin_of_safety=None, price_vs_range='Cycle-sensitive cash flow')
         analysis['valuation_range'] = valuation_range
-
-        # Add DCF and Shiller margins to valuation metrics for score calculation
-        if 'dcf_margin_of_safety' in analysis:
-            analysis['dcf_margin_of_safety'] = analysis['dcf_margin_of_safety']
-        if 'shiller_margin_of_safety' in analysis:
-            analysis['shiller_margin_of_safety'] = analysis['shiller_margin_of_safety']
 
         # Calculate P/B ratio
         if stock_data.current_price and stock_data.shareholders_equity:

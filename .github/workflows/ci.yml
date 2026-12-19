@@ -6,12 +6,16 @@ on:
     paths:
       - 'harness/**'
       - 'analysis/**'
+      - 'references/*.json'
+      - 'SKILL.md'
       - '.github/workflows/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'harness/**'
       - 'analysis/**'
+      - 'references/*.json'
+      - 'SKILL.md'
   schedule:
     - cron: '0 6 * * 1-5'
 

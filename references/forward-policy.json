@@ -1,0 +1,26 @@
+{
+  "version": "forward-earnings-1",
+  "execution": false,
+  "focus": ["SNDK.US", "MRVL.US", "BE.US"],
+  "routes": {
+    "mature": ["AAPL.US", "GOOGL.US", "MSFT.US"],
+    "cycle": ["SNDK.US", "CEG.US"],
+    "ramp": ["MRVL.US", "BE.US", "NVDA.US", "SMCI.US", "TSLA.US"]
+  },
+  "age": 160,
+  "guide_age": 105,
+  "threshold": 0.10,
+  "pilot": 0.03,
+  "mark_floor": 0.50,
+  "tax": 0.20,
+  "mature_cash": [0.7, 0.85, 1.0],
+  "terminal_g": [0.015, 0.02, 0.025],
+  "sales_per_capital": [1.5, 2.5, 4.0],
+  "growth_capture": [0.45, 0.70, 0.90],
+  "backlog_conversion": [0.15, 0.30, 0.45],
+  "plant_ramp": [0, 0.35, 0.70],
+  "cycle_margin": [0.10, 0.20, 0.30],
+  "margin_delta": [-0.04, 0, 0.03],
+  "dilution": [0.04, 0.02, 0.01],
+  "steady_growth_limit": 0.25
+}

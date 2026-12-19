@@ -1,0 +1,11 @@
+{
+  "version": "leading-research-1",
+  "raise": 0.05,
+  "outlook": 0.20,
+  "capex": 0.30,
+  "orders": 0.30,
+  "max_age_days": 105,
+  "max_period_days": 170,
+  "execution": false,
+  "notes": "同一预测期收入中枢上修与首次给出的下一季收入指引分开。只在研究组合比较第二个席位，席勒估值只提示风险，不能改变价格、买卖区间或账户操作。"
+}

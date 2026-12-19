@@ -1,0 +1,340 @@
+{
+  "symbol": "MRVL.US",
+  "rows": [
+    {
+      "filed": "2024-08-29",
+      "end": "2024-08-03",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/129/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2025-financial-results",
+      "note": "定制 AI 芯片开始爬坡，光电产品销售增长。数据中心收入同比增长 92%，公司整体收入仍同比下降。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "data_center_revenue_usdm": 880.9,
+        "data_center_previous_quarter_usdm": 816.4,
+        "data_center_year_ago_usdm": 459.8,
+        "data_center_yoy_pct": 92,
+        "data_center_qoq_pct": 8,
+        "next_revenue_usdm": [
+          1377.5,
+          1522.5
+        ],
+        "next_gaap_gross_margin_pct": [
+          47.2,
+          47.2
+        ],
+        "next_gaap_opex_usdm": 693,
+        "next_gaap_shares_m": 875,
+        "next_basic_shares_m": 867
+      },
+      "sources": []
+    },
+    {
+      "filed": "2024-12-03",
+      "end": "2024-11-02",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/119/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2025-financial-results",
+      "note": "定制 AI 芯片进入批量生产，云客户互连需求旺盛。数据中心收入环比增长 25%。下季 GAAP 营业利润指引中值按毛利减费用估算为正。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "data_center_revenue_usdm": 1101.1,
+        "data_center_previous_quarter_usdm": 880.9,
+        "data_center_year_ago_usdm": 555.8,
+        "data_center_yoy_pct": 98,
+        "data_center_qoq_pct": 25,
+        "next_revenue_usdm": [
+          1710,
+          1890
+        ],
+        "next_gaap_gross_margin_pct": [
+          50,
+          50
+        ],
+        "next_gaap_opex_usdm": 710,
+        "next_gaap_shares_m": 877,
+        "next_basic_shares_m": 867
+      },
+      "sources": []
+    },
+    {
+      "filed": "2025-03-05",
+      "end": "2025-02-01",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/109/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2025-financial-results",
+      "note": "定制 AI XPU 和 Arm CPU 已大批量生产，数据中心收入环比增加 24%。新获定点未按订单计入。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "data_center_revenue_usdm": 1365.8,
+        "data_center_previous_quarter_usdm": 1101.1,
+        "data_center_year_ago_usdm": 765.3,
+        "data_center_yoy_pct": 78,
+        "data_center_qoq_pct": 24,
+        "next_revenue_usdm": [
+          1781.25,
+          1968.75
+        ],
+        "next_gaap_gross_margin_pct": [
+          50.5,
+          50.5
+        ],
+        "next_gaap_opex_usdm": 712,
+        "next_gaap_shares_m": 880,
+        "next_basic_shares_m": 867
+      },
+      "sources": [
+        "https://investor.marvell.com/_assets/_da667c3a8a3190ba2b293219dc0fb94d/marvell/db/3734/35087/presentation/2025_3_05_Marvell_Q4_FY25_financial_business_results_FINAL.pdf#page=6"
+      ]
+    },
+    {
+      "filed": "2025-05-29",
+      "end": "2025-05-03",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/95/marvell-technology-inc-reports-first-quarter-of-fiscal-year-2026-financial-results",
+      "note": "定制芯片加速量产，光电产品出货旺盛。数据中心收入同比增加 76%。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "data_center_revenue_usdm": 1440.6,
+        "data_center_previous_quarter_usdm": 1365.8,
+        "data_center_year_ago_usdm": 816.4,
+        "data_center_yoy_pct": 76,
+        "data_center_qoq_pct": 5,
+        "next_revenue_usdm": [
+          1900,
+          2100
+        ],
+        "next_gaap_gross_margin_pct": [
+          50,
+          51
+        ],
+        "next_gaap_opex_usdm": 735,
+        "next_gaap_shares_m": 874,
+        "next_basic_shares_m": 864
+      },
+      "sources": []
+    },
+    {
+      "filed": "2025-08-28",
+      "end": "2025-08-02",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/989/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2026-financial-results",
+      "note": "1.6T PAM4 DSP 开始批量出货。超过 10 家客户的 50 多个在谈机会未计入订单。下一季指引已考虑售出汽车以太网业务。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "data_center_revenue_usdm": 1490.5,
+        "data_center_previous_quarter_usdm": 1440.6,
+        "data_center_year_ago_usdm": 880.9,
+        "data_center_yoy_pct": 69,
+        "data_center_qoq_pct": 3,
+        "next_revenue_usdm": [
+          1957,
+          2163
+        ],
+        "next_gaap_gross_margin_pct": [
+          51.5,
+          52
+        ],
+        "next_gaap_opex_usdm": 719,
+        "next_gaap_shares_m": 870,
+        "next_basic_shares_m": 863,
+        "opportunities_over_count": 50,
+        "potential_customers_over_count": 10
+      },
+      "sources": [
+        "https://investor.marvell.com/_assets/_4b2ef940d8378f4928a6a90255e70f76/marvell/db/3734/35216/presentation/2025_8_28_Marvell_Q2_FY26_financial_business_results_FINAL.pdf#page=14"
+      ]
+    },
+    {
+      "filed": "2025-12-02",
+      "end": "2025-11-01",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/999/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2026-financial-results",
+      "note": "数据中心收入同比增加 38%、环比增加 2%，管理层上调下一财年数据中心增长预期。未披露可量化的新增交付能力。",
+      "supply": null,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "data_center_revenue_usdm": 1517.9,
+        "data_center_previous_quarter_usdm": 1490.5,
+        "data_center_year_ago_usdm": 1101.1,
+        "data_center_yoy_pct": 38,
+        "data_center_qoq_pct": 2,
+        "next_revenue_usdm": [
+          2090,
+          2310
+        ],
+        "next_gaap_gross_margin_pct": [
+          51.1,
+          52.1
+        ],
+        "next_gaap_opex_usdm": 741,
+        "next_gaap_shares_m": 857,
+        "next_basic_shares_m": 850
+      },
+      "sources": []
+    },
+    {
+      "filed": "2026-03-05",
+      "end": "2026-01-31",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1011/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2026-financial-results",
+      "note": "互连、定制芯片、交换和存储均实现环比增长，管理层称接单增速创纪录。下一季指引包含已完成的两项收购。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "data_center_revenue_usdm": 1651.3,
+        "data_center_previous_quarter_usdm": 1517.9,
+        "data_center_year_ago_usdm": 1365.8,
+        "data_center_yoy_pct": 21,
+        "data_center_qoq_pct": 9,
+        "next_revenue_usdm": [
+          2280,
+          2520
+        ],
+        "next_gaap_gross_margin_pct": [
+          51.4,
+          52.4
+        ],
+        "next_gaap_opex_usdm": 872,
+        "next_gaap_shares_m": 883,
+        "next_basic_shares_m": 876
+      },
+      "sources": [
+        "https://investor.marvell.com/_assets/_de258ecc084556935b61ff8ecc599288/marvell/db/3735/35341/file/2026_03_05_Marvell_Q4_FY26_financial_business_results_FINAL.pdf#page=13"
+      ]
+    },
+    {
+      "filed": "2026-05-27",
+      "end": "2026-05-02",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1023/marvell-technology-inc-reports-first-quarter-of-fiscal-year-2027-financial-results",
+      "note": "3 月已证实 1.6T Ara 批量出货。公司披露 AI 接单强劲并上调两个财年展望。收购后数据中心收入环比增加 11%。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "data_center_revenue_usdm": 1832.7,
+        "data_center_previous_quarter_usdm": 1651.3,
+        "data_center_year_ago_usdm": 1440.6,
+        "data_center_yoy_pct": 27,
+        "data_center_qoq_pct": 11,
+        "next_revenue_usdm": [
+          2565,
+          2835
+        ],
+        "next_gaap_gross_margin_pct": [
+          52.1,
+          53.1
+        ],
+        "next_gaap_opex_usdm": 960,
+        "next_gaap_shares_m": 915,
+        "next_basic_shares_m": 899
+      },
+      "sources": [
+        "https://investor.marvell.com/news-events/press-releases/detail/1013/marvell-ushers-in-the-1-6t-era-with-expanded-optical-dsp-platform-portfolio-redefining-ai-data-center-end-to-end-connectivity"
+      ]
+    },
+    {
+      "filed": "2026-08-27",
+      "end": "2026-08-01",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1031/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2027-financial-results",
+      "note": "数据中心收入环比增加 18%，AI 接单强劲。此前 1.6T 已批量出货，后半财年定制业务加速仍是预期。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "data_center_revenue_usdm": 2171.5,
+        "data_center_previous_quarter_usdm": 1832.7,
+        "data_center_year_ago_usdm": 1490.5,
+        "data_center_yoy_pct": 46,
+        "data_center_qoq_pct": 18,
+        "next_revenue_usdm": [
+          2992.5,
+          3307.5
+        ],
+        "next_gaap_gross_margin_pct": [
+          52.9,
+          53.9
+        ],
+        "next_gaap_opex_usdm": 1015,
+        "next_gaap_shares_m": 921,
+        "next_basic_shares_m": 900
+      },
+      "sources": [
+        "https://investor.marvell.com/news-events/press-releases/detail/1013/marvell-ushers-in-the-1-6t-era-with-expanded-optical-dsp-platform-portfolio-redefining-ai-data-center-end-to-end-connectivity"
+      ]
+    },
+    {
+      "filed": "2026-12-01",
+      "end": "2026-10-31",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1045/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2027-financial-results-and-provides-update-on-lumentum-transaction",
+      "note": "1.6T 正大批量出货，数据中心收入环比增加 22%。接单强劲但部分客户可撤单。向代工及封测供应商承诺采购的金额不能计入客户订单。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "data_center_revenue_usdm": 2650.4,
+        "data_center_previous_quarter_usdm": 2171.5,
+        "data_center_year_ago_usdm": 1517.9,
+        "data_center_yoy_pct": 75,
+        "data_center_qoq_pct": 22,
+        "next_revenue_usdm": [
+          3705,
+          4095
+        ],
+        "next_gaap_gross_margin_pct": [
+          55.3,
+          56.3
+        ],
+        "next_gaap_opex_usdm": 1126,
+        "next_gaap_shares_m": 922,
+        "next_basic_shares_m": 901,
+        "fy2028_foundry_assembly_test_commitments_usdm": 5636.2
+      },
+      "sources": [
+        "https://investor.marvell.com/_assets/_66a7e50d71ac3b2b30ddb5dd8cbb4a38/marvell/db/3734/35446/presentation/2026_12_01_Marvell_Q3_FY27_financial_business_results_FINAL.pdf#page=17",
+        "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm"
+      ]
+    },
+    {
+      "filed": "2026-12-02",
+      "end": "2026-10-31",
+      "source": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133817/tm2630233d7_425.htm",
+      "note": "12 月 2 日披露电话会记录。公司已争取额外供应，预计 2028 财年营收超过 220 亿美元、定制业务同比翻倍以上。产能预付款属于供应商安排。延用前一日季报数字，未合并 Lumentum 预测。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "data_center_revenue_usdm": 2650.4,
+        "data_center_previous_quarter_usdm": 2171.5,
+        "data_center_year_ago_usdm": 1517.9,
+        "data_center_yoy_pct": 75,
+        "data_center_qoq_pct": 22,
+        "next_revenue_usdm": [
+          3705,
+          4095
+        ],
+        "next_gaap_gross_margin_pct": [
+          55.3,
+          56.3
+        ],
+        "next_gaap_opex_usdm": 1126,
+        "next_gaap_shares_m": 922,
+        "next_basic_shares_m": 901,
+        "fy2028_foundry_assembly_test_commitments_usdm": 5636.2,
+        "fy2028_revenue_floor_usdm": 22000,
+        "fy2028_custom_revenue_growth_over_pct": 100,
+        "fy2027_supplier_capacity_prepayments_approx_usdm": 1000,
+        "fy2028_non_gaap_gross_margin_pct": [
+          59,
+          60
+        ]
+      },
+      "sources": [
+        "https://investor.marvell.com/news-events/press-releases/detail/1045/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2027-financial-results-and-provides-update-on-lumentum-transaction",
+        "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm"
+      ]
+    }
+  ]
+}

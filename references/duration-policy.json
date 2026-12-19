@@ -1,0 +1,9 @@
+{
+  "version": "growth-duration-1",
+  "growth_min": 0.15,
+  "min_quarters": 3,
+  "max_margin_loss": 0.02,
+  "project_window_days": 90,
+  "horizons": [1, 3, 5],
+  "execution": false
+}

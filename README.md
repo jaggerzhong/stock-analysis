@@ -1,8 +1,18 @@
 # Stock Analysis Skill
 
-**当前版本：v3.7.0**
+按[行业探索、公司估值、买卖策略](references/investment-research.md)开展研究。日常使用[收盘与事件运行手册](references/research-operations.md)，完整约束见 [SKILL.md](SKILL.md)。旧版示例仅说明各工具的历史输出，当前仓位与操作条件以最新证据和复核状态为准。
 
-智能股票分析系统，整合市场情绪、缺口理论、价值区间和仓位管理策略。
+| 需要回答的问题 | 从仓库根目录运行 |
+|---|---|
+| 美股、港股最近一次收盘发生了什么 | `python3 -m harness.research_run --market US` 和 `python3 -m harness.research_run --market HK` |
+| 哪些行业、财报和政策线索需要核实 | `python3 -m harness.research_run --market US --mode events` |
+| 周末逐条检查行业假设 | `python3 -m harness.research_run --market US --mode weekly` |
+| 当时发布的研究内容是什么 | `python3 -m harness.research_run --replay FILE.json` |
+| 通过复核的收盘样本表现如何 | `python3 harness/value_backtest.py --reviewed` |
+
+每个市场分开运行，计划任务加 `--scheduled`。默认不读取账户、不下单、不自动改研究基准或自选股。研究归档位于 `harness/data/research/`。没有通过复核的模型时只展示诊断。资金操作需另外检查账户和义务。参见[担保卖沽](references/cash-secured-put.md)、[长期看涨期权](references/leaps-replacement.md)、[历史观察表研究](references/watchlist-backtest.md)。
+
+[分行业情景与入场检验](references/sector-models.md)覆盖分行业参数、估值公式、重跑、样本限制和模拟观察带。[产业爆发前筛选](references/industry-hindsight.md)以当时披露的年报建立候选，再对比业绩和股价。
 
 ## 文件结构
 
@@ -48,32 +58,13 @@ stock-analysis/
     └── serenity-chokepoint-framework.md # 架构卡口研究框架
 ```
 
-## 🎯 固定自选股列表
+## 当前观察名单
 
-本 skill 维护一个固定自选股列表，当前以 `references/watchlist.json` 为唯一数据源。当前列表包含 11 只重点关注股票：
+[watchlist.json](references/watchlist.json) 是唯一名单来源。按公司选择[行业主题](references/research-monitor.md)，主题配置不增删观察表成员。
 
-| 代码 | 名称 | 行业 | 描述 |
-|------|------|------|------|
-| BABA.US | 阿里巴巴 | Technology | 中国电商和云计算巨头，AI布局领先 |
-| NVDA.US | 英伟达 | Technology | AI芯片龙头，数据中心业务强劲 |
-| TSLA.US | 特斯拉 | Consumer Discretionary | 电动车龙头，自动驾驶和储能业务 |
-| CEG.US | 星座能源 | Utilities | 核能发电公司，AI数据中心供电合作 |
-| COIN.US | Coinbase | Financials | 加密货币交易所，受益于加密市场回暖 |
-| PLTR.US | Palantir | Technology | 大数据分析公司，AI平台增长强劲 |
-| AAPL.US | 苹果 | Technology | 消费电子巨头，生态系统完善 |
-| DUK.US | 杜克能源 | Utilities | 美国大型电力公司，稳定分红 |
-| GOOGL.US | 谷歌 | Technology | 搜索引擎和云计算龙头，AI研发领先 |
-| HOOD.US | Robinhood | Financials | 互联网券商，加密货币和股票交易平台 |
-| MSFT.US | 微软 | Technology | 云计算和软件巨头，AI战略布局完善 |
-
-**修改自选股列表：**
-编辑 `references/watchlist.json` 文件，添加或删除股票。
-
-**行业分布：**
-- Technology: 6只 (BABA, NVDA, AAPL, GOOGL, MSFT, PLTR)
-- Consumer Discretionary: 1只 (TSLA)
-- Utilities: 2只 (CEG, DUK)
-- Financials: 2只 (COIN, HOOD)
+```bash
+python3 -c "from watchlist_utils import load_watchlist; print(*load_watchlist())"
+```
 
 ## 快速开始
 
@@ -88,7 +79,7 @@ longbridge --version
 
 ### 2. 配置参数（可选）
 
-配置现在统一在 YAML 文件中维护：
+模型参数由 YAML 管理。主题、事件、研究基准分别维护在 references 目录的 JSON 中。
 
 - `analysis/config.yaml`: 风险、估值、技术、多因子、护城河、价值陷阱、综合仓位映射
 - `harness/config.yaml`: 回测阈值、每日复盘、市场环境上限
@@ -99,13 +90,13 @@ longbridge --version
 
 在任何支持 AI 的环境中，使用以下触发词：
 
-**两类核心分析入口：**
+**按问题选择工具**
 
 | 你想做什么 | 可以这样说 | 对应工具 |
 |------------|------------|----------|
 | 常规股票/持仓分析 | `分析自选股` / `分析我的持仓` / `分析 NVDA.US` / `给我仓位建议` | `python3 analysis/analyze.py --watchlist` / `--portfolio` / `SYMBOL` |
 | Serenity 架构卡口分析 | `用 Serenity 框架看 NVDA.US` / `用架构卡口框架分析自选股` / `找自选股里最像 chokepoint 的标的` | `python3 analysis/serenity_chokepoint.py --watchlist` / `SYMBOL` |
-| 持续复盘和回测 | `跑今日 stock harness` / `生成日报` / `跑回测` / `调整指标` | `./harness/stock-harness.sh --daily` / `--backtest` / `--adjust` |
+| 收盘复盘 | `生成日报` | `./harness/stock-harness.sh --latest` |
 
 **推荐组合用法：**
 
@@ -438,7 +429,7 @@ longbridge --version
 ### 工具边界
 - `analysis/analyze.py`: 当前主工具，负责 Longbridge 数据、估值、技术、多因子和仓位建议
 - `analysis/serenity_chokepoint.py`: 研究覆盖层，只做架构卡口 thesis 评分、证据分层、研究优先级和投资置信度分离
-- `harness/stock-harness.sh`: 之前 harness 系统的独立命名入口，负责日报、回测、指标调整
+- `harness/stock-harness.sh`: 收盘复盘的兼容入口，旧方向指标单独保留
 
 ### 数据来源
 - **市场数据：** Longbridge CLI (`longbridge quote`, `longbridge kline history`)

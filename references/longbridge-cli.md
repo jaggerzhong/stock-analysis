@@ -2,17 +2,17 @@
 
 Validated with CLI 0.32.0. Use `longbridge COMMAND --help` to check arguments and `--schema` to inspect the advertised response. Scripts use `--format json` and check the exit code and expected fields. Permission and throttling errors can carry a business code and trace ID.
 
-## US regular-session report
+## Exchange close research
 
 ```bash
 python3 harness/close_session.py
 ./harness/daily-summary.sh
 ./harness/daily-summary.sh --latest --research
+python3 -m harness.research_run --market HK
+python3 -m harness.research_run --market US --mode events
 ```
 
-The report uses `.SPX.US`, `.DJI.US` and `.IXIC.US`. The US trading calendar selects the completed session, including half days. The regular close uses unadjusted daily bars. The change uses comparable forward-adjusted bars. For a delayed run, `--latest` selects the latest completed session. The filename uses the Beijing run date. The report and valuation JSON record the US session date and actual capture time. Fundamentals, market temperature and live provider estimates are snapshots at capture time.
-
-With no completed session for the current Beijing date the scheduled command skips the report. A missing close stays unavailable. If the current index quote disagrees with the requested regular close, the constituent feed cannot establish breadth for that session. The report retains watchlist breadth as a separate observation.
+See [the operating guide](research-operations.md) for schedules, recovery, evidence and report paths. The trading calendar selects the completed local session, including half days. US and HK reports run independently. Regular closing prices use unadjusted daily bars and daily returns use comparable forward-adjusted bars. The comparison table identifies its own prior snapshot. Fundamentals, market temperature and estimates are snapshots at capture time. Events may postdate the close. A scheduled close skips dates without a newly completed session in Beijing. A missing close stays unavailable. Check the US breadth source against the corresponding SPX close.
 
 ## Financial statements and options
 

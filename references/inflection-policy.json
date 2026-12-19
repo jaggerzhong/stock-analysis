@@ -1,0 +1,20 @@
+{
+  "version": "growth-inflection-1",
+  "recovery_yoy": 0.0,
+  "recovery_sequential": 0.10,
+  "recovery_acceleration": 0.10,
+  "growth_yoy": 0.20,
+  "margin_step": 0.02,
+  "max_age_days": 160,
+  "first_year_participation": 0.50,
+  "first_year_cap": 0.30,
+  "cash_tax": 0.20,
+  "terminal_growth": [0.015, 0.020, 0.025],
+  "margin_retention": [0.60, 0.80, 1.00],
+  "first_year_move": 0.10,
+  "min_mid_ratio": 0.55,
+  "focus": ["SNDK.US","MRVL.US","BE.US"],
+  "quarter_models": ["current","platform","manufacturing","cycle"],
+  "exclude_sector": ["数字资产交易"],
+  "execution": false
+}

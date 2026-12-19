@@ -1,0 +1,183 @@
+{
+  "symbol": "SNDK.US",
+  "rows": [
+    {
+      "filed": "2025-03-07",
+      "end": "2024-12-27",
+      "source": "https://www.sec.gov/Archives/edgar/data/2023554/000202355425000004/sndk-20241227.htm",
+      "revenue": 1876,
+      "prior_revenue": 1665,
+      "operating": 195,
+      "prior_operating": -245,
+      "diluted_shares": null,
+      "gross_profit": 606,
+      "next_sales": null,
+      "gross_guide": null,
+      "cfo": 95,
+      "capex": 48,
+      "fcf": 47,
+      "note": "分拆前业务，含原母公司费用分摊，无独立稀释股数或下季指引。半年累计扣除首季，经营现金流为 -36 − (-131)，资本支出为 115 − 67。首季见 2025-01-27 注册文件 https://www.sec.gov/Archives/edgar/data/2023554/000119312525013282/d835366dex991.htm"
+    },
+    {
+      "filed": "2025-05-07",
+      "end": "2025-03-28",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2025-financial-results",
+      "revenue": 1695,
+      "prior_revenue": 1705,
+      "operating": -1881,
+      "prior_operating": 65,
+      "diluted_shares": 145,
+      "gross_profit": 382,
+      "next_sales": [
+        1750,
+        1850
+      ],
+      "gross_guide": [
+        0.253,
+        0.267
+      ],
+      "cfo": 26,
+      "capex": 44,
+      "fcf": -18,
+      "note": "分拆后首次季报。公司披露已收紧供应、开始提价，云业务收入环比仍下滑 21%。GAAP 营业亏损含 18.30 亿美元商誉减值。股数为拆股前口径。"
+    },
+    {
+      "filed": "2025-08-14",
+      "end": "2025-06-27",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2025-financial-results",
+      "revenue": 1901,
+      "prior_revenue": 1760,
+      "operating": 18,
+      "prior_operating": 199,
+      "diluted_shares": 145,
+      "gross_profit": 498,
+      "next_sales": [
+        2100,
+        2200
+      ],
+      "gross_guide": [
+        0.283,
+        0.292
+      ],
+      "cfo": 94,
+      "capex": 45,
+      "fcf": 49,
+      "note": "收入超过上季指引上限，GAAP 毛利率环比从 22.5% 升至 26.2%，营业利润、自由现金流转正。股数为拆股前口径。"
+    },
+    {
+      "filed": "2025-11-06",
+      "end": "2025-10-03",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2026-financial-results",
+      "revenue": 2308,
+      "prior_revenue": 1883,
+      "operating": 176,
+      "prior_operating": 291,
+      "diluted_shares": 149,
+      "gross_profit": 687,
+      "next_sales": [
+        2550,
+        2650
+      ],
+      "gross_guide": [
+        0.408,
+        0.428
+      ],
+      "cfo": 488,
+      "capex": 50,
+      "fcf": 438,
+      "note": "本季覆盖 14 周。数据中心收入环比增长 26%，两家超大规模客户尚在认证。GAAP 毛利率 29.8%，同比仍低 8.8 个百分点，下季毛利率指引显著抬升。股数为拆股前口径。"
+    },
+    {
+      "filed": "2026-01-29",
+      "end": "2026-01-02",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-second-quarter-2026-financial-results",
+      "revenue": 3025,
+      "prior_revenue": 1876,
+      "operating": 1065,
+      "prior_operating": 195,
+      "diluted_shares": 156,
+      "gross_profit": 1541,
+      "next_sales": [
+        4400,
+        4800
+      ],
+      "gross_guide": [
+        0.649,
+        0.669
+      ],
+      "cfo": 1019,
+      "capex": 39,
+      "fcf": 980,
+      "note": "收入同比增长 61%，GAAP 毛利率达 50.9%，同比提升 18.6 个百分点。股数为拆股前口径。"
+    },
+    {
+      "filed": "2026-04-30",
+      "end": "2026-04-03",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2026-financial-results",
+      "revenue": 5950,
+      "prior_revenue": 1695,
+      "operating": 4111,
+      "prior_operating": -1881,
+      "diluted_shares": 157,
+      "gross_profit": 4662,
+      "next_sales": [
+        7750,
+        8250
+      ],
+      "gross_guide": [
+        0.789,
+        0.809
+      ],
+      "cfo": 3038,
+      "capex": 45,
+      "fcf": 2993,
+      "note": "去年同期营业亏损含商誉减值，跨年营业利润增速不具可比性。股数为拆股前口径。"
+    },
+    {
+      "filed": "2026-08-05",
+      "end": "2026-07-03",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2026-financial-results",
+      "revenue": 8965,
+      "prior_revenue": 1901,
+      "operating": 7037,
+      "prior_operating": 18,
+      "diluted_shares": 157,
+      "gross_profit": 7582,
+      "next_sales": [
+        10300,
+        10800
+      ],
+      "gross_guide": [
+        0.83,
+        0.849
+      ],
+      "cfo": 7126,
+      "capex": 43,
+      "fcf": 7083,
+      "note": "扣除 NBM 预付款及保证金 19.38 亿美元、Flash Ventures 净流出 1.10 亿美元，公司调整后自由现金流为 50.35 亿美元。股数为拆股前口径。"
+    },
+    {
+      "filed": "2026-10-29",
+      "end": "2026-10-02",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results",
+      "revenue": 11031,
+      "prior_revenue": 2308,
+      "operating": 8780,
+      "prior_operating": 176,
+      "diluted_shares": 154,
+      "gross_profit": 9378,
+      "next_sales": [
+        12200,
+        12600
+      ],
+      "gross_guide": [
+        0.844,
+        0.854
+      ],
+      "cfo": 6363,
+      "capex": 54,
+      "fcf": 6309,
+      "note": "数据中心收入 48.02 亿美元，环比增长 61%。扣除 NBM 预付款、保证金及 Flash Ventures 净流出后，公司调整后自由现金流为 56.96 亿美元。公告股数为拆股前口径，2026-11-19 盘后 1 拆 8，11-20 起按拆股后价格交易。本季加权稀释股数折算为 1232 百万股。"
+    }
+  ]
+}

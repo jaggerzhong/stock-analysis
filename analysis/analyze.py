@@ -28,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
 from analysis.sessions import calendar, quote_warning, session_day
 from analysis.portfolio import check_collateral, constrain_targets, equity_risk, stock_values, summarize
+from analysis.ai_cash_flow import quarterly_windows
+from analysis.cape_history import cpi_reference
 from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number, reconcile_sec_flows
 from watchlist_utils import load_watchlist, load_watchlist_full
 
@@ -49,20 +51,34 @@ def watchlist_sectors():
     return {r['symbol']: r['sector'] for r in load_watchlist_full()['watchlist'] if r.get('sector')}
 
 
-@lru_cache(maxsize=1)
 def us_monthly_cpi():
     """Unadjusted US CPI-U, as published when the current analysis is run."""
-    fetch_date = datetime.now(timezone.utc).date().isoformat()
+    return _read_daily_cpi(datetime.now(MARKET_TIME).date().isoformat())
+
+
+@lru_cache(maxsize=1)
+def _read_daily_cpi(fetch_date):
+    """Key the process cache by the same day as the immutable input vintage."""
     cache = Path(__file__).resolve().parents[1] / 'data' / 'cpi' / f'CPIAUCNS-{fetch_date}.json'
     if cache.exists():
-        return json.loads(cache.read_text())
+        try:
+            values = json.loads(cache.read_text())
+            if isinstance(values, dict) and len(values) >= 120 and all(
+                re.fullmatch(r'\d{4}-(?:0[1-9]|1[0-2])', month) and (number(v) or 0) > 0
+                for month, v in values.items()
+            ):
+                return values
+        except (OSError, ValueError):
+            pass
+        print(f'FRED CPI cache unavailable: {fetch_date}', file=sys.stderr)
+        return {}
     for attempt in range(3):
         try:
             with urlopen('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS', timeout=12) as response:
                 rows = csv.DictReader(response.read().decode().splitlines())
                 values = {row['observation_date'][:7]: float(row['CPIAUCNS']) for row in rows
                           if row['CPIAUCNS'] not in ('', '.')}
-            if len(values) < 120 or min(values.values()) <= 0:
+            if len(values) < 120 or not all(math.isfinite(v) and v > 0 for v in values.values()):
                 raise ValueError('Incomplete CPI history')
         except (KeyError, OSError, ValueError) as exc:
             if attempt < 2:
@@ -83,13 +99,21 @@ def real_annual_eps(observations, cpi):
     if len(observations) != 10 or not cpi:
         return []
     adjusted = []
-    latest_cpi = cpi[max(cpi)]
+    latest_cpi = number(cpi[max(cpi)])
+    if not latest_cpi or latest_cpi <= 0:
+        return []
     for index, row in enumerate(observations):
         try:
             if int(row['year']) != int(observations[0]['year']) - index:
                 return []
             month = datetime.fromtimestamp(int(row['fp_end']), timezone.utc).strftime('%Y-%m')
-            adjusted.append(float(row['value']) * latest_cpi / cpi[month])
+            base = number(cpi[month])
+            if not base or base <= 0:
+                return []
+            value = float(row['value']) * latest_cpi / base
+            if not math.isfinite(value):
+                return []
+            adjusted.append(value)
         except (KeyError, ValueError, TypeError, OverflowError):
             return []
     return adjusted
@@ -457,7 +481,7 @@ class LongbridgeDataFetcher:
             }
         """
         if cache:
-            cached = cache.get('financials_v8', symbol)
+            cached = cache.get('financials_v10', symbol)
             if cached:
                 try:
                     return json.loads(cached)
@@ -523,7 +547,7 @@ class LongbridgeDataFetcher:
         )
 
         if cache and result:
-            cache.set('financials_v8', symbol, json.dumps(result))
+            cache.set('financials_v10', symbol, json.dumps(result))
 
         return result
 
@@ -734,6 +758,7 @@ class LongbridgeDataFetcher:
         ttm_data = {
             'revenue': ttm_revenue,
             'net_income': ttm_net_income,
+            'operating_income': LongbridgeDataFetcher._get_ttm_sum(is_accounts_qf, 'OperatingIncome', latest_period),
             'eps': ttm_eps,
             'free_cash_flow': ttm_fcf,
         }
@@ -744,6 +769,7 @@ class LongbridgeDataFetcher:
             'cf_data': cf_data,
             'growth': growth,
             'ttm_data': ttm_data,
+            'cash_windows': quarterly_windows(is_accounts_qf, cf_accounts_qf, latest_period, currency),
             'cash_components': dict(operating=ttm_ocf, capex=abs(ttm_capex) if ttm_capex is not None else None,
                                     source='Longbridge quarterly'),
             'latest_period': latest_period,
@@ -992,14 +1018,31 @@ class StockAnalyzer:
                 value = quote.get(quote_field)
             return float(value) if value not in (None, '') else None
 
-        annual_rows = (financial_data or {}).get('annual_eps', [])
+        annual_rows = (financial_data or {}).get('annual_eps') or []
         adjusted_eps = []
         cape_input_gap = None
+        cpi_month = None
         if symbol.endswith('.US') and (financial_data or {}).get('eps_currency') == 'USD' and len(annual_rows) >= 10:
-            cpi = us_monthly_cpi()
-            adjusted_eps = real_annual_eps(annual_rows, cpi)
+            try:
+                cpi = us_monthly_cpi()
+            except (OSError, ValueError, TypeError, ArithmeticError):
+                cpi = {}
+            today = datetime.now(MARKET_TIME).date()
             if not cpi:
                 cape_input_gap = 'FRED CPI unavailable for otherwise eligible annual EPS'
+            elif not cpi_reference(today) <= max(cpi) < today.strftime('%Y-%m'):
+                cape_input_gap = 'FRED CPI reference month stale or invalid'
+            else:
+                adjusted_eps = real_annual_eps(annual_rows, cpi)
+                if adjusted_eps:
+                    cpi_month = max(cpi)
+                else:
+                    cape_input_gap = 'Missing or invalid annual EPS or fiscal CPI'
+        try:
+            cape_history = monthly_cape_history(HISTORY, datetime.now(MARKET_TIME).strftime('%Y-%m')).get(symbol, {})
+        except (OSError, ValueError, AttributeError, KeyError, TypeError, ArithmeticError):
+            cape_history = {}
+            cape_input_gap = cape_input_gap or 'Historical CAPE observations unavailable'
         cash = financial_value(bs_data, 'cash', 'cash')
         net_debt = bs_data.get('net_debt')
         gross_debt = financial_value(bs_data, 'total_debt', 'total_debt')
@@ -1034,7 +1077,7 @@ class StockAnalyzer:
             estimated_growth=real_rev_growth,
             net_debt=net_debt,
             real_eps_history=adjusted_eps,
-            cape_observations=monthly_cape_history(HISTORY, datetime.now(MARKET_TIME).strftime('%Y-%m')).get(symbol, {}),
+            cape_observations=cape_history,
             annual_fcf_history=(financial_data or {}).get('annual_fcf', []),
             book_value_per_share=book_value_per_share,
             shares_outstanding=shares_outstanding
@@ -1044,6 +1087,7 @@ class StockAnalyzer:
         stock_data._financial_period = financial_data.get('latest_period', '') if financial_data else ''
         stock_data._price_source = price_source
         stock_data._cape_input_gap = cape_input_gap
+        stock_data._cpi_month = cpi_month
 
         return stock_data
 
@@ -1111,14 +1155,18 @@ class StockAnalyzer:
             'eps', 'revenue', 'free_cash_flow', 'total_debt', 'net_debt', 'cash', 'shares_outstanding',
             'estimated_growth', 'annual_fcf_history', 'real_eps_history', 'cape_observations', 'sector', 'market_cap')}
         analysis['valuation_inputs'].update(
+            operating_income=(financial_data.get('ttm_data') or {}).get('operating_income'),
+            sector_annual_eps=(financial_data.get('annual_eps') or [])[:5],
             eps_currency=(financial_data or {}).get('eps_currency'),
             eps_basis='four reported quarters' if (financial_data or {}).get('ttm_data', {}).get('eps') is not None else 'quote-implied or unavailable',
+            cash_windows=financial_data.get('cash_windows'),
             cash_components=financial_data.get('cash_components'),
             sec_reconciliation=financial_data.get('sec_reconciliation'),
             fcf_basis='operating cash flow less capex, ' + (financial_data.get('cash_components') or {}).get('source', 'unavailable'),
             cpi_series='FRED CPIAUCNS' if stock_data.real_eps_history else None,
-            cpi_month=max(us_monthly_cpi()) if stock_data.real_eps_history else None,
-            annual_eps_observations=(financial_data or {}).get('annual_eps', [])[:10] if stock_data.real_eps_history else [],
+            cpi_month=stock_data._cpi_month,
+            # A failed CPI fetch invalidates real EPS, not the issuer's nominal filings.
+            annual_eps_observations=(financial_data.get('annual_eps') or [])[:10],
             price_source=stock_data._price_source, price_warning=price_issue,
             statement_currency=financial_data.get('statement_currency'),
             cape_input_gap=stock_data._cape_input_gap,

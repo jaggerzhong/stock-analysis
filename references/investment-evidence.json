@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "reconstruction",
+  "known_on": "2025-04-23",
+  "thesis": "AI 机房扩建能否把供应紧张转化为可交付、可回款的订单？",
+  "cases": [
+    {
+      "symbol": "MU.US",
+      "node": "hbm",
+      "known_on": "2025-06-25",
+      "review_by": "2025-09-30",
+      "buyer": "加速器与服务器供应链，具体客户待核",
+      "mechanism": "HBM 单机搭载量、供货份额和单价决定新增收入。",
+      "alternative": "认证二供、良率改善或普通 DRAM 供需变化。",
+      "invalid_if": "新增产能快于需求，或出货增长同时毛利持续下降。",
+      "next_check": "核对下一季公司现金流、HBM 收入以及新增资本开支回报。",
+      "events": [
+        {
+          "known_on": "2025-06-25",
+          "valid_through": "2025-10-31",
+          "source": "https://investors.micron.com/news/press-release/2025/Micron-Technology-Inc--Reports-Results-for-the-Third-Quarter-of-Fiscal-2025-06-25-2025/default.aspx",
+          "note": "美光披露 HBM 收入环比增长近 50%。公司当季经营现金流 46.1 亿美元、净资本开支 26.6 亿、调整后自由现金流 19.5 亿。不能据此反推 HBM 分部毛利。",
+          "facts": {
+            "stage": "delivered",
+            "milestone": {
+              "metric": "公司当季经营现金流",
+              "unit": "亿美元",
+              "value": 46.1
+            }
+          },
+          "symbol": "MU.US",
+          "published_on": "2025-06-25"
+        },
+        {
+          "known_on": "2025-09-23",
+          "valid_through": "2026-01-31",
+          "source": "https://investors.micron.com/news/press-release/2025/Micron-Technology-Inc--Reports-Results-for-the-Fourth-Quarter-and-Full-Year-of-Fiscal-2025-09-23-2025/default.aspx",
+          "note": "下一季经营现金流 57.3 亿美元、净资本开支 49.3 亿、调整后自由现金流 8.03 亿。净投资增加，分部回报仍待核实。",
+          "facts": {
+            "milestone": {
+              "metric": "公司当季经营现金流",
+              "unit": "亿美元",
+              "value": 57.3
+            }
+          },
+          "symbol": "MU.US",
+          "published_on": "2025-09-23"
+        }
+      ]
+    },
+    {
+      "symbol": "BE.US",
+      "node": "fuel_cell",
+      "known_on": "2025-07-24",
+      "review_by": "2025-10-22",
+      "buyer": "Oracle 云基础设施",
+      "mechanism": "现场燃料电池或缩短等待送电的时间，需核对验收和维保成本。",
+      "alternative": "电网提前接入、燃气轮机或替代电源。",
+      "invalid_if": "项目延期、燃料供应受限或全寿命成本高于替代方案。",
+      "next_check": "验证交付用时、项目毛利、回款与复制性。",
+      "events": [
+        {
+          "known_on": "2025-07-24",
+          "valid_through": "2026-07-23",
+          "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Oracle-and-Bloom-Energy-Collaborate-to-Deliver-Power-to-Data-Centers-at-the-Speed-of-AI/default.aspx",
+          "note": "Bloom 与 Oracle 公布合作，提出 90 天内提供现场供电。未用意向估计合同金额。",
+          "facts": {
+            "stage": "intent",
+            "target": {
+              "metric": "首个合作项目交付用时",
+              "unit": "天",
+              "limit": 90,
+              "direction": "at_most"
+            }
+          },
+          "symbol": "BE.US",
+          "published_on": "2025-07-24"
+        },
+        {
+          "known_on": "2026-04-13",
+          "valid_through": "2026-12-31",
+          "source": "https://www.bloomenergy.com/news/bloom-energy-and-oracle-expand-strategic-partnership-to-deploy-up-to-2-8-gw-to-accelerate-ai-infrastructure-build-out/",
+          "note": "公司在后续公告披露该系统用时 55 天交付。仅核验速度，尚无本项目利润和回款证据。",
+          "facts": {
+            "stage": "delivered",
+            "milestone": {
+              "metric": "首个合作项目交付用时",
+              "unit": "天",
+              "value": 55
+            }
+          },
+          "symbol": "BE.US",
+          "published_on": "2026-04-13"
+        }
+      ]
+    },
+    {
+      "symbol": "GEV.US",
+      "node": "gas_turbine",
+      "known_on": "2025-07-23",
+      "review_by": "2025-10-31",
+      "buyer": "发电业主及工程承包商",
+      "mechanism": "供电需求可能带来燃机排产和后续维保收入。",
+      "alternative": "现场燃料电池与其他电源替代。",
+      "invalid_if": "预留产能无法转为确定订单，或交付推迟。",
+      "next_check": "拆分预订、正式订单、AI 相关项目、交付和现金回收。",
+      "events": [
+        {
+          "known_on": "2025-07-23",
+          "valid_through": "2025-11-30",
+          "source": "https://www.gevernova.com/news/press-releases/ge-vernova-reports-second-quarter-2025-financial",
+          "note": "燃气发电设备在手订单与产能预订合计由 50 GW 增至 55 GW。该数字含非 AI 项目。",
+          "facts": {
+            "milestone": {
+              "metric": "燃机在手订单与产能预订合计",
+              "unit": "GW",
+              "value": 55
+            }
+          },
+          "symbol": "GEV.US",
+          "published_on": "2025-07-23"
+        }
+      ]
+    },
+    {
+      "symbol": "VRT.US",
+      "node": "cooling",
+      "known_on": "2025-04-23",
+      "review_by": "2025-07-31",
+      "buyer": "数据中心业主和集成商",
+      "mechanism": "机柜密度提升可能增加热管理设备及配套服务需求。",
+      "alternative": "客户改变机柜密度或延后项目。",
+      "invalid_if": "订单下调或毛利和回款无法兑现。",
+      "next_check": "核查液冷分项、取消条款、交付与回款。",
+      "events": [
+        {
+          "known_on": "2025-04-23",
+          "valid_through": "2025-08-15",
+          "source": "https://investors.vertiv.com/news/news-details/2025/Vertiv-Reports-Strong-First-Quarter-2025-Results/",
+          "note": "Vertiv 披露一季度公司订单收入比约 1.4 倍、积压订单约 79 亿美元。公司数据无法代替 AI 液冷订单。",
+          "facts": {
+            "milestone": {
+              "metric": "公司订单收入比",
+              "unit": "倍",
+              "value": 1.4
+            }
+          },
+          "symbol": "VRT.US",
+          "published_on": "2025-04-23"
+        }
+      ]
+    },
+    {
+      "symbol": "WMB.US",
+      "node": "gas_pipeline",
+      "known_on": "2025-05-08",
+      "review_by": "2025-11-15",
+      "buyer": "俄亥俄州 Socrates 项目客户",
+      "mechanism": "新增电力需求可能带动配套天然气管道的长期运输需求。",
+      "alternative": "电网接入替代自建或管输项目延后。",
+      "invalid_if": "缺少保障收费的合同，或建设成本超过预期。",
+      "next_check": "查管输费、保底条款、资本支出与投运日。",
+      "events": [
+        {
+          "known_on": "2025-05-08",
+          "valid_through": "2026-05-07",
+          "source": "https://www.williams.com/2025/05/08/in-q1-earnings-call-armstrong-says-williams-business-firing-on-all-cylinders/",
+          "note": "Williams 表示拟投资约 16 亿美元，建设供电与配套管道设施。该金额是投资计划。",
+          "facts": {
+            "stage": "intent",
+            "milestone": {
+              "metric": "项目拟投入金额",
+              "unit": "亿美元",
+              "value": 16
+            }
+          },
+          "symbol": "WMB.US",
+          "published_on": "2025-05-08"
+        }
+      ]
+    }
+  ]
+}

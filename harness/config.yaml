@@ -13,9 +13,8 @@ backtests_dir: "backtests"          # relative to data_dir
 # If this list is empty, scripts will fall back to loading from watchlist.json.
 watchlist: []
 
-# Daily summary settings
+# Legacy report settings only. See references/research-operations.md for external scheduling.
 summary:
-  schedule: "0 9 * * *"
   include_market_sentiment: true
   include_gap_analysis: true
   include_value_zones: true

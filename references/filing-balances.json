@@ -1,0 +1,44 @@
+[
+  {
+    "symbol": "DUK.US",
+    "provider_name": "Duke Energy",
+    "issuer": "Duke Energy Corporation",
+    "cik": 1326160,
+    "period": "Q3 2026",
+    "period_end": "2026-09-30",
+    "filed": "2026-11-05",
+    "accepted_at": "2026-11-05T13:30:57-05:00",
+    "accession": "0001326160-26-000051",
+    "source": "https://www.sec.gov/Archives/edgar/data/1094093/000132616026000051/duk-20260930.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/1094093/000132616026000051/0001326160-26-000051-index.htm",
+    "table": "Duke Energy Corporation — Condensed Consolidated Balance Sheets",
+    "currency": "USD",
+    "millions": {
+      "cash_and_equivalents": 451,
+      "notes_and_short_term_borrowings": 2341,
+      "current_long_term_debt": 6116,
+      "noncurrent_long_term_debt": 84332
+    }
+  },
+  {
+    "symbol": "CEG.US",
+    "provider_name": "Constellation Energy",
+    "issuer": "Constellation Energy Corporation",
+    "cik": 1868275,
+    "period": "Q3 2026",
+    "period_end": "2026-09-30",
+    "filed": "2026-11-09",
+    "accepted_at": "2026-11-09T13:58:52-05:00",
+    "accession": "0001868275-26-000119",
+    "source": "https://www.sec.gov/Archives/edgar/data/1168165/000186827526000119/ceg-20260930.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/1168165/000186827526000119/0001868275-26-000119-index.htm",
+    "table": "Constellation Energy Corporation and Subsidiary Companies — Consolidated Balance Sheets",
+    "currency": "USD",
+    "millions": {
+      "cash_and_equivalents": 603,
+      "notes_and_short_term_borrowings": 3989,
+      "current_long_term_debt": 359,
+      "noncurrent_long_term_debt": 19039
+    }
+  }
+]

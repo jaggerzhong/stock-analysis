@@ -1,0 +1,401 @@
+{
+  "symbol": "BE.US",
+  "rows": [
+    {
+      "filed": "2024-08-08",
+      "end": "2024-06-30",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000162828024036219/be-20240630.htm",
+      "note": "单季净验收 67 MW，验收量同比增长 11.1%，平均售价下滑。7 月已披露 CoreWeave 项目，未披露订单量。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "fy_target": 2024,
+        "fy_revenue_usdm": [
+          1400,
+          1600
+        ],
+        "fy_nongaap_op_usdm": [
+          75,
+          100
+        ],
+        "accepted_mw": 67,
+        "acceptances_yoy_pct": 11.1,
+        "product_revenue_yoy_pct": 5.4,
+        "quarter_nongaap_op_usdm": -3.188
+      },
+      "sources": [
+        "https://investor.bloomenergy.com/press-releases/press-release-details/2024/Bloom-Energy-Reports-Second-Quarter-2024-Financial-Results/default.aspx",
+        "https://www.bloomenergy.com/news/bloom-energy-and-coreweave-partner-to-revolutionize-ai-data-center-power-solutions/"
+      ]
+    },
+    {
+      "filed": "2024-11-07",
+      "end": "2024-09-30",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000162828024046411/be-20240930.htm",
+      "note": "单季净验收 74 MW，同比下滑 9.3%，产品收入下降 23.3%，受上年项目基数影响。",
+      "supply": false,
+      "demand": false,
+      "orders": null,
+      "metrics": {
+        "fy_target": 2024,
+        "fy_revenue_usdm": [
+          1400,
+          1600
+        ],
+        "fy_nongaap_op_usdm": [
+          75,
+          100
+        ],
+        "accepted_mw": 74,
+        "acceptances_yoy_pct": -9.3,
+        "product_revenue_yoy_pct": -23.3,
+        "quarter_nongaap_op_usdm": 8.104
+      },
+      "sources": [
+        "https://investor.bloomenergy.com/press-releases/press-release-details/2024/Bloom-Energy-Reports-Third-Quarter-2024-Financial-Results/default.aspx"
+      ]
+    },
+    {
+      "filed": "2024-11-14",
+      "end": "2024-09-30",
+      "source": "https://www.bloomenergy.com/news/bloom-energy-announces-gigawatt-fuel-cell-procurement-agreement-with-aep-to-power-ai-data-centers/",
+      "note": "AEP 已下首单 100 MW。协议上限 1 GW，后续增购有待落实。",
+      "supply": null,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "firm_mw": 100,
+        "framework_ceiling_mw": 1000
+      },
+      "sources": []
+    },
+    {
+      "filed": "2025-02-27",
+      "end": "2024-12-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2024-Financial-Results-with-Record-Full-Year-Revenues/default.aspx",
+      "note": "全年产品收入同比增加 11.3%。公司停止将标准化验收数量作为关键指标，定制方案会改变每千瓦收入。2025 年只提供调整后营业利润指引。",
+      "supply": null,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "fy_target": 2025,
+        "fy_revenue_usdm": [
+          1650,
+          1850
+        ],
+        "fy_nongaap_op_usdm": [
+          135,
+          165
+        ],
+        "fy_product_revenue_yoy_pct": 11.3,
+        "quarter_nongaap_op_usdm": 133.422
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828025008747/be-20241231.htm"
+      ]
+    },
+    {
+      "filed": "2025-04-30",
+      "end": "2025-03-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-First-Quarter-2025-Financial-Results/default.aspx",
+      "note": "单季产品收入同比增长 38.1%，需求、以旧换新及区域销售结构均有影响。全年指引维持。",
+      "supply": null,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "fy_target": 2025,
+        "fy_revenue_usdm": [
+          1650,
+          1850
+        ],
+        "fy_nongaap_op_usdm": [
+          135,
+          165
+        ],
+        "product_revenue_yoy_pct": 38.1,
+        "quarter_nongaap_op_usdm": 13.175
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828025021160/be-20250331.htm"
+      ]
+    },
+    {
+      "filed": "2025-07-31",
+      "end": "2025-06-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-Second-Quarter-2025-Financial-Results/default.aspx",
+      "note": "现有年产能 1 GW，计划 2026 年末达到 2 GW。Oracle 项目目标 90 天内交付，尚无验收信息。",
+      "supply": null,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "fy_target": 2025,
+        "fy_revenue_usdm": [
+          1650,
+          1850
+        ],
+        "fy_nongaap_op_usdm": [
+          135,
+          165
+        ],
+        "capacity_mw": 1000,
+        "target_capacity_mw": 2000,
+        "target_capacity_year": 2026,
+        "product_revenue_yoy_pct": 31.1,
+        "quarter_nongaap_op_usdm": 28.643,
+        "oracle_delivery_goal_days": 90
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828025037074/be-20250630.htm",
+        "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Oracle-and-Bloom-Energy-Collaborate-to-Deliver-Power-to-Data-Centers-at-the-Speed-of-AI/default.aspx"
+      ]
+    },
+    {
+      "filed": "2025-10-28",
+      "end": "2025-09-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2025/Bloom-Energy-Reports-Third-Quarter-2025-Financial-Results/default.aspx",
+      "note": "Oracle 项目 55 天交付，早于原计划 90 天。产品量价改善，产品及安装剩余履约义务主要预计在 1 至 2 年内确认。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "product_install_rpo_usdm": 88.5,
+        "product_revenue_yoy_pct": 64.4,
+        "quarter_nongaap_op_usdm": 46.249,
+        "oracle_delivery_days": 55
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828025046844/be-20250930.htm",
+        "https://www.fool.com/earnings/call-transcripts/2025/10/28/bloom-energy-be-q3-2025-earnings-call-transcript/"
+      ]
+    },
+    {
+      "filed": "2026-01-08",
+      "end": "2025-09-30",
+      "source": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000003/aep-20260104.htm",
+      "note": "AEP 披露已无条件签约采购原 900 MW 选项中很大一部分，金额约 26.5 亿美元，未列确切兆瓦数。项目分期履行，避免与 BE 后续披露的积压订单重复相加。",
+      "supply": null,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "buyer_purchase_approx_usdm": 2650,
+        "original_option_mw": 900
+      },
+      "sources": []
+    },
+    {
+      "filed": "2026-02-05",
+      "end": "2025-12-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-with-Record-Full-Year-Revenues/default.aspx",
+      "note": "产品积压订单约 60 亿美元，包含预计税收抵免。总积压订单约 200 亿美元，含可按年终止的长期服务。两者及 RPO 均不可相加。",
+      "supply": null,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          3100,
+          3300
+        ],
+        "fy_nongaap_op_usdm": [
+          425,
+          475
+        ],
+        "product_backlog_usdm": 6000,
+        "total_backlog_usdm": 20000,
+        "product_backlog_yoy_multiple": 2.5,
+        "quarter_nongaap_op_usdm": 132.958
+      },
+      "sources": []
+    },
+    {
+      "filed": "2026-02-09",
+      "end": "2025-12-31",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026006516/be-20251231.htm",
+      "note": "Fremont 从约 1 GW 扩至 2 GW 的目标未变。场地上限约 5 GW，每新增 1 GW 需约 6 至 9 个月及 1 亿至 1.5 亿美元。产品及安装 RPO 主要预计 1 至 2 年确认。",
+      "supply": null,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          3100,
+          3300
+        ],
+        "fy_nongaap_op_usdm": [
+          425,
+          475
+        ],
+        "product_backlog_usdm": 6000,
+        "total_backlog_usdm": 20000,
+        "product_backlog_yoy_multiple": 2.5,
+        "quarter_nongaap_op_usdm": 132.958,
+        "product_install_rpo_usdm": 394.4,
+        "capacity_mw": 1000,
+        "target_capacity_mw": 2000,
+        "target_capacity_year": 2026,
+        "site_limit_mw": 5000,
+        "incremental_capex_usdm_per_gw": [
+          100,
+          150
+        ],
+        "expansion_months_per_gw": [
+          6,
+          9
+        ]
+      },
+      "sources": [
+        "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-with-Record-Full-Year-Revenues/default.aspx"
+      ]
+    },
+    {
+      "filed": "2026-04-13",
+      "end": "2025-12-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-and-Oracle-Expand-Strategic-Partnership-to-Deploy-up-to-2-8-GW-to-Accelerate-AI-Infrastructure-Build-Out/",
+      "note": "Oracle 首批已签约 1.2 GW，正在部署并延续至 2027 年。2.8 GW 为协议上限，未披露剩余可确认金额。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "firm_mw": 1200,
+        "framework_ceiling_mw": 2800
+      },
+      "sources": []
+    },
+    {
+      "filed": "2026-04-28",
+      "end": "2026-03-31",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-First-Quarter-2026-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+      "note": "季度产品收入同比增长 208.4%，上调全年收入和调整后营业利润指引。",
+      "supply": null,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          3400,
+          3800
+        ],
+        "fy_nongaap_op_usdm": [
+          600,
+          750
+        ],
+        "quarter_nongaap_op_usdm": 129.71,
+        "product_revenue_yoy_pct": 208.4,
+        "product_revenue_usdm": 653.3
+      },
+      "sources": []
+    },
+    {
+      "filed": "2026-04-29",
+      "end": "2026-03-31",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026028021/be-20260331.htm",
+      "note": "Brookfield 合资项目推动产品销售。产品及安装 RPO 主要预计 1 至 2 年确认，短期合同未纳入。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          3400,
+          3800
+        ],
+        "fy_nongaap_op_usdm": [
+          600,
+          750
+        ],
+        "quarter_nongaap_op_usdm": 129.71,
+        "product_revenue_yoy_pct": 208.4,
+        "product_revenue_usdm": 653.3,
+        "product_install_rpo_usdm": 441.1
+      },
+      "sources": [
+        "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-First-Quarter-2026-Results-and-Raises-Full-Year-2026-Guidance/default.aspx"
+      ]
+    },
+    {
+      "filed": "2026-07-28",
+      "end": "2026-06-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Second-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+      "note": "大型 AI 基础设施项目交付，产品收入同比增长 215.4%。产品及安装 RPO 主要预计 1 至 2 年确认。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          3900,
+          4200
+        ],
+        "fy_nongaap_op_usdm": [
+          800,
+          900
+        ],
+        "product_install_rpo_usdm": 442.4,
+        "quarter_nongaap_op_usdm": 239.642,
+        "product_revenue_yoy_pct": 215.4,
+        "product_revenue_usdm": 935.4
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828026050247/be-20260630.htm"
+      ]
+    },
+    {
+      "filed": "2026-10-22",
+      "end": "2026-09-30",
+      "source": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Third-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+      "note": "新增验收和存量合同交付推动增长。产品及安装 RPO 约 6.61 亿美元，主要预计 1 至 2 年确认，未包含一年内合同。5 GW 仍是未来里程碑。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          4400,
+          4600
+        ],
+        "fy_nongaap_op_usdm": [
+          960,
+          1030
+        ],
+        "product_install_rpo_usdm": 661.2,
+        "quarter_nongaap_op_usdm": 285.691,
+        "product_revenue_yoy_pct": 179.4,
+        "product_revenue_usdm": 1073.6
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828026066931/be-20260930.htm",
+        "https://www.fool.com/earnings/call-transcripts/2026/10/22/bloom-energy-be-q3-2026-earnings-call-transcript/"
+      ]
+    },
+    {
+      "filed": "2026-11-05",
+      "end": "2026-09-30",
+      "source": "https://www.nttdata.com/en-gb/news/2026/ntt-data-announces-agreement-with-bloom-energy",
+      "note": "NTT DATA 公布跨项目部署协议 900 MW，未披露无条件采购量。供需及订单标记依据三季度验收及产品安装 RPO，不将本协议计为新增确定订单。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "fy_target": 2026,
+        "fy_revenue_usdm": [
+          4400,
+          4600
+        ],
+        "fy_nongaap_op_usdm": [
+          960,
+          1030
+        ],
+        "product_install_rpo_usdm": 661.2,
+        "quarter_nongaap_op_usdm": 285.691,
+        "product_revenue_yoy_pct": 179.4,
+        "product_revenue_usdm": 1073.6,
+        "ntt_agreement_mw": 900
+      },
+      "sources": [
+        "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Third-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+        "https://www.sec.gov/Archives/edgar/data/1664703/000162828026066931/be-20260930.htm"
+      ]
+    }
+  ]
+}

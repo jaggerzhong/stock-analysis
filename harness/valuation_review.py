@@ -160,6 +160,8 @@ def apply_review(row, consensus, identity=None):
     if reason == 'issuer_unverified':
         row.update(models={}, candidate_values={}, model_count=0, model_diagnostics={},
                    valuation_range={}, data_quality_clean=False)
+        row.pop('risk_references', None)
+        row.pop('earnings_check', None)
         row.setdefault('data_quality_warnings', []).append('Issuer not verified against watchlist')
     if row.get('valuation_range'):
         findings['withheld_range'] = row['valuation_range']

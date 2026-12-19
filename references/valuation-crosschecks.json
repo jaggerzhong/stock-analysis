@@ -1,0 +1,12 @@
+{
+  "CEG.US": {
+    "filed": "2026-11-09", "period": "Q3 2026", "through": "2026-12-31",
+    "basis": "adjusted_fy", "eps": [12.50, 12.80],
+    "source": "https://investors.constellationenergy.com/news-releases/news-release-details/constellation-reports-third-quarter-2026-results"
+  },
+  "MRVL.US": {
+    "filed": "2026-12-01", "period": "Q3 2027", "through": "2027-01-31",
+    "basis": "next_gaap", "target": "Q4 2027", "eps": [0.80, 0.98],
+    "source": "https://investor.marvell.com/news-events/press-releases/detail/1045/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2027-financial-results-and-provides-update-on-lumentum-transaction"
+  }
+}

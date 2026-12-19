@@ -1,0 +1,58 @@
+{
+  "BABA.US": {
+    "names": ["Alibaba", "Alibaba Group Holding Limited", "阿里巴巴"],
+    "period": "Q2 2027",
+    "period_end": "2026-09-30",
+    "currency": "USD",
+    "ordinary_per_unit": 8,
+    "shares_at": "2026-09-30",
+    "ordinary_counts": [19901959514],
+    "sources": [
+      {"filed": "2026-11-19", "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm"},
+      {"filed": "2026-12-01", "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926133074/tm2630976d1_ex99-1.pdf#page=31"}
+    ],
+    "notes": ["每份 ADS 对应 8 股普通股。人民币报表的期末美元换算仅供参考，长桥美元数据不再换汇。", "当季 GAAP 和调整后盈利差距较大，需核对投资收益及云业务现金流。"]
+  },
+  "SBSW.US": {
+    "names": ["Sibanye Stillwater", "Sibanye-Stillwater", "Sibanye Stillwater Limited"],
+    "period": "Q2 2026",
+    "period_end": "2026-06-30",
+    "currency": "USD",
+    "ordinary_per_unit": 4,
+    "shares_at": "2026-06-30",
+    "ordinary_counts": [2830567264],
+    "sources": [
+      {"filed": "2026-09-01", "url": "https://www.sec.gov/Archives/edgar/data/1786909/000162828026059701/form6-kh137.htm"}
+    ],
+    "notes": ["每份 ADR 对应 4 股普通股。长桥的美元数据不再按兰特汇率换算。", "仍需核对金属价格周期、维持性资本开支和减值。"]
+  },
+  "SPCX.US": {
+    "names": ["SpaceX", "Space Exploration Technologies", "Space Exploration Technologies Corp."],
+    "period": "Q3 2026",
+    "period_end": "2026-09-30",
+    "currency": "USD",
+    "ordinary_per_unit": 1,
+    "shares_at": "2026-10-15",
+    "ordinary_counts": [8246541218, 5334522491],
+    "sources": [
+      {"filed": "2026-06-12", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"},
+      {"filed": "2026-10-22", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm"}
+    ],
+    "revenue_usd_millions": {"fy": 18674, "ytd": 27083, "prior_ytd": 13714},
+    "notes": ["按 A、B 类普通股合计。2026 年 5 月一拆五已追溯调整。", "收入按 2025 全年加 2026 前九月减 2025 前九月计算，包含已合并业务。分部现金流和未来稀释仍待评估。"]
+  },
+  "2513.HK": {
+    "names": ["Z.AI", "KNOWLEDGE ATLAS", "智谱", "智譜"],
+    "period": "Q2 2026",
+    "period_end": "2026-06-30",
+    "currency": "HKD",
+    "ordinary_per_unit": 1,
+    "shares_at": "2026-09-16",
+    "ordinary_counts": [487588090],
+    "sources": [
+      {"filed": "2026-08-31", "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0831/2026083101540_c.pdf"},
+      {"filed": "2026-09-18", "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091800400_c.pdf#page=3"}
+    ],
+    "notes": ["按配售完成后的总股本，未假设债券全部转股。长桥港元收入与人民币半年报分列。", "仍需核对推理成本、融资后现金余额和可转债稀释。"]
+  }
+}

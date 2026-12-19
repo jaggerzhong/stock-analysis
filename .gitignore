@@ -7,3 +7,6 @@ SKILL.md.new
 # Generated data and daily reports
 data/
 harness/data/
+# Local broker logs and temporary research material
+/longbridge.*.log
+/tmp/

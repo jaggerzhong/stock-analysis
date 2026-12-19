@@ -30,7 +30,8 @@ from harness.valuation_review import apply_review, issuer_check
 from harness.valuation_continuity import attach_baselines, render_continuity
 from harness.research_inputs import research_snapshot
 from analysis.longbridge_data import number
-from analysis.engine import material_valuation_disagreement
+from analysis.engine import ValuationMetricsCalculator, material_valuation_disagreement
+from analysis.valuation_policy import VERSION, earnings_check
 from watchlist_utils import load_valuation_disabled_symbols, load_watchlist, load_watchlist_full
 
 
@@ -400,7 +401,7 @@ def _low_confidence_dcf_reason(symbol: str, analysis: dict, value_data: dict,
                                dcf_result: dict, shiller_result: dict,
                                current_price: float) -> Optional[str]:
     """Flag large differences in either direction against the unadjusted multiple anchor."""
-    if not dcf_result or shiller_result or value_data.get('no_pe_anchor'):
+    if not dcf_result or value_data.get('no_pe_anchor'):
         return None
     reference = value_data.get('layer1_value')
     dcf = dcf_result.get('dcf_value')
@@ -619,9 +620,15 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
 
     session_window = None
     if research and price_date:
-        close = latest_close()
+        markets = {symbol.rsplit('.', 1)[-1] for symbol in watchlist}
+        if len(markets) != 1:
+            raise ValueError('Use one exchange per research close')
+        market = markets.pop()
+        close = latest_close(market=market)
         if close.date().isoformat() == price_date:
-            session_window = (latest_close(close - timedelta(seconds=1)), close)
+            session_window = (latest_close(close - timedelta(seconds=1), market=market), close)
+        else:
+            raise ValueError('Research quotes must match the latest completed session')
 
     for symbol in watchlist:
         if symbol.upper() in valuation_disabled:
@@ -651,30 +658,34 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
             value_data = calculate_core_value(analysis, valuation_data, industry_config)
             core_value_layer = value_data['core_value']
 
-            # Calculate DCF + Shiller valuation range (primary anchor)
+            # Derive a fresh DCF-only range even when consuming an older analyzer.
             valuation_analysis = analysis.get('valuation_analysis', {})
-            valuation_range = valuation_analysis.get('valuation_range', {})
             dcf_result = valuation_analysis.get('dcf_result')
-            shiller_result = valuation_analysis.get('shiller_result')
-            suppressed_dcf_reason = _low_confidence_dcf_reason(
-                symbol, analysis, value_data, dcf_result, shiller_result, current_price
+            valuation_range = ValuationMetricsCalculator.calculate_valuation_range(
+                dcf_result=dcf_result, graham_value=valuation_analysis.get('graham_intrinsic_value'),
+                current_price=current_price,
             )
-
-            # Surface both sides of a material disagreement, including CAPE vs DCF.
+            shiller_result = valuation_analysis.get('shiller_result')
+            # CAPE is stored separately and has no vote in either direction.
             anchors = {}
             if not value_data['no_pe_anchor']:
                 anchors['multiple'] = core_value_layer
             if dcf_result:
                 anchors['dcf'] = dcf_result['dcf_value']
-            if shiller_result:
-                anchors['cape'] = shiller_result['shiller_intrinsic_mid']
-            disagreement = material_valuation_disagreement(anchors.values())
+            check = earnings_check(analysis.get('valuation_inputs', {}), value_data, current_price)
+            # The premium-adjusted multiple and a P/S fallback are diagnostics.
+            # Only a reconciled, unadjusted reported earnings value can disagree.
+            disagreement = check['verified'] and 'dcf' in anchors and material_valuation_disagreement(
+                [anchors['dcf'], check['value']]
+            )
             provenance = {
+                'valuation_policy': VERSION, 'earnings_check': check,
                 'inputs': analysis.get('valuation_inputs', {}),
                 'financial_period': analysis.get('financial_data', {}).get('latest_period'),
                 'price_date': analysis['quote_details'].get('price_date'),
                 'change_pct': analysis['quote_details'].get('change_rate'),
-                'models': {'dcf': dcf_result, 'cape': shiller_result, 'multiple': value_data if 'multiple' in anchors else None},
+                'models': {'dcf': dcf_result, 'multiple': value_data if 'multiple' in anchors else None},
+                'risk_references': {'cape': shiller_result},
                 'candidate_values': anchors,
                 'model_count': len(anchors),
                 'pricing_models': [], 'cross_check_models': list(anchors),
@@ -705,7 +716,7 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
                     static = read_command('static', *targets, '--lang', 'en') or []
                     static_by_symbol = {v['symbol']: v for v in static if isinstance(v, dict) and v.get('symbol')}
                 identity = issuer_check(config, static_by_symbol.get(symbol, {}))
-            if not anchors or disagreement or suppressed_dcf_reason or cycle_sensitive:
+            if not anchors or disagreement or cycle_sensitive:
                 status = 'model_disagreement' if anchors else 'insufficient_data'
                 if cycle_sensitive:
                     status = 'cycle_sensitive'
@@ -723,26 +734,14 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
                 core_value = valuation_range['valuation_mid']
                 valuation_lower = valuation_range.get('valuation_lower', core_value * 0.8)
                 valuation_upper = valuation_range.get('valuation_upper', core_value * 1.2)
-                models = valuation_range.get('models', {}) or {}
-                if models.get('dcf') and models.get('shiller'):
-                    core_value_source = 'dcf_shiller'
-                elif models.get('dcf'):
-                    core_value_source = 'dcf'
-                elif models.get('shiller'):
-                    core_value_source = 'shiller'
-                else:
-                    core_value_source = 'valuation_range'
+                core_value_source = 'dcf'
             else:
                 core_value, valuation_lower, valuation_upper, core_value_source, valuation_range = _build_three_layer_range(
                     value_data, current_price
                 )
 
-            if valuation_range.get('models'):
-                pricing = [name for key, name in [('dcf', 'dcf'), ('shiller', 'cape')]
-                           if valuation_range['models'].get(key)]
-            else:
-                pricing = ['multiple']
-            families = {'dcf': 'cash_flow', 'cape': 'earnings', 'multiple': value_data['multiple_family']}
+            pricing = ['dcf'] if core_value_source == 'dcf' else ['multiple']
+            families = {'dcf': 'cash_flow', 'multiple': value_data['multiple_family']}
             provenance.update(pricing_models=pricing, cross_check_models=[a for a in anchors if a not in pricing],
                               independent_pricing_families=sorted({families[a] for a in pricing}), pricing_model_count=len(pricing))
 
@@ -807,13 +806,14 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
                 deviation['action'] = 'HOLD'
                 deviation['status'] = 'data_warning'
 
-            if len(provenance['independent_pricing_families']) < 2 and deviation['action'] in ('GET_ON_BOARD', 'BUY', 'BUY_SMALL'):
+            if (deviation['action'] in ('GET_ON_BOARD', 'BUY', 'BUY_SMALL')
+                    and (pricing != ['dcf'] or not check['verified'] or current_price >= check['value'])):
                 deviation['action'] = 'HOLD'
 
             # Format PE percentile for display
             pe_pct_display = f"{value_data['pe_percentile']:.0f}%" if value_data['pe_percentile'] is not None else 'N/A'
 
-            # Build assessment with three-layer + DCF/Shiller details
+            # Include the historical multiple and CAPE for audit.
             assessment = {
                 **provenance,
                 'symbol': symbol,
@@ -874,15 +874,9 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
 
             dq_flag = ' ⚠️' if not dq_is_clean else ''
 
-            # Build three-layer + DCF/Shiller display
-            if core_value_source in ('dcf_shiller', 'dcf', 'shiller'):
+            if core_value_source == 'dcf':
                 vr = valuation_range or {}
-                dcv = dcf_result
-                label = 'DCF+Shiller' if core_value_source == 'dcf_shiller' else core_value_source.upper()
-                layer_info = f"{label}: ${core_value:.0f}"
-                if dcv and dcv.get('dcf_value'):
-                    layer_info += f" (DCF: ${dcv['dcf_value']:.0f}"
-                    layer_info += f" [{dcv['dcf_lower']:.0f}-{dcv['dcf_upper']:.0f}])"
+                layer_info = f"DCF: ${core_value:.0f}"
                 if vr.get('valuation_lower') and vr.get('valuation_upper'):
                     layer_info += f" Range: ${vr['valuation_lower']:.0f}-${vr['valuation_upper']:.0f}"
             else:
@@ -913,10 +907,10 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
         'requested_symbols': watchlist,
         'skipped_symbols': [s for s in watchlist if s.upper() in valuation_disabled],
         'assessment_date': datetime.now().astimezone().isoformat(),
-        'engine_version': '5.4-valuation-continuity',
+        'engine_version': VERSION,
         'price_date': price_date,
         'information_timezone': 'America/New_York',
-        'philosophy': 'Available independent models; material disagreement requires review',
+        'philosophy': 'DCF with a reported earnings check. CAPE is a risk reference only.',
         'watchlist_assessments': assessments,
     }
     attach_baselines(report, read_command)
@@ -928,7 +922,7 @@ def main():
     parser = argparse.ArgumentParser(description='Stock Value Assessment Tool')
     parser.add_argument('--date', default=datetime.now(MARKET_TIME).date().isoformat())
     parser.add_argument('--close-quotes', type=Path, help='Regular-session closing quotes from close_session.py')
-    parser.add_argument('--price-date', type=date.fromisoformat, help='US regular session date for those quotes')
+    parser.add_argument('--price-date', type=date.fromisoformat, help='Exchange-local regular session date for those quotes')
     parser.add_argument('--research', action='store_true', help='Capture dated Longbridge research inputs')
     parser.add_argument('--scenarios', type=Path, help='Explicit dated analyst EPS/multiple assumptions (JSON list)')
     parser.add_argument('--continuity-report', type=Path, help='Write a research baseline comparison in Markdown')

@@ -1,0 +1,407 @@
+{
+  "symbol": "SNDK.US",
+  "rows": [
+    {
+      "filed": "2025-03-07",
+      "end": "2024-12-27",
+      "source": "https://www.sec.gov/Archives/edgar/data/2023554/000202355425000004/sndk-20241227.htm",
+      "note": "分拆前业务。公司每 GB 均价同比上涨 14%，总售出容量同比下滑 2%，云业务出货增长与消费疲软并存。",
+      "supply": null,
+      "demand": null,
+      "orders": null,
+      "metrics": {
+        "next_gaap_opex_usdm": null,
+        "next_gaap_shares_m": null,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "asp_yoy_pct": 14,
+        "exabytes_sold_yoy_pct": -2,
+        "data_center_revenue_usdm": 250,
+        "data_center_qoq_pct": null,
+        "next_revenue_usdm": null,
+        "next_gaap_gross_margin_pct": null
+      },
+      "sources": []
+    },
+    {
+      "filed": "2025-05-07",
+      "end": "2025-03-28",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2025-financial-results",
+      "note": "位元出货环比降低个位数，每 GB 均价降高个位数。公司已削减供给并开始提价，云收入环比下降 21%。",
+      "supply": true,
+      "demand": false,
+      "orders": null,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          440,
+          460
+        ],
+        "next_gaap_shares_m": 146,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "bit_shipments_qoq_direction": -1,
+        "asp_qoq_direction": -1,
+        "data_center_revenue_usdm": 197,
+        "data_center_qoq_pct": -21,
+        "next_revenue_usdm": [
+          1750,
+          1850
+        ],
+        "next_gaap_gross_margin_pct": [
+          25.3,
+          26.7
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/28846bc7-9d2c-4587-98d2-32741a623e0f"
+      ]
+    },
+    {
+      "filed": "2025-08-14",
+      "end": "2025-06-27",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2025-financial-results",
+      "note": "位元出货和每 GB 均价环比均上升中个位数。BiCS8 正在爬坡，客户认证尚在进行。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          475,
+          490
+        ],
+        "next_gaap_shares_m": 148,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "data_center_revenue_usdm": 213,
+        "data_center_qoq_pct": 8,
+        "next_revenue_usdm": [
+          2100,
+          2200
+        ],
+        "next_gaap_gross_margin_pct": [
+          28.3,
+          29.2
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/0d41325a-6dc9-47f6-9da7-661b97de6826"
+      ]
+    },
+    {
+      "filed": "2025-11-06",
+      "end": "2025-10-03",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2026-financial-results",
+      "note": "位元出货环比增长百分之十几的中段，每 GB 均价升中个位数，NAND 需求超过供给。BiCS8 占出货位元 15%，两家超大规模客户处于认证阶段。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          497,
+          538
+        ],
+        "next_gaap_shares_m": 155,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "bics8_bits_shipped_pct": 15,
+        "hyperscalers_qualifying_count": 2,
+        "data_center_revenue_usdm": 269,
+        "data_center_qoq_pct": 26,
+        "next_revenue_usdm": [
+          2550,
+          2650
+        ],
+        "next_gaap_gross_margin_pct": [
+          40.8,
+          42.8
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/a1cf180d-5720-4475-a3cc-345cfc8aab38"
+      ]
+    },
+    {
+      "filed": "2026-01-29",
+      "end": "2026-01-02",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-second-quarter-2026-financial-results",
+      "note": "位元出货环比升低个位数，每 GB 均价升百分之三十几的中段。边缘业务供不应求并按配额供货。",
+      "supply": true,
+      "demand": true,
+      "orders": null,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          496,
+          532
+        ],
+        "next_gaap_shares_m": 157,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "data_center_revenue_usdm": 440,
+        "data_center_qoq_pct": 64,
+        "next_revenue_usdm": [
+          4400,
+          4800
+        ],
+        "next_gaap_gross_margin_pct": [
+          64.9,
+          66.9
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/1b7ca99b-f84a-4294-9f56-690b32fce69a"
+      ]
+    },
+    {
+      "filed": "2026-04-30",
+      "end": "2026-04-03",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2026-financial-results",
+      "note": "本季签订 3 份有财务保障的 NBM 合作，季后至公告新增 2 份。企业级 TLC 需求旺盛，QLC Stargate 出货为下季计划。",
+      "supply": null,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          523,
+          558
+        ],
+        "next_gaap_shares_m": 158,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "nbm_signed_in_quarter": 3,
+        "nbm_signed_after_quarter": 2,
+        "data_center_revenue_usdm": 1467,
+        "data_center_qoq_pct": 233,
+        "next_revenue_usdm": [
+          7750,
+          8250
+        ],
+        "next_gaap_gross_margin_pct": [
+          78.9,
+          80.9
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/8ea78860-f8e5-4f1c-ada3-c554437d6281"
+      ]
+    },
+    {
+      "filed": "2026-05-01",
+      "end": "2026-04-03",
+      "source": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026029401/sndk-20260403.htm",
+      "note": "本季签订 3 份有财务保障的 NBM 合作，季后至公告新增 2 份。企业级 TLC 需求旺盛，QLC Stargate 出货为下季计划。本季总销量以 EB 计同比持平，每 GB 均价同比升 248%。申报披露预计季末剩余履约义务约 15% 在此后 12 个月内确认为收入。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          523,
+          558
+        ],
+        "next_gaap_shares_m": 158,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "nbm_signed_in_quarter": 3,
+        "nbm_signed_after_quarter": 2,
+        "asp_yoy_pct": 248,
+        "exabytes_sold_yoy_pct": 0,
+        "rpo_usdm": 41600,
+        "rpo_12m_pct": 15,
+        "rpo_12m_usdm": 6240,
+        "data_center_revenue_usdm": 1467,
+        "data_center_qoq_pct": 233,
+        "next_revenue_usdm": [
+          7750,
+          8250
+        ],
+        "next_gaap_gross_margin_pct": [
+          78.9,
+          80.9
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2026-financial-results",
+        "https://investor.sandisk.com/static-files/8ea78860-f8e5-4f1c-ada3-c554437d6281"
+      ]
+    },
+    {
+      "filed": "2026-08-05",
+      "end": "2026-07-03",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2026-financial-results",
+      "note": "收入环比增量约三分之一来自量、三分之二来自价。BiCS8 占位元产量过半。4 月公告以来新增 5 份 NBM，包括季后 2 份。季末 RPO 为 598 亿美元，计入季后协议的备考值为 911 亿美元。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          574,
+          614
+        ],
+        "next_gaap_shares_m": 155,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "nbm_signed_after_quarter": 2,
+        "nbm_since_april_count": 5,
+        "rpo_usdm": 59800,
+        "rpo_pro_forma_usdm": 91100,
+        "nbm_customers_count": 8,
+        "nbm_minimum_usdm": 93900,
+        "nbm_guarantees_usdm": 16500,
+        "nbm_fy27_bits_pct": 50,
+        "nbm_fy28_bits_pct": 66.67,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "data_center_revenue_usdm": 2977,
+        "data_center_qoq_pct": 103,
+        "next_revenue_usdm": [
+          10300,
+          10800
+        ],
+        "next_gaap_gross_margin_pct": [
+          83.0,
+          84.9
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/c75d1bee-c5c9-4e5a-8605-302c1aeac59b"
+      ]
+    },
+    {
+      "filed": "2026-08-17",
+      "end": "2026-07-03",
+      "source": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+      "note": "收入环比增量约三分之一来自量、三分之二来自价。BiCS8 占位元产量过半。4 月公告以来新增 5 份 NBM，包括季后 2 份。季末 RPO 为 598 亿美元，计入季后协议的备考值为 911 亿美元。申报披露预计季末剩余履约义务约 19% 在此后 12 个月内确认为收入。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          574,
+          614
+        ],
+        "next_gaap_shares_m": 155,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "nbm_signed_after_quarter": 2,
+        "nbm_since_april_count": 5,
+        "rpo_usdm": 59800,
+        "rpo_pro_forma_usdm": 91100,
+        "nbm_customers_count": 8,
+        "nbm_minimum_usdm": 93900,
+        "nbm_guarantees_usdm": 16500,
+        "nbm_fy27_bits_pct": 50,
+        "nbm_fy28_bits_pct": 66.67,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "rpo_12m_pct": 19,
+        "rpo_12m_usdm": 11362,
+        "data_center_revenue_usdm": 2977,
+        "data_center_qoq_pct": 103,
+        "next_revenue_usdm": [
+          10300,
+          10800
+        ],
+        "next_gaap_gross_margin_pct": [
+          83.0,
+          84.9
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2026-financial-results",
+        "https://investor.sandisk.com/static-files/c75d1bee-c5c9-4e5a-8605-302c1aeac59b"
+      ]
+    },
+    {
+      "filed": "2026-10-29",
+      "end": "2026-10-02",
+      "source": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results",
+      "note": "收入环比增量约 60% 来自量、40% 来自价，此比例仅表示贡献。季内生效的 2 份 NBM 已于上次公告披露。8 家客户的跨年合同最低总额、季末 RPO 与财务担保不可相加，FY27 及 FY28 约一半及三分之二位元已承诺。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          677,
+          745
+        ],
+        "next_gaap_shares_m": 151,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "nbm_previously_disclosed_count": 2,
+        "rpo_usdm": 88900,
+        "nbm_customers_count": 8,
+        "nbm_minimum_usdm": 93900,
+        "nbm_guarantees_usdm": 16500,
+        "nbm_fy27_bits_pct": 50,
+        "nbm_fy28_bits_pct": 66.67,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "volume_share_of_sequential_revenue_increase_pct": 60,
+        "price_share_of_sequential_revenue_increase_pct": 40,
+        "data_center_revenue_usdm": 4802,
+        "data_center_qoq_pct": 61,
+        "next_revenue_usdm": [
+          12200,
+          12600
+        ],
+        "next_gaap_gross_margin_pct": [
+          84.4,
+          85.4
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/static-files/4ca97b6e-7da4-4d52-b4ac-0e80f462716f"
+      ]
+    },
+    {
+      "filed": "2026-10-30",
+      "end": "2026-10-02",
+      "source": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026068601/sndk-20261002.htm",
+      "note": "收入环比增量约 60% 来自量、40% 来自价，此比例仅表示贡献。季内生效的 2 份 NBM 已于上次公告披露。8 家客户的跨年合同最低总额、季末 RPO 与财务担保不可相加，FY27 及 FY28 约一半及三分之二位元已承诺。总销量以 EB 计同比增长近 10%。申报披露预计季末剩余履约义务约 20% 在此后 12 个月内确认为收入。",
+      "supply": true,
+      "demand": true,
+      "orders": true,
+      "metrics": {
+        "next_gaap_opex_usdm": [
+          677,
+          745
+        ],
+        "next_gaap_shares_m": 151,
+        "bit_shipments_qoq_pct": null,
+        "asp_qoq_pct": null,
+        "nbm_previously_disclosed_count": 2,
+        "rpo_usdm": 88900,
+        "nbm_customers_count": 8,
+        "nbm_minimum_usdm": 93900,
+        "nbm_guarantees_usdm": 16500,
+        "nbm_fy27_bits_pct": 50,
+        "nbm_fy28_bits_pct": 66.67,
+        "bit_shipments_qoq_direction": 1,
+        "asp_qoq_direction": 1,
+        "volume_share_of_sequential_revenue_increase_pct": 60,
+        "price_share_of_sequential_revenue_increase_pct": 40,
+        "rpo_12m_pct": 20,
+        "rpo_12m_usdm": 17780,
+        "data_center_revenue_usdm": 4802,
+        "data_center_qoq_pct": 61,
+        "next_revenue_usdm": [
+          12200,
+          12600
+        ],
+        "next_gaap_gross_margin_pct": [
+          84.4,
+          85.4
+        ]
+      },
+      "sources": [
+        "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results",
+        "https://investor.sandisk.com/static-files/4ca97b6e-7da4-4d52-b4ac-0e80f462716f"
+      ]
+    }
+  ]
+}

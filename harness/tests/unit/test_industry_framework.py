@@ -228,7 +228,7 @@ def test_dcf_only_utility_with_distorted_fcf_is_low_confidence():
     assert reason.startswith("dcf_only_low_confidence")
 
 
-def test_dcf_with_shiller_is_not_suppressed():
+def test_shiller_no_longer_bypasses_independent_dcf_disagreement():
     analysis = {
         "valuation_analysis": {
             "p_fcf_ratio": 80.0,
@@ -243,4 +243,5 @@ def test_dcf_with_shiller_is_not_suppressed():
 
     reason = _low_confidence_dcf_reason("DUK.US", analysis, value_data, dcf_result, shiller_result, 125.0)
 
-    assert reason is None
+    assert reason == _low_confidence_dcf_reason("DUK.US", analysis, value_data, dcf_result, None, 125.0)
+    assert reason.startswith("dcf_only_low_confidence")

@@ -1,0 +1,11 @@
+{
+  "version": "research-1.0",
+  "theme_revenue_min": 0.25,
+  "incremental_gross_profit_min": 0.40,
+  "visibility_quarters_min": 4,
+  "net_debt_ebitda_max": 3.0,
+  "market_cap_usd_min": 5000000000,
+  "daily_turnover_usd_min": 100000000,
+  "fcf_margin_bonus": 0.10,
+  "price_to_base_marks": [0.72, 0.88, 1.22, 1.42]
+}

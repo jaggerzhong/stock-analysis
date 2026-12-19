@@ -1,0 +1,12 @@
+{
+  "version": "growth-research-2.0",
+  "revenue_yoy": 0.20,
+  "min_margin": 0.10,
+  "min_expansion": 0.02,
+  "min_acceleration": 0.10,
+  "strong_outcome_12m": 0.50,
+  "excess_vs_qqq_12m": 0.20,
+  "max_age_days": 160,
+  "fee": 0.0005,
+  "explanation": "按当时已披露的季度收入和营业利润率识别变化。普通排名保留第一名，最多留一个席位给增长条件通过的公司，优先连续达标、当季现金流为正、收入增速高的公司，无信号则沿用原第二名。席勒估值不影响排序和准入。"
+}

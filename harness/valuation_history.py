@@ -1,5 +1,4 @@
 """Immutable research vintages. Dates are information dates in New York."""
-from functools import lru_cache
 import math
 import statistics
 import json
@@ -31,7 +30,6 @@ def write_json(path, data, immutable=False):
             Path(tmp.name).unlink(missing_ok=True)
 
 
-@lru_cache(maxsize=4)
 def monthly_cape_history(root, before_month):
     """Latest eligible point-in-time CAPE per prior month and symbol (five-year window)."""
     cutoff = datetime.strptime(before_month, '%Y-%m')
@@ -46,8 +44,13 @@ def monthly_cape_history(root, before_month):
             inputs = row.get('inputs') or {}
             eps = inputs.get('real_eps_history') or []
             price = row.get('current_price')
-            if (str(row.get('price_date'))[:7] != month or len(eps) != 10 or not price
-                    or not all(math.isfinite(v) for v in eps) or statistics.mean(eps) <= 0):
+            if (str(row.get('price_date'))[:7] != month or inputs.get('cape_input_gap')
+                    or not isinstance(eps, list) or len(eps) != 10
+                    or not all(type(v) in (int, float) and math.isfinite(v) for v in [price, *eps])
+                    or price <= 0):
+                continue
+            halves = statistics.mean(eps[:5]), statistics.mean(eps[5:])
+            if min(halves) <= 0 or max(halves) > 2 * min(halves):
                 continue
             ratio = price / statistics.mean(eps)
             if ratio > 0 and math.isfinite(ratio):
@@ -96,6 +99,13 @@ def research_revision(old, new):
 
 
 def compare_and_archive(report, root=HISTORY):
+    annotate_revisions(report, root)
+    instant = datetime.fromisoformat(report['assessment_date']).astimezone(MARKET_TIME)
+    write_json(root / report['date'] / (instant.strftime('%H%M%S-%f') + '.json'), report, immutable=True)
+
+
+def annotate_revisions(report, root=HISTORY):
+    """Check version continuity before selecting the one immutable report to publish."""
     instant = datetime.fromisoformat(report['assessment_date']).astimezone(MARKET_TIME)
     date = instant.date().isoformat()
     if report['date'] != date:
@@ -143,7 +153,6 @@ def compare_and_archive(report, root=HISTORY):
                 if change is not None:
                     target['revision']['forecast_revision'] = dict(change, previous_as_of=prior['assessment_date'])
                     research_pending.pop(old['symbol'])
-    write_json(root / date / (instant.strftime('%H%M%S-%f') + '.json'), report, immutable=True)
 
 
 def scenario_values(entries, symbol, date):

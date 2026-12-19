@@ -1,0 +1,185 @@
+{
+  "symbol": "MRVL.US",
+  "rows": [
+    {
+      "filed": "2024-08-29",
+      "end": "2024-08-03",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/129/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2025-financial-results",
+      "revenue": 1272.9,
+      "prior_revenue": 1340.9,
+      "operating": -100.4,
+      "prior_operating": -205.7,
+      "diluted_shares": 865.7,
+      "next_sales": [
+        1377.5,
+        1522.5
+      ],
+      "cfo": 306.4,
+      "capex": 48.2,
+      "fcf": 258.2,
+      "note": "营收同比下降约 5%，营业亏损收窄。亏损期摊薄股数按基本股数列报。"
+    },
+    {
+      "filed": "2024-12-03",
+      "end": "2024-11-02",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/119/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2025-financial-results",
+      "revenue": 1516.1,
+      "prior_revenue": 1418.6,
+      "operating": -702.8,
+      "prior_operating": -146.3,
+      "diluted_shares": 865.7,
+      "next_sales": [
+        1710,
+        1890
+      ],
+      "cfo": 536.3,
+      "capex": 75,
+      "fcf": 461.3,
+      "note": "营收同比转增约 7%。重组费用计入销售成本 356.8 和营业费用 358.3，GAAP 营业利润仍为负。亏损期按基本股数列报。"
+    },
+    {
+      "filed": "2025-03-05",
+      "end": "2025-02-01",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/109/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2025-financial-results",
+      "revenue": 1817.4,
+      "prior_revenue": 1426.5,
+      "operating": 235.2,
+      "prior_operating": -33.3,
+      "diluted_shares": 879.9,
+      "next_sales": [
+        1781.25,
+        1968.75
+      ],
+      "cfo": 514,
+      "capex": 69.9,
+      "fcf": 444.1,
+      "note": "营收同比增长约 27%，GAAP 毛利率回升至 50.5%，营业利润转正。"
+    },
+    {
+      "filed": "2025-05-29",
+      "end": "2025-05-03",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/95/marvell-technology-inc-reports-first-quarter-of-fiscal-year-2026-financial-results",
+      "revenue": 1895.3,
+      "prior_revenue": 1160.9,
+      "operating": 270.6,
+      "prior_operating": -152.3,
+      "diluted_shares": 875.6,
+      "next_sales": [
+        1900,
+        2100
+      ],
+      "cfo": 332.9,
+      "capex": 118.8,
+      "fcf": 214.1,
+      "note": "营收同比增长约 63%，营业利润连续两季为正，经营现金流环比下降。"
+    },
+    {
+      "filed": "2025-08-28",
+      "end": "2025-08-02",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/989/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2026-financial-results",
+      "revenue": 2006.1,
+      "prior_revenue": 1272.9,
+      "operating": 290.1,
+      "prior_operating": -100.4,
+      "diluted_shares": 870.4,
+      "next_sales": [
+        1957,
+        2163
+      ],
+      "cfo": 461.6,
+      "capex": 47.5,
+      "fcf": 414.1,
+      "note": "营收同比增长约 58%。下季指引已反映 8 月 14 日完成的汽车以太网业务出售。"
+    },
+    {
+      "filed": "2025-12-02",
+      "end": "2025-11-01",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/999/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2026-financial-results",
+      "revenue": 2074.5,
+      "prior_revenue": 1516.1,
+      "operating": 357.8,
+      "prior_operating": -702.8,
+      "diluted_shares": 863.7,
+      "next_sales": [
+        2090,
+        2310
+      ],
+      "cfo": 582.3,
+      "capex": 73.5,
+      "fcf": 508.8,
+      "note": "出售汽车以太网业务的收益 1,830.4 计入营业利润以下，不作为经常性盈利。"
+    },
+    {
+      "filed": "2026-03-05",
+      "end": "2026-01-31",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1011/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2026-financial-results",
+      "revenue": 2218.7,
+      "prior_revenue": 1817.4,
+      "operating": 404.4,
+      "prior_operating": 235.2,
+      "diluted_shares": 856.2,
+      "next_sales": [
+        2280,
+        2520
+      ],
+      "cfo": 373.7,
+      "capex": 114.3,
+      "fcf": 259.4,
+      "note": "营收同比增长约 22%，营业利润增加，经营现金流同比下降。"
+    },
+    {
+      "filed": "2026-05-27",
+      "end": "2026-05-02",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1023/marvell-technology-inc-reports-first-quarter-of-fiscal-year-2027-financial-results",
+      "revenue": 2417.8,
+      "prior_revenue": 1895.3,
+      "operating": 339.4,
+      "prior_operating": 270.6,
+      "diluted_shares": 893.3,
+      "next_sales": [
+        2565,
+        2835
+      ],
+      "cfo": 638.8,
+      "capex": 155.7,
+      "fcf": 483.1,
+      "note": "本季完成 Celestial AI 和 XConn 收购，营收同比增长约 28%，营业利润环比回落。"
+    },
+    {
+      "filed": "2026-08-27",
+      "end": "2026-08-01",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1031/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2027-financial-results",
+      "revenue": 2739.3,
+      "prior_revenue": 2006.1,
+      "operating": 459.7,
+      "prior_operating": 290.1,
+      "diluted_shares": 921.2,
+      "next_sales": [
+        2992.5,
+        3307.5
+      ],
+      "cfo": 605.5,
+      "capex": 126.7,
+      "fcf": 478.8,
+      "note": "营收同比增长约 37%，GAAP 毛利率升至 53.1%，摊薄股数同比增加。"
+    },
+    {
+      "filed": "2026-12-01",
+      "end": "2026-10-31",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/1045/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2027-financial-results-and-provides-update-on-lumentum-transaction",
+      "revenue": 3155.2,
+      "prior_revenue": 2074.5,
+      "operating": 643.9,
+      "prior_operating": 357.8,
+      "diluted_shares": 922.3,
+      "next_sales": [
+        3705,
+        4095
+      ],
+      "cfo": 775.5,
+      "capex": 181.5,
+      "fcf": 594,
+      "note": "营收同比增长约 52%，营业利润率约 20.4%。已签约以换股方式收购 Lumentum，本季未合并其业绩。"
+    }
+  ]
+}
