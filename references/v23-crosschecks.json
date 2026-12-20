@@ -1,0 +1,54 @@
+{
+  "MRVL.US": {
+    "published": "2026-12-01",
+    "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133358/tm2630233-1_s4.htm",
+    "revision": "2026-12-17",
+    "revision_url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-138474/tm2630233-6_s4a.htm",
+    "updated_guide_url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133817/tm2630233d7_425.htm",
+    "years": [
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034
+    ],
+    "sales": [
+      20000,
+      32800,
+      53600,
+      79300,
+      99100,
+      114000,
+      127700
+    ],
+    "op_incl_sbc": [
+      6800,
+      12700,
+      21800,
+      33900,
+      42900,
+      50000,
+      56600
+    ],
+    "ufcf_incl_sbc": [
+      -200,
+      3900,
+      8400,
+      17500,
+      27900,
+      36500,
+      43000
+    ]
+  },
+  "BE.US": {
+    "published": "2026-12-01",
+    "url": "https://techcrunch.com/2026/12/01/spacex-wants-to-power-starmind-data-center-by-skirting-major-source-air-pollution-regulations/",
+    "end2027_mw": [
+      4000,
+      5000
+    ],
+    "site_url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026006516/be-20251231.htm"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "SNDK.US": {
+    "2025-10-03": ["2025-11-06", 1442, 20, 1331, "https://www.sec.gov/Archives/edgar/data/2023554/000162828025050180/sndkq1fy26ex991-pressrelea.htm"],
+    "2026-01-02": ["2026-01-29", 1539, 20, 583, "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-second-quarter-2026-financial-results"],
+    "2026-04-03": ["2026-04-30", 3735, 0, 0, "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2026-financial-results"],
+    "2026-07-03": ["2026-08-05", 4762, 0, 0, "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-fourth-quarter-2026-financial-results"],
+    "2026-10-02": ["2026-10-29", 5136, 0, 0, "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results"]
+  }
+}

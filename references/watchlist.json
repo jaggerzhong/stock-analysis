@@ -424,26 +424,127 @@
         ],
         "notes": "CUDA生态锁定+算力龙头，但估值、客户集中和自研芯片是主要风险"
       }
+    },
+    {
+      "symbol": "TSM.US",
+      "name": "台积电",
+      "name_en": "Taiwan Semiconductor",
+      "sector": "Technology",
+      "description": "先进制程与封装，跟踪先进制程产能、封装交付、毛利率和海外扩产成本",
+      "priority": 1,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "AVGO.US",
+      "name": "博通",
+      "name_en": "Broadcom",
+      "sector": "Technology",
+      "description": "定制算力与网络，跟踪定制加速器与交换芯片、软件现金流、客户集中与债务",
+      "priority": 1,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "MU.US",
+      "name": "美光",
+      "name_en": "Micron Tech",
+      "sector": "Technology",
+      "description": "存储，跟踪HBM 交付、DRAM 价格、库存周期和产能投入",
+      "priority": 1,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "ANET.US",
+      "name": "Arista 网络",
+      "name_en": "Arista Networks",
+      "sector": "Technology",
+      "description": "数据中心交换网络，跟踪以太网端口升级、云客户验收、毛利率与回款",
+      "priority": 1,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "ETN.US",
+      "name": "伊顿",
+      "name_en": "Eaton",
+      "sector": "Industrials",
+      "description": "配电系统，跟踪电气订单转交付、并购影响与杠杆",
+      "priority": 1,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "VRT.US",
+      "name": "维谛技术",
+      "name_en": "Vertiv",
+      "sector": "Industrials",
+      "description": "机柜供电与液冷，跟踪有机订单、冷却方案、递延收入与交期",
+      "priority": 1,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "ASML.US",
+      "name": "阿斯麦",
+      "name_en": "ASML",
+      "sector": "Technology",
+      "description": "光刻设备，跟踪EUV 验收、客户预付款、出口许可和欧元汇率",
+      "priority": 2,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "COHR.US",
+      "name": "高意",
+      "name_en": "Coherent Corp.",
+      "sector": "Technology",
+      "description": "光器件，跟踪光模块和磷化铟扩产、利用率及自由现金流",
+      "priority": 2,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "FIX.US",
+      "name": "Comfort Systems USA",
+      "name_en": "Comfort Systems USA",
+      "sector": "Industrials",
+      "description": "数据中心施工，跟踪在手工程、施工验收、预收款、分包成本与毛利",
+      "priority": 2,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
+    },
+    {
+      "symbol": "WMB.US",
+      "name": "威廉姆斯",
+      "name_en": "Williams",
+      "sector": "Energy",
+      "description": "天然气管输与供气，跟踪管线长约、供电项目审批投产、融资和少数股东权益",
+      "priority": 2,
+      "is_pinned": false,
+      "added_on": "2026-12-19"
     }
   ],
   "metadata": {
     "created_at": "2026-04-20",
-    "updated_at": "2026-08-05",
-    "source": "longbridge watchlist --format json",
+    "updated_at": "2026-12-19",
+    "source": "本地 Skill 观察表，原名单与用户确认的 AI 产业链增补",
     "source_group": "all",
-    "total_count": 21,
+    "total_count": 31,
     "pinned_count": 6,
     "sectors": {
-      "Technology": 8,
+      "Technology": 14,
       "Utilities": 2,
       "Consumer Cyclical": 2,
       "Financial Services": 1,
+      "Industrials": 5,
       "Basic Materials": 1,
       "Technology ETF": 1,
-      "Industrials": 2,
       "Broad Market ETF": 1,
       "Volatility ETF": 1,
-      "Index": 2
+      "Index": 2,
+      "Energy": 1
     }
   }
 }

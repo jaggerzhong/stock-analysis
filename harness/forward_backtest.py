@@ -25,6 +25,7 @@ from harness.inflection_backtest import (
     window,
 )
 from harness.inflection_backtest import plans as original_plans
+from harness.issuer_history import quarterly_facts
 from harness.quarterly_history import _filings
 from harness.risk_statistics import paired_test
 from harness.valuation_experiment import table
@@ -59,9 +60,7 @@ def balance_index(cache, s):
     )
     found = defaultdict(lambda: defaultdict(set))
     for cik in ISSUERS[s]["ciks"]:
-        facts = json.loads((cache / f"CIK{cik:010d}.json").read_bytes())["facts"][
-            "us-gaap"
-        ]
+        facts = quarterly_facts(cache, ISSUERS[s], cik)
         for k in keys:
             for x in facts.get(k, {}).get("units", {}).get("USD", []):
                 found[(x["accn"], x["end"], x["filed"])][k].add(x["val"])

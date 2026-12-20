@@ -1,0 +1,953 @@
+{
+  "unit": "millions",
+  "issuers": {
+    "BABA.US": {
+      "currency": "CNY",
+      "records": [
+        {
+          "start": "2014-04-01",
+          "end": "2015-03-31",
+          "period": "FY",
+          "filed": "2015-06-25",
+          "form": "20-F",
+          "revenue": 76204.0,
+          "operating": 23135.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000104746915005768/0001047469-15-005768-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2015-04-01",
+          "end": "2016-03-31",
+          "period": "FY",
+          "filed": "2016-05-24",
+          "form": "20-F",
+          "revenue": 101143.0,
+          "operating": 29102.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000104746916013400/0001047469-16-013400-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2016-04-01",
+          "end": "2017-03-31",
+          "period": "FY",
+          "filed": "2017-06-15",
+          "form": "20-F",
+          "revenue": 158273.0,
+          "operating": 48055.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000104746917004019/0001047469-17-004019-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2017-04-01",
+          "end": "2018-03-31",
+          "period": "FY",
+          "filed": "2018-07-27",
+          "form": "20-F",
+          "revenue": 250266.0,
+          "operating": 69314.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000104746918005257/0001047469-18-005257-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2018-04-01",
+          "end": "2019-03-31",
+          "period": "FY",
+          "filed": "2019-06-05",
+          "form": "20-F",
+          "revenue": 376844.0,
+          "operating": 57084.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000104746919003492/0001047469-19-003492-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2019-04-01",
+          "end": "2020-03-31",
+          "period": "FY",
+          "filed": "2020-07-09",
+          "form": "20-F",
+          "revenue": 509711.0,
+          "operating": 91430.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465920082409/0001104659-20-082409-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2020-04-01",
+          "end": "2021-03-31",
+          "period": "FY",
+          "filed": "2021-07-27",
+          "form": "20-F",
+          "revenue": 717289.0,
+          "operating": 89678.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465921096092/0001104659-21-096092-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2021-04-01",
+          "end": "2022-03-31",
+          "period": "FY",
+          "filed": "2022-07-26",
+          "form": "20-F",
+          "revenue": 853062.0,
+          "operating": 69638.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465922082622/0001104659-22-082622-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2022-04-01",
+          "end": "2023-03-31",
+          "period": "FY",
+          "filed": "2023-07-21",
+          "form": "20-F",
+          "revenue": 868687.0,
+          "operating": 100351.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000095017023033752/0000950170-23-033752-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2023-04-01",
+          "end": "2024-03-31",
+          "period": "FY",
+          "filed": "2024-05-23",
+          "form": "20-F",
+          "revenue": 941168.0,
+          "operating": 113350.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000095017024063767/0000950170-24-063767-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2024-04-01",
+          "end": "2025-03-31",
+          "period": "FY",
+          "filed": "2025-06-26",
+          "form": "20-F",
+          "revenue": 996347.0,
+          "operating": 140905.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000095017025090161/0000950170-25-090161-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2025-04-01",
+          "end": "2026-03-31",
+          "period": "FY",
+          "filed": "2026-05-20",
+          "form": "20-F",
+          "revenue": 1023670.0,
+          "operating": 50150.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/0001193125-26-231755-index.htm",
+          "tags": [
+            "us-gaap",
+            "Revenues",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2026-04-01",
+          "end": "2026-06-30",
+          "period": "Q",
+          "filed": "2026-08-20",
+          "form": "6-K",
+          "revenue": 268953,
+          "operating": 15161,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926099220/tm2623667d1_ex99-1.htm"
+        },
+        {
+          "start": "2026-04-01",
+          "end": "2026-09-30",
+          "period": "H1",
+          "filed": "2026-11-19",
+          "form": "6-K",
+          "revenue": 540472,
+          "operating": 44277,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm"
+        },
+        {
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "period": "Q",
+          "filed": "2026-11-19",
+          "form": "6-K",
+          "revenue": 271519,
+          "operating": 29116,
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm"
+        }
+      ],
+      "cik": 1577552,
+      "cache_sha256": "f279f7ebed84764698a3a232290c428d2f5afa094dcaee5c9537b7e0affe26fd"
+    },
+    "SBSW.US": {
+      "currency": "ZAR",
+      "records": [
+        {
+          "start": "2020-01-01",
+          "end": "2020-12-31",
+          "period": "FY",
+          "filed": "2021-04-22",
+          "form": "20-F",
+          "revenue": 127392.4,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000110465921053622/0001104659-21-053622-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "CostOfSales"
+          ],
+          "cost_of_sales": 83368.8
+        },
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period": "FY",
+          "filed": "2022-04-22",
+          "form": "20-F",
+          "revenue": 172194.0,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000178690922000026/0001786909-22-000026-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "CostOfSales"
+          ],
+          "cost_of_sales": 109306.0
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period": "FY",
+          "filed": "2023-04-24",
+          "form": "20-F",
+          "revenue": 138288.0,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000178690923000034/0001786909-23-000034-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "CostOfSales"
+          ],
+          "cost_of_sales": 101624.0
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "period": "FY",
+          "filed": "2024-04-26",
+          "form": "20-F",
+          "revenue": 113684.0,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000178690924000019/0001786909-24-000019-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "CostOfSales"
+          ],
+          "cost_of_sales": 99768.0
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "period": "FY",
+          "filed": "2025-04-25",
+          "form": "20-F",
+          "revenue": 112129.0,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000178690925000021/0001786909-25-000021-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "CostOfSales"
+          ],
+          "cost_of_sales": 105208.0
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "period": "FY",
+          "filed": "2026-04-24",
+          "form": "20-F",
+          "revenue": 129677,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000162828026026991/R3.htm",
+          "cost_of_sales": 97806
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-06-30",
+          "period": "H1",
+          "filed": "2026-09-01",
+          "form": "6-K",
+          "revenue": 89977,
+          "operating": null,
+          "source": "https://www.sec.gov/Archives/edgar/data/1786909/000162828026059701/form6-kh137.htm",
+          "cost_of_sales": 60453
+        }
+      ],
+      "cik": 1786909,
+      "cache_sha256": "5eef5254a3f60cfe19b2fa42774054777674ef8acfaf5baf00ddd38b56ba261f"
+    },
+    "TSM.US": {
+      "currency": "TWD",
+      "records": [
+        {
+          "start": "2017-01-01",
+          "end": "2017-12-31",
+          "period": "FY",
+          "filed": "2018-04-19",
+          "form": "20-F",
+          "revenue": 977447.2,
+          "operating": 385559.2,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312518121866/0001193125-18-121866-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2018-01-01",
+          "end": "2018-12-31",
+          "period": "FY",
+          "filed": "2019-04-17",
+          "form": "20-F",
+          "revenue": 1031473.6,
+          "operating": 383623.5,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312519108390/0001193125-19-108390-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2019-01-01",
+          "end": "2019-12-31",
+          "period": "FY",
+          "filed": "2020-04-15",
+          "form": "20-F",
+          "revenue": 1069985.4,
+          "operating": 372701.1,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312520107579/0001193125-20-107579-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2020-01-01",
+          "end": "2020-12-31",
+          "period": "FY",
+          "filed": "2021-04-16",
+          "form": "20-F",
+          "revenue": 1339254.8,
+          "operating": 566783.7,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312521118512/0001193125-21-118512-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period": "FY",
+          "filed": "2022-04-14",
+          "form": "20-F",
+          "revenue": 1587415.0,
+          "operating": 649980.9,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522104891/0001193125-22-104891-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period": "FY",
+          "filed": "2023-04-20",
+          "form": "20-F",
+          "revenue": 2263891.3,
+          "operating": 1121278.9,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312523107214/0001193125-23-107214-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "period": "FY",
+          "filed": "2024-04-18",
+          "form": "20-F",
+          "revenue": 2161735.8,
+          "operating": 921465.6,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312524099840/0001193125-24-099840-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "period": "FY",
+          "filed": "2025-04-17",
+          "form": "20-F",
+          "revenue": 2894307.7,
+          "operating": 1322053.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000119312525083423/0001193125-25-083423-index.htm",
+          "tags": [
+            "ifrs-full",
+            "Revenue",
+            "ProfitLossFromOperatingActivities"
+          ]
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "period": "FY",
+          "filed": "2026-02-10",
+          "form": "6-K",
+          "revenue": 3809054.272,
+          "operating": 1936091.677,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000017/tsm-boardx20260210x6k.htm"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "period": "Q",
+          "filed": "2026-04-16",
+          "form": "6-K",
+          "revenue": 1134103,
+          "operating": 658966,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000199/a1q26e_withguidancexfinal.htm",
+          "preliminary": true
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "period": "Q",
+          "filed": "2026-05-12",
+          "form": "6-K",
+          "revenue": 1134103.44,
+          "operating": 658966.142,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000274/tsm-boardx20260512.htm"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-06-30",
+          "period": "H1",
+          "filed": "2026-08-11",
+          "form": "6-K",
+          "revenue": 2404483.69,
+          "operating": 1425568.793,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000536/tsm-boardx20260811.htm"
+        },
+        {
+          "start": "2026-04-01",
+          "end": "2026-06-30",
+          "period": "Q",
+          "filed": "2026-07-16",
+          "form": "6-K",
+          "revenue": 1270381,
+          "operating": 766603,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000451/a2q26e_withguidancexfinal.htm",
+          "preliminary": true
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "period": "9M",
+          "filed": "2026-11-10",
+          "form": "6-K",
+          "revenue": 3898726.974,
+          "operating": 2302013.957,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000797/tsm-boardx202611xx.htm"
+        },
+        {
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "period": "Q",
+          "filed": "2026-10-15",
+          "form": "6-K",
+          "revenue": 1494243,
+          "operating": 876445,
+          "source": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000726/a3q26e_withguidancexfinal.htm",
+          "preliminary": true
+        }
+      ],
+      "cik": 1046179,
+      "cache_sha256": "d3ebb91e3ad78c9482e238c4db36df60b295a3b49ca137774706f4f5e526044a"
+    },
+    "ASML.US": {
+      "currency": "EUR",
+      "records": [
+        {
+          "start": "2014-01-01",
+          "end": "2014-12-31",
+          "period": "FY",
+          "filed": "2015-02-11",
+          "form": "20-F",
+          "revenue": 5856.277,
+          "operating": 1282.235,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000119312515042676/0001193125-15-042676-index.htm",
+          "tags": [
+            "us-gaap",
+            "SalesRevenueNet",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2015-01-01",
+          "end": "2015-12-31",
+          "period": "FY",
+          "filed": "2016-02-05",
+          "form": "20-F",
+          "revenue": 6287.375,
+          "operating": 1565.135,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796616000017/0000937966-16-000017-index.htm",
+          "tags": [
+            "us-gaap",
+            "SalesRevenueNet",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2016-01-01",
+          "end": "2016-12-31",
+          "period": "FY",
+          "filed": "2017-02-08",
+          "form": "20-F",
+          "revenue": 6794.752,
+          "operating": 1657.734,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796617000007/0000937966-17-000007-index.htm",
+          "tags": [
+            "us-gaap",
+            "SalesRevenueNet",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2017-01-01",
+          "end": "2017-12-31",
+          "period": "FY",
+          "filed": "2018-02-07",
+          "form": "20-F",
+          "revenue": 9052.8,
+          "operating": 2496.2,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796618000007/0000937966-18-000007-index.htm",
+          "tags": [
+            "us-gaap",
+            "SalesRevenueNet",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2018-01-01",
+          "end": "2018-12-31",
+          "period": "FY",
+          "filed": "2019-02-06",
+          "form": "20-F",
+          "revenue": 10944.0,
+          "operating": 2965.3,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796619000007/0000937966-19-000007-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2019-01-01",
+          "end": "2019-12-31",
+          "period": "FY",
+          "filed": "2020-02-12",
+          "form": "20-F",
+          "revenue": 11820.0,
+          "operating": 2790.8,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796620000011/0000937966-20-000011-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2020-01-01",
+          "end": "2020-12-31",
+          "period": "FY",
+          "filed": "2021-02-10",
+          "form": "20-F",
+          "revenue": 13978.5,
+          "operating": 4051.5,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796621000007/0000937966-21-000007-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2021-01-01",
+          "end": "2021-12-31",
+          "period": "FY",
+          "filed": "2022-02-09",
+          "form": "20-F",
+          "revenue": 18611.0,
+          "operating": 6750.1,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/0000937966-22-000013-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period": "FY",
+          "filed": "2023-02-15",
+          "form": "20-F",
+          "revenue": 21173.4,
+          "operating": 6500.7,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796623000014/0000937966-23-000014-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "period": "FY",
+          "filed": "2024-02-14",
+          "form": "20-F",
+          "revenue": 27558.5,
+          "operating": 9042.3,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796624000008/0000937966-24-000008-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "period": "FY",
+          "filed": "2025-03-05",
+          "form": "20-F",
+          "revenue": 28262.9,
+          "operating": 9022.6,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000093796625000009/0000937966-25-000009-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "period": "FY",
+          "filed": "2026-02-25",
+          "form": "20-F",
+          "revenue": 32667.3,
+          "operating": 11301.4,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-03-29",
+          "period": "Q",
+          "filed": "2026-04-15",
+          "form": "6-K",
+          "revenue": 8766.9,
+          "operating": 3157.8,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026025147/financialstatementsusgaa.htm"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-06-28",
+          "period": "H1",
+          "filed": "2026-07-15",
+          "form": "6-K",
+          "revenue": 18093.4,
+          "operating": 6613.9,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026048235/financialstatementsusgaa.htm"
+        },
+        {
+          "start": "2026-03-30",
+          "end": "2026-06-28",
+          "period": "Q",
+          "filed": "2026-07-15",
+          "form": "6-K",
+          "revenue": 9326.5,
+          "operating": 3456.1,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026048235/financialstatementsusgaa.htm"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-09-27",
+          "period": "9M",
+          "filed": "2026-10-14",
+          "form": "6-K",
+          "revenue": 29755.4,
+          "operating": 11786.8,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm"
+        },
+        {
+          "start": "2026-06-29",
+          "end": "2026-09-27",
+          "period": "Q",
+          "filed": "2026-10-14",
+          "form": "6-K",
+          "revenue": 11662.0,
+          "operating": 5172.8,
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm"
+        }
+      ],
+      "cik": 937966,
+      "cache_sha256": "28be6fd0f5608350ec396ae5d5097e45da95f4f29ad3fbd19aac328a15cce3d4"
+    },
+    "SPCX.US": {
+      "currency": "USD",
+      "records": [
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "period": "FY",
+          "filed": "2026-06-12",
+          "form": "424B4",
+          "revenue": 10387,
+          "operating": -3505,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "period": "FY",
+          "filed": "2026-06-12",
+          "form": "424B4",
+          "revenue": 14015,
+          "operating": 466,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "period": "FY",
+          "filed": "2026-06-12",
+          "form": "424B4",
+          "revenue": 18674,
+          "operating": -2589,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-03-31",
+          "period": "Q",
+          "filed": "2026-06-12",
+          "form": "424B4",
+          "revenue": 4694,
+          "operating": -1943,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-06-30",
+          "period": "H1",
+          "filed": "2026-08-04",
+          "form": "10-Q",
+          "revenue": 12508.0,
+          "operating": -2086.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026052535/0001628280-26-052535-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2026-04-01",
+          "end": "2026-06-30",
+          "period": "Q",
+          "filed": "2026-08-04",
+          "form": "10-Q",
+          "revenue": 7814.0,
+          "operating": -143.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026052535/0001628280-26-052535-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-09-30",
+          "period": "9M",
+          "filed": "2026-10-22",
+          "form": "10-Q",
+          "revenue": 27083.0,
+          "operating": 705.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/0001628280-26-066880-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        },
+        {
+          "start": "2026-07-01",
+          "end": "2026-09-30",
+          "period": "Q",
+          "filed": "2026-10-22",
+          "form": "10-Q",
+          "revenue": 14575.0,
+          "operating": 2791.0,
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/0001628280-26-066880-index.htm",
+          "tags": [
+            "us-gaap",
+            "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "OperatingIncomeLoss"
+          ]
+        }
+      ],
+      "cik": 1181412,
+      "cache_sha256": "286ce06020ae7184141be501b7106afaefae456380f804d56d1ff6466eb5a89a",
+      "listed": "2026-06-12"
+    },
+    "2513.HK": {
+      "currency": "CNY",
+      "records": [
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "period": "FY",
+          "filed": "2025-12-30",
+          "form": "HKEX prospectus",
+          "revenue": 57.409,
+          "operating": -98.719,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1230/2025123000017.pdf#page=23"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "period": "FY",
+          "filed": "2025-12-30",
+          "form": "HKEX prospectus",
+          "revenue": 124.538,
+          "operating": -625.723,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1230/2025123000017.pdf#page=23"
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-06-30",
+          "period": "H1",
+          "filed": "2025-12-30",
+          "form": "HKEX prospectus",
+          "revenue": 44.909,
+          "operating": -1029.493,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1230/2025123000017.pdf#page=23"
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "period": "FY",
+          "filed": "2025-12-30",
+          "form": "HKEX prospectus",
+          "revenue": 312.414,
+          "operating": -2538.352,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1230/2025123000017.pdf#page=23"
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-06-30",
+          "period": "H1",
+          "filed": "2025-12-30",
+          "form": "HKEX prospectus",
+          "revenue": 190.877,
+          "operating": -1899.225,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1230/2025123000017.pdf#page=23"
+        },
+        {
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "period": "FY",
+          "filed": "2026-03-31",
+          "form": "HKEX annual results",
+          "revenue": 724.334,
+          "operating": -3786.75,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0331/2026033101549.pdf#page=18"
+        },
+        {
+          "start": "2026-01-01",
+          "end": "2026-06-30",
+          "period": "H1",
+          "filed": "2026-08-31",
+          "form": "HKEX interim results",
+          "revenue": 953.892,
+          "operating": -2146.552,
+          "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0831/2026083101540_c.pdf#page=35"
+        }
+      ],
+      "listed": "2026-01-08",
+      "listing_source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0419/2026041900085.pdf#page=85"
+    }
+  }
+}

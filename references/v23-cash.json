@@ -1,0 +1,156 @@
+[
+  {
+    "symbol": "BE.US",
+    "end": "2025-03-31",
+    "filed": "2025-04-30",
+    "cfo": -110.682,
+    "capex": 14.259,
+    "sbc": 30.054,
+    "sales": 326.021,
+    "op": -19.07,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828025021160/be-20250331.htm"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2025-06-30",
+    "filed": "2025-07-31",
+    "cfo": -213.111,
+    "capex": 7.245,
+    "sbc": 29.284,
+    "sales": 401.242,
+    "op": -3.503,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828025037074/be-20250630.htm"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2025-09-30",
+    "filed": "2025-10-28",
+    "cfo": 19.669,
+    "capex": 12.301,
+    "sbc": 37.255,
+    "sales": 519.048,
+    "op": 7.846,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828025046844/be-20250930.htm"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2025-12-31",
+    "filed": "2026-02-09",
+    "cfo": 418.073,
+    "capex": 22.954,
+    "sbc": 42.813,
+    "sales": 777.683,
+    "op": 87.529,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026006516/be-20251231.htm"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2026-03-31",
+    "filed": "2026-04-29",
+    "cfo": 73.61,
+    "capex": 26.182,
+    "sbc": 48.215,
+    "sales": 751.054,
+    "op": 72.19,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026028021/be-20260331.htm"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2026-06-30",
+    "filed": "2026-07-28",
+    "cfo": 226.432,
+    "capex": 51.641,
+    "sbc": 52.217,
+    "sales": 1065.365,
+    "op": 182.237,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026050247/be-20260630.htm"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2026-09-30",
+    "filed": "2026-10-22",
+    "cfo": -27.147,
+    "capex": 153.487,
+    "sbc": 57.209,
+    "sales": 1235.837,
+    "op": 225.449,
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026066931/be-20260930.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2025-05-03",
+    "filed": "2025-05-30",
+    "cfo": 332.9,
+    "capex": 118.8,
+    "sbc": 142.1,
+    "sales": 1895.3,
+    "op": 270.6,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563225000117/mrvl-20250503.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2025-08-02",
+    "filed": "2025-08-29",
+    "cfo": 461.6,
+    "capex": 47.5,
+    "sbc": 153.6,
+    "sales": 2006.1,
+    "op": 290.1,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563225000189/mrvl-20250802.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2025-11-01",
+    "filed": "2025-12-03",
+    "cfo": 582.3,
+    "capex": 73.5,
+    "sbc": 152.1,
+    "sales": 2074.5,
+    "op": 357.8,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563225000197/mrvl-20251101.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2026-01-31",
+    "filed": "2026-03-11",
+    "cfo": 373.7,
+    "capex": 114.3,
+    "sbc": 143.0,
+    "sales": 2218.7,
+    "op": 404.4,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2026-05-02",
+    "filed": "2026-05-28",
+    "cfo": 638.8,
+    "capex": 155.7,
+    "sbc": 207.6,
+    "sales": 2417.8,
+    "op": 339.4,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000019/mrvl-20260502.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2026-08-01",
+    "filed": "2026-08-28",
+    "cfo": 605.5,
+    "capex": 126.7,
+    "sbc": 326.2,
+    "sales": 2739.3,
+    "op": 459.7,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000025/mrvl-20260801.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2026-10-31",
+    "filed": "2026-12-01",
+    "cfo": 775.5,
+    "capex": 181.5,
+    "sbc": 299.4,
+    "sales": 3155.2,
+    "op": 643.9,
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm"
+  }
+]

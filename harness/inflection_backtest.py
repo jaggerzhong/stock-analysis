@@ -1,7 +1,6 @@
 """Offline, monthly matched comparison against the strict A+B bridge."""
 
 import argparse
-import json
 from collections import defaultdict
 from datetime import date, timedelta
 from math import isclose
@@ -17,6 +16,7 @@ from harness.ab_turnover import simulate
 from harness.ab_validation import plans_for
 from harness.growth_backtest import annual_errors
 from harness.historical_valuation import ISSUERS, read_series, split_factor
+from harness.issuer_history import quarterly_facts
 from harness.quarterly_history import _filings, _point
 from harness.risk_statistics import paired_test
 from harness.valuation_experiment import table
@@ -35,10 +35,8 @@ def shift(day, n):
 def diluted(cache, s):
     result = defaultdict(list)
     for cik in ISSUERS[s]["ciks"]:
-        facts = json.loads((cache / f"CIK{cik:010d}.json").read_bytes())["facts"]
-        for item in (
-            facts["us-gaap"].get(SHARE_TAG, {}).get("units", {}).get("shares", [])
-        ):
+        facts = quarterly_facts(cache, ISSUERS[s], cik)
+        for item in facts.get(SHARE_TAG, {}).get("units", {}).get("shares", []):
             result[item["accn"]].append(item)
     return result
 

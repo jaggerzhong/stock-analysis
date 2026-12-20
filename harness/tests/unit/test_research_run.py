@@ -201,7 +201,7 @@ def test_replay_reads_only_archive(local, monkeypatch, capsys):
         workflow.sys, "argv", ["program", "--replay", str(path.with_suffix(".json"))]
     )
     assert workflow.main() == 0
-    assert path.read_text().strip() == capsys.readouterr().out.strip()
+    assert path.read_text() == capsys.readouterr().out
 
 
 def test_earnings_period_changes_even_if_calendar_missed(tmp_path):

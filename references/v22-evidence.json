@@ -1,0 +1,325 @@
+[
+  {
+    "symbol": "BE.US",
+    "published": "2024-08-08",
+    "kind": "asp_reference",
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828024036219/be-20240630.htm",
+    "product": 226.308,
+    "accepted": 67
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-01-08",
+    "kind": "buyer",
+    "url": "https://www.sec.gov/Archives/edgar/data/4904/000000490426000003/aep-20260104.htm",
+    "purchase": 2650
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-02-05",
+    "kind": "outlook",
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-with-Record-Full-Year-Revenues/default.aspx",
+    "end": "2025-12-31",
+    "fiscal": 2026,
+    "anchor_range": [
+      3100,
+      3300
+    ],
+    "gross": 0.308,
+    "opex": 152.366
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-02-05",
+    "kind": "backlog",
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-with-Record-Full-Year-Revenues/default.aspx",
+    "product": 6000,
+    "includes_service": 20000
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-02-09",
+    "kind": "plant",
+    "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026006516/be-20251231.htm",
+    "initial_mw": 1000,
+    "target_mw": 2000,
+    "site_mw": 5000,
+    "capex_per_gw": [
+      100,
+      150
+    ],
+    "months_per_gw": [
+      6,
+      9
+    ]
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-04-13",
+    "kind": "contract",
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-and-Oracle-Expand-Strategic-Partnership-to-Deploy-up-to-2-8-GW-to-Accelerate-AI-Infrastructure-Build-Out/",
+    "firm_mw": 1200,
+    "framework_mw": 2800
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-04-28",
+    "kind": "outlook",
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-First-Quarter-2026-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+    "end": "2026-03-31",
+    "fiscal": 2026,
+    "anchor_range": [
+      3400,
+      3800
+    ],
+    "gross": 0.3,
+    "opex": 153.354
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-07-28",
+    "kind": "outlook",
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Second-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+    "end": "2026-06-30",
+    "fiscal": 2026,
+    "anchor_range": [
+      3900,
+      4200
+    ],
+    "gross": 0.334,
+    "opex": 173.335
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-10-22",
+    "kind": "outlook",
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-Third-Quarter-2026-Financial-Results-and-Raises-Full-Year-2026-Guidance/default.aspx",
+    "end": "2026-09-30",
+    "fiscal": 2026,
+    "anchor_range": [
+      4400,
+      4600
+    ],
+    "gross": 0.338,
+    "opex": 191.655
+  },
+  {
+    "symbol": "BE.US",
+    "published": "2026-11-05",
+    "kind": "framework",
+    "url": "https://www.nttdata.com/en-gb/news/2026/ntt-data-announces-agreement-with-bloom-energy",
+    "headline_mw": 900
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-03-05",
+    "kind": "outlook",
+    "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-marvell-technology-q4-2026-beats-expectations-93CH-4545743",
+    "end": "2026-01-31",
+    "fiscal": 2027,
+    "anchor": 11000,
+    "demand": 15000,
+    "anchor_basis": "call_approximation",
+    "release_url": "https://investor.marvell.com/news-events/press-releases/detail/1011/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2026-financial-results",
+    "revenue_dc": 1651.3,
+    "orders": true,
+    "other_quarter": 567.4,
+    "supplier_prepayment": null
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-03-11",
+    "kind": "supply",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm",
+    "fiscal": 2027,
+    "commitments": [
+      476.6,
+      68.6,
+      66.3
+    ],
+    "amortization": [
+      814,
+      284.8,
+      131.8,
+      109.5
+    ],
+    "quarters": 4
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-03-31",
+    "kind": "partnership",
+    "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-AI-Ecosystem-Expands-as-Marvell-Joins-Forces-Through-NVLink-Fusion/",
+    "investment": 2000
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-05-27",
+    "kind": "outlook",
+    "url": "https://www.roic.ai/quote/TSX-MRV/transcripts/2027-year/1-quarter",
+    "end": "2026-05-02",
+    "fiscal": 2027,
+    "anchor": 11500,
+    "demand": 16500,
+    "anchor_basis": "call_approximation",
+    "release_url": "https://investor.marvell.com/news-events/press-releases/detail/1023/marvell-technology-inc-reports-first-quarter-of-fiscal-year-2027-financial-results",
+    "revenue_dc": 1832.7,
+    "orders": true,
+    "other_quarter": 585.1,
+    "supplier_prepayment": null
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-05-28",
+    "kind": "supply",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000019/mrvl-20260502.htm",
+    "fiscal": 2027,
+    "commitments": [
+      174.4,
+      68.4,
+      66.3
+    ],
+    "amortization": [
+      600.2,
+      292.7,
+      139.6,
+      117.2
+    ],
+    "quarters": 3
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-08-28",
+    "kind": "supply",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000025/mrvl-20260801.htm",
+    "fiscal": 2027,
+    "commitments": [
+      2125.4,
+      2178.3,
+      2201.8
+    ],
+    "amortization": [
+      385.3,
+      292.7,
+      139.6,
+      117.2
+    ],
+    "quarters": 2
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-08-31",
+    "kind": "outlook",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/08/31/marvell-mrvl-q2-2027-earnings-call-transcript/",
+    "end": "2026-08-01",
+    "fiscal": 2027,
+    "anchor": 12000,
+    "demand": 18000,
+    "anchor_basis": "call_approximation",
+    "release_url": "https://investor.marvell.com/news-events/press-releases/detail/1031/marvell-technology-inc-reports-second-quarter-of-fiscal-year-2027-financial-results",
+    "revenue_dc": 2171.5,
+    "orders": true,
+    "other_quarter": 567.8,
+    "supplier_prepayment": null
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-12-01",
+    "kind": "supply",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm",
+    "fiscal": 2027,
+    "commitments": [
+      5636.2,
+      2275.5,
+      2415.6
+    ],
+    "amortization": [
+      191.8,
+      292.7,
+      139.6,
+      117.2
+    ],
+    "quarters": 1
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-12-02",
+    "kind": "outlook",
+    "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-133817/tm2630233d7_425.htm",
+    "end": "2026-10-31",
+    "fiscal": 2027,
+    "anchor": 12212.3,
+    "demand": 22000,
+    "anchor_basis": "nine_months_plus_q4",
+    "release_url": "https://investor.marvell.com/news-events/press-releases/detail/1045/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2027-financial-results-and-provides-update-on-lumentum-transaction",
+    "revenue_dc": 2650.4,
+    "orders": true,
+    "other_quarter": 504.8,
+    "supplier_prepayment": 1000
+  },
+  {
+    "symbol": "MRVL.US",
+    "published": "2026-12-17",
+    "kind": "standalone_check",
+    "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001104659-26-138474/tm2630233-6_s4a.htm",
+    "years": [
+      2028,
+      2029,
+      2030
+    ],
+    "sales": [
+      20000,
+      32800,
+      53600
+    ],
+    "op_incl_sbc": [
+      6800,
+      12700,
+      21800
+    ],
+    "ufcf_incl_sbc": [
+      -200,
+      3900,
+      8400
+    ]
+  },
+  {
+    "symbol": "MU.US",
+    "published": "2026-06-24",
+    "kind": "agreements",
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-Third-Quarter-of-Fiscal-2026/default.aspx",
+    "commitment_amount": null
+  },
+  {
+    "symbol": "NVDA.US",
+    "published": "2026-04-29",
+    "kind": "capex",
+    "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-First-Quarter-2026-Results/",
+    "prior": 125000,
+    "updated": 135000
+  },
+  {
+    "symbol": "NVDA.US",
+    "published": "2026-04-29",
+    "kind": "capex_context",
+    "url": "https://www.microsoft.com/en-us/Investor/events/fy-2026/earnings-fy-2026-q3",
+    "announced": 190000,
+    "component_inflation": 25000
+  },
+  {
+    "symbol": "SNDK.US",
+    "published": "2026-04-30",
+    "kind": "agreements",
+    "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2026-financial-results",
+    "count": 5
+  },
+  {
+    "symbol": "SNDK.US",
+    "published": "2026-05-01",
+    "kind": "rpo",
+    "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026029401/sndk-20260403.htm",
+    "next_12m": 6240,
+    "bit_growth": 0,
+    "asp_growth": 2.48
+  }
+]

@@ -1,0 +1,946 @@
+[
+  {
+    "symbol": "AAPL.US",
+    "release": "2025-01-30",
+    "published": "2025-01-27",
+    "revision": -0.011,
+    "eps": null,
+    "url": "https://www.zacks.com/stock/news/2403723/unveiling-apple-aapl-q1-outlook-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2025-05-01",
+    "published": "2025-04-24",
+    "revision": -0.0364,
+    "eps": 1.6,
+    "url": "https://www.zacks.com/stock/news/2454797/apple-aapl-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2025-07-31",
+    "published": "2025-07-24",
+    "revision": -0.0027,
+    "eps": 1.42,
+    "url": "https://www.zacks.com/stock/news/2612565/apple-aapl-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2025-10-30",
+    "published": "2025-10-23",
+    "revision": -0.0076,
+    "eps": 1.74,
+    "url": "https://www.zacks.com/stock/news/2775280/apple-aapl-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2026-01-29",
+    "published": "2026-01-22",
+    "revision": 0.0045,
+    "eps": 2.65,
+    "url": "https://www.zacks.com/stock/news/2821247/apple-aapl-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2026-04-30",
+    "published": "2026-04-23",
+    "revision": 0.0238,
+    "eps": 1.91,
+    "url": "https://www.zacks.com/stock/news/2906637/apple-aapl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2026-07-30",
+    "published": "2026-07-23",
+    "revision": 0.0049,
+    "eps": 1.88,
+    "url": "https://www.zacks.com/stock/news/2959303/apple-aapl-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2026-11-02",
+    "published": "2026-10-26",
+    "revision": -0.0101,
+    "eps": 2,
+    "url": "https://www.zacks.com/stock/news/3014919/apple-aapl-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "ANET.US",
+    "release": "2025-08-05",
+    "published": "2025-07-29",
+    "revision": 0.0025,
+    "eps": 0.65,
+    "url": "https://www.zacks.com/stock/news/2633835/arista-networks-anet-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "ANET.US",
+    "release": "2025-11-04",
+    "published": "2025-10-28",
+    "revision": 0.0061,
+    "eps": 0.72,
+    "url": "https://www.zacks.com/stock/news/2779131/arista-networks-anet-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "ANET.US",
+    "release": "2026-05-05",
+    "published": "2026-04-28",
+    "revision": 0.0066,
+    "eps": 0.81,
+    "url": "https://www.zacks.com/stock/news/2909684/arista-networks-anet-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "ANET.US",
+    "release": "2026-08-04",
+    "published": "2026-07-28",
+    "revision": 0.0048,
+    "eps": 0.89,
+    "url": "https://www.zacks.com/stock/news/2962120/arista-networks-anet-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "AVGO.US",
+    "release": "2025-12-11",
+    "published": "2025-12-04",
+    "revision": 0.0027,
+    "eps": 1.87,
+    "url": "https://www.zacks.com/stock/news/2799630/broadcom-inc-avgo-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "AVGO.US",
+    "release": "2026-03-04",
+    "published": "2026-02-25",
+    "revision": 0,
+    "eps": 2.03,
+    "url": "https://www.zacks.com/stock/news/2875129/broadcom-inc-avgo-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "BE.US",
+    "release": "2025-02-27",
+    "published": "2025-02-20",
+    "revision": 0,
+    "eps": 0.32,
+    "url": "https://www.zacks.com/stock/news/2418789/bloom-energy-be-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "BE.US",
+    "release": "2025-04-30",
+    "published": "2025-04-28",
+    "revision": -0.014,
+    "eps": -0.07,
+    "url": "https://www.zacks.com/stock/news/2456702/what-analyst-projections-for-key-metrics-reveal-about-bloom-energy-be-q1-earnings"
+  },
+  {
+    "symbol": "BE.US",
+    "release": "2026-02-05",
+    "published": "2026-02-03",
+    "revision": 0,
+    "eps": 0.25,
+    "url": "https://www.zacks.com/stock/news/2827747/ahead-of-bloom-energy-be-q4-earnings-get-ready-with-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "BE.US",
+    "release": "2026-07-28",
+    "published": "2026-07-24",
+    "revision": -0.014,
+    "eps": null,
+    "url": "https://www.zacks.com/stock/news/2960063/unlocking-q2-potential-of-bloom-energy-be-exploring-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "BE.US",
+    "release": "2026-10-22",
+    "published": "2026-10-15",
+    "revision": -0.0394,
+    "eps": 0.71,
+    "url": "https://www.zacks.com/stock/news/3008517/bloom-energy-be-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2025-05-06",
+    "published": "2025-04-29",
+    "revision": 0.0156,
+    "eps": 2.14,
+    "url": "https://www.zacks.com/stock/news/2457988/constellation-energy-corporation-ceg-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2025-08-07",
+    "published": "2025-07-31",
+    "revision": 0.0548,
+    "eps": 1.83,
+    "url": "https://www.zacks.com/stock/news/2643948/constellation-energy-corporation-ceg-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2025-11-07",
+    "published": "2025-10-31",
+    "revision": 0.016,
+    "eps": 3.04,
+    "url": "https://www.zacks.com/stock/news/2782729/constellation-energy-corporation-ceg-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2026-02-24",
+    "published": "2026-02-10",
+    "revision": 0,
+    "eps": 2.18,
+    "url": "https://www.zacks.com/stock/news/2847319/constellation-energy-corporation-ceg-expected-to-beat-earnings-estimates-can-the-stock-move-higher"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2026-05-11",
+    "published": "2026-05-04",
+    "revision": -0.2075,
+    "eps": 2.43,
+    "url": "https://www.zacks.com/stock/news/2913841/constellation-energy-corporation-ceg-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2026-11-09",
+    "published": "2026-11-02",
+    "revision": -0.0154,
+    "eps": 3.9,
+    "url": "https://www.zacks.com/stock/news/3020658/constellation-energy-corporation-ceg-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2025-02-05",
+    "published": "2025-01-29",
+    "revision": -0.0044,
+    "eps": 0.7,
+    "url": "https://www.zacks.com/stock/news/2405737/coherent-cohr-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2025-05-07",
+    "published": "2025-05-05",
+    "revision": -0.009,
+    "eps": 0.86,
+    "url": "https://www.zacks.com/stock/news/2461884/exploring-analyst-estimates-for-coherent-cohr-q3-earnings-beyond-revenue-and-eps"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2025-08-13",
+    "published": "2025-08-06",
+    "revision": 0.0554,
+    "eps": 0.93,
+    "url": "https://www.zacks.com/stock/news/2673323/coherent-cohr-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2026-02-04",
+    "published": "2026-01-28",
+    "revision": 0.0026,
+    "eps": 1.22,
+    "url": "https://www.zacks.com/stock/news/2824395/coherent-cohr-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2026-05-06",
+    "published": "2026-04-29",
+    "revision": 0.0021,
+    "eps": 1.41,
+    "url": "https://www.zacks.com/stock/news/2910839/coherent-cohr-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2026-08-12",
+    "published": "2026-08-05",
+    "revision": 0.0063,
+    "eps": 1.62,
+    "url": "https://www.zacks.com/stock/news/2968701/coherent-cohr-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2025-02-13",
+    "published": "2025-02-06",
+    "revision": 0.0347,
+    "eps": 0.87,
+    "url": "https://www.zacks.com/stock/news/2411248/coinbase-global-inc-coin-expected-to-beat-earnings-estimates-what-to-know-ahead-of-q4-release"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2025-07-31",
+    "published": "2025-07-24",
+    "revision": -0.112,
+    "eps": 0.83,
+    "url": "https://www.zacks.com/stock/news/2612573/coinbase-global-inc-coin-expected-to-beat-earnings-estimates-should-you-buy"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2025-10-30",
+    "published": "2025-10-23",
+    "revision": 0.0257,
+    "eps": 1.06,
+    "url": "https://www.zacks.com/stock/news/2775267/coinbase-global-inc-coin-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2026-02-12",
+    "published": "2026-02-05",
+    "revision": -0.0625,
+    "eps": 1.15,
+    "url": "https://www.zacks.com/stock/news/2829966/earnings-preview-coinbase-global-inc-coin-q4-earnings-expected-to-decline"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2026-05-07",
+    "published": "2026-04-30",
+    "revision": -0.108,
+    "eps": 0.36,
+    "url": "https://www.zacks.com/stock/news/2912152/analysts-estimate-coinbase-global-inc-coin-to-report-a-decline-in-earnings-what-to-look-out-for"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2026-07-30",
+    "published": "2026-07-23",
+    "revision": -0.071,
+    "eps": 0.13,
+    "url": "https://www.zacks.com/stock/news/2959312/coinbase-global-inc-coin-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2026-10-29",
+    "published": "2026-10-22",
+    "revision": -0.4092,
+    "eps": 0.14,
+    "url": "https://www.zacks.com/stock/news/3012934/coinbase-global-inc-coin-expected-to-beat-earnings-estimates-can-the-stock-move-higher"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2025-02-13",
+    "published": "2025-02-06",
+    "revision": 0.0064,
+    "eps": 1.61,
+    "url": "https://www.zacks.com/stock/news/2411259/duke-energy-duk-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2025-08-05",
+    "published": "2025-07-29",
+    "revision": 0.0075,
+    "eps": 1.25,
+    "url": "https://www.zacks.com/stock/news/2633880/duke-energy-duk-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2025-11-07",
+    "published": "2025-10-31",
+    "revision": -0.0198,
+    "eps": 1.74,
+    "url": "https://www.zacks.com/stock/news/2782726/duke-energy-duk-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2026-02-10",
+    "published": "2026-02-03",
+    "revision": -0.0022,
+    "eps": 1.51,
+    "url": "https://www.zacks.com/stock/news/2827994/analysts-estimate-duke-energy-duk-to-report-a-decline-in-earnings-what-to-look-out-for"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2026-05-05",
+    "published": "2026-04-28",
+    "revision": 0.0264,
+    "eps": 1.79,
+    "url": "https://www.zacks.com/stock/news/2909740/duke-energy-duk-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2026-08-04",
+    "published": "2026-07-28",
+    "revision": 0.0255,
+    "eps": 1.29,
+    "url": "https://www.zacks.com/stock/news/2962170/duke-energy-duk-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2026-11-05",
+    "published": "2026-10-29",
+    "revision": -0.0171,
+    "eps": 1.87,
+    "url": "https://www.zacks.com/stock/news/3018544/duke-energy-duk-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2025-01-31",
+    "published": "2025-01-24",
+    "revision": -0.0022,
+    "eps": 2.81,
+    "url": "https://www.zacks.com/stock/news/2403012/eaton-etn-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2025-05-02",
+    "published": "2025-04-25",
+    "revision": -0.0096,
+    "eps": 2.7,
+    "url": "https://www.zacks.com/stock/news/2455909/eaton-etn-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2025-08-05",
+    "published": "2025-07-31",
+    "revision": 0,
+    "eps": null,
+    "url": "https://www.zacks.com/stock/news/2643508/stay-ahead-of-the-game-with-eaton-etn-q2-earnings-wall-streets-insights-on-key-metrics"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2025-11-04",
+    "published": "2025-10-28",
+    "revision": 0.0002,
+    "eps": 3.06,
+    "url": "https://www.zacks.com/stock/news/2779024/eaton-etn-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2026-02-03",
+    "published": "2026-01-27",
+    "revision": -0.0088,
+    "eps": 3.33,
+    "url": "https://www.zacks.com/stock/news/2823503/eaton-etn-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2026-05-05",
+    "published": "2026-04-28",
+    "revision": 0.0003,
+    "eps": 2.74,
+    "url": "https://www.zacks.com/stock/news/2909709/eaton-etn-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2026-07-31",
+    "published": "2026-07-24",
+    "revision": 0.0025,
+    "eps": 3.08,
+    "url": "https://www.zacks.com/stock/news/2960285/eaton-etn-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2026-11-03",
+    "published": "2026-10-27",
+    "revision": 0.0059,
+    "eps": 3.54,
+    "url": "https://www.zacks.com/stock/news/3016065/eaton-etn-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "FIX.US",
+    "release": "2025-10-23",
+    "published": "2025-10-16",
+    "revision": 0.0075,
+    "eps": 6.02,
+    "url": "https://www.zacks.com/stock/news/2770257/comfort-systems-fix-earnings-expected-to-grow-what-to-know-ahead-of-q3-release"
+  },
+  {
+    "symbol": "FIX.US",
+    "release": "2026-04-23",
+    "published": "2026-04-16",
+    "revision": 0,
+    "eps": 7.19,
+    "url": "https://www.zacks.com/stock/news/2901597/comfort-systems-fix-earnings-expected-to-grow-what-to-know-ahead-of-q1-release"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2025-02-04",
+    "published": "2025-01-28",
+    "revision": 0,
+    "eps": 2.12,
+    "url": "https://www.zacks.com/stock/news/2404680/alphabet-googl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2025-04-24",
+    "published": "2025-04-17",
+    "revision": -0.0157,
+    "eps": 2.03,
+    "url": "https://www.zacks.com/stock/news/2450766/alphabet-googl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2025-07-23",
+    "published": "2025-07-16",
+    "revision": 0.01,
+    "eps": 2.13,
+    "url": "https://www.zacks.com/stock/news/2585519/alphabet-googl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2025-10-29",
+    "published": "2025-10-22",
+    "revision": 0.0012,
+    "eps": 2.27,
+    "url": "https://www.zacks.com/stock/news/2774120/alphabet-googl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2026-02-04",
+    "published": "2026-01-28",
+    "revision": -0.0039,
+    "eps": 2.58,
+    "url": "https://www.zacks.com/stock/news/2824439/alphabet-googl-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2026-04-29",
+    "published": "2026-04-22",
+    "revision": 0.0057,
+    "eps": 2.63,
+    "url": "https://www.zacks.com/stock/news/2905562/alphabet-googl-expected-to-beat-earnings-estimates-should-you-buy"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2026-07-22",
+    "published": "2026-07-15",
+    "revision": 0.0032,
+    "eps": 2.86,
+    "url": "https://www.zacks.com/stock/news/2953980/alphabet-googl-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2026-10-28",
+    "published": "2026-10-21",
+    "revision": 0.0141,
+    "eps": 2.94,
+    "url": "https://www.zacks.com/stock/news/3011937/alphabet-googl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2025-03-05",
+    "published": "2025-02-26",
+    "revision": 0,
+    "eps": 0.59,
+    "url": "https://www.zacks.com/stock/news/2422033/marvell-technology-mrvl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2025-05-29",
+    "published": "2025-05-23",
+    "revision": 0,
+    "eps": 0.61,
+    "url": "https://www.zacks.com/stock/news/2476562/marvell-mrvl-q1-earnings-preview-what-you-should-know-beyond-the-headline-estimates"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2025-12-02",
+    "published": "2025-11-25",
+    "revision": 0.0017,
+    "eps": 0.75,
+    "url": "https://www.zacks.com/stock/news/2795453/marvell-technology-mrvl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2026-03-05",
+    "published": "2026-02-26",
+    "revision": -0.0505,
+    "eps": 0.79,
+    "url": "https://www.zacks.com/stock/news/2875945/marvell-technology-mrvl-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2025-01-29",
+    "published": "2025-01-22",
+    "revision": -0.0032,
+    "eps": 3.13,
+    "url": "https://www.zacks.com/stock/news/2401348/microsoft-msft-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2025-04-30",
+    "published": "2025-04-23",
+    "revision": -0.0097,
+    "eps": 3.2,
+    "url": "https://www.zacks.com/stock/news/2453752/microsoft-msft-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2025-07-30",
+    "published": "2025-07-23",
+    "revision": 0,
+    "eps": 3.35,
+    "url": "https://www.zacks.com/stock/news/2607816/microsoft-msft-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2025-10-29",
+    "published": "2025-10-22",
+    "revision": 0.0018,
+    "eps": 3.65,
+    "url": "https://www.zacks.com/stock/news/2774147/microsoft-msft-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2026-01-28",
+    "published": "2026-01-23",
+    "revision": 0,
+    "eps": 3.88,
+    "url": "https://www.zacks.com/stock/news/2821876/ahead-of-microsoft-msft-q2-earnings-get-ready-with-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2026-04-29",
+    "published": "2026-04-22",
+    "revision": 0.0077,
+    "eps": 4.07,
+    "url": "https://www.zacks.com/stock/news/2905473/microsoft-msft-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2026-07-29",
+    "published": "2026-07-22",
+    "revision": 0.0008,
+    "eps": 4.21,
+    "url": "https://www.zacks.com/stock/news/2958213/microsoft-msft-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "MSFT.US",
+    "release": "2026-10-28",
+    "published": "2026-10-21",
+    "revision": 0.0035,
+    "eps": 4.71,
+    "url": "https://www.zacks.com/stock/news/3011917/microsoft-msft-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2025-03-20",
+    "published": "2025-03-17",
+    "revision": 0,
+    "eps": 1.43,
+    "url": "https://www.zacks.com/stock/news/2430698/ahead-of-micron-mu-q2-earnings-get-ready-with-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2025-06-25",
+    "published": "2025-06-19",
+    "revision": 0,
+    "eps": null,
+    "url": "https://www.zacks.com/stock/news/2514839/gear-up-for-micron-mu-q3-earnings-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2025-09-23",
+    "published": "2025-09-18",
+    "revision": 0.012,
+    "eps": null,
+    "url": "https://www.zacks.com/stock/news/2753294/stay-ahead-of-the-game-with-micron-mu-q4-earnings-wall-streets-insights-on-key-metrics"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2025-12-17",
+    "published": "2025-12-10",
+    "revision": 0.0365,
+    "eps": 3.83,
+    "url": "https://www.zacks.com/stock/news/2802359/micron-mu-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2026-03-18",
+    "published": "2026-03-13",
+    "revision": 0.079,
+    "eps": 8.69,
+    "url": "https://www.zacks.com/stock/news/2883659/insights-into-micron-mu-q2-wall-street-projections-for-key-metrics"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2026-06-24",
+    "published": "2026-06-17",
+    "revision": 0.0148,
+    "eps": 19.72,
+    "url": "https://www.zacks.com/stock/news/2938729/micron-mu-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2026-09-30",
+    "published": "2026-09-23",
+    "revision": 0.005,
+    "eps": 31.45,
+    "url": "https://www.zacks.com/stock/news/2994469/micron-mu-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "MU.US",
+    "release": "2026-12-17",
+    "published": "2026-12-15",
+    "revision": 0.001,
+    "eps": 38.47,
+    "url": "https://www.zacks.com/stock/news/3045458/unveiling-micron-mu-q1-outlook-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2025-02-26",
+    "published": "2025-02-21",
+    "revision": 0,
+    "eps": 0.84,
+    "url": "https://www.zacks.com/stock/news/2419448/unlocking-q4-potential-of-nvidia-nvda-exploring-wall-street-estimates-for-key-metrics"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2025-05-28",
+    "published": "2025-05-21",
+    "revision": -0.0093,
+    "eps": 0.87,
+    "url": "https://www.zacks.com/stock/news/2475369/nvidia-nvda-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2025-08-27",
+    "published": "2025-08-20",
+    "revision": 0.0049,
+    "eps": 1,
+    "url": "https://www.zacks.com/stock/news/2740264/nvidia-nvda-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2025-11-19",
+    "published": "2025-11-12",
+    "revision": 0.0035,
+    "eps": 1.23,
+    "url": "https://www.zacks.com/stock/news/2790025/nvidia-nvda-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2026-02-25",
+    "published": "2026-02-20",
+    "revision": 0,
+    "eps": 1.52,
+    "url": "https://www.zacks.com/stock/news/2872750/seeking-clues-to-nvidia-nvda-q4-earnings-a-peek-into-wall-street-projections-for-key-metrics"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2026-05-20",
+    "published": "2026-05-13",
+    "revision": 0.0063,
+    "eps": 1.77,
+    "url": "https://www.zacks.com/stock/news/2920557/nvidia-nvda-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "NVDA.US",
+    "release": "2026-11-17",
+    "published": "2026-11-10",
+    "revision": 0.0061,
+    "eps": 2.49,
+    "url": "https://www.zacks.com/stock/news/3027321/nvidia-nvda-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "SMCI.US",
+    "release": "2025-08-05",
+    "published": "2025-07-29",
+    "revision": -0.0526,
+    "eps": 0.44,
+    "url": "https://www.zacks.com/stock/news/2633798/analysts-estimate-super-micro-computer-smci-to-report-a-decline-in-earnings-what-to-look-out-for"
+  },
+  {
+    "symbol": "SMCI.US",
+    "release": "2025-11-04",
+    "published": "2025-10-28",
+    "revision": -0.0104,
+    "eps": 0.42,
+    "url": "https://www.zacks.com/stock/news/2779057/analysts-estimate-super-micro-computer-smci-to-report-a-decline-in-earnings-what-to-look-out-for"
+  },
+  {
+    "symbol": "SMCI.US",
+    "release": "2026-11-03",
+    "published": "2026-10-27",
+    "revision": 0.0635,
+    "eps": 1.24,
+    "url": "https://www.zacks.com/stock/news/3015996/super-micro-computer-smci-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "SNDK.US",
+    "release": "2026-04-30",
+    "published": "2026-04-23",
+    "revision": 0,
+    "eps": 13.92,
+    "url": "https://www.zacks.com/stock/news/2906680/sandisk-corporation-sndk-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "SNDK.US",
+    "release": "2026-08-05",
+    "published": "2026-07-29",
+    "revision": 0.0522,
+    "eps": 34.24,
+    "url": "https://www.zacks.com/stock/news/2963357/sandisk-corporation-sndk-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2025-01-29",
+    "published": "2025-01-22",
+    "revision": -0.0052,
+    "eps": 0.76,
+    "url": "https://www.zacks.com/stock/news/2401364/tesla-tsla-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2025-04-22",
+    "published": "2025-04-15",
+    "revision": -0.1812,
+    "eps": 0.45,
+    "url": "https://www.zacks.com/stock/news/2449184/tesla-tsla-reports-next-week-what-to-know-ahead-of-the-release"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2025-07-23",
+    "published": "2025-07-16",
+    "revision": -0.0366,
+    "eps": 0.39,
+    "url": "https://www.zacks.com/stock/news/2585524/earnings-preview-tesla-tsla-q2-earnings-expected-to-decline"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2025-10-22",
+    "published": "2025-10-15",
+    "revision": -0.0145,
+    "eps": 0.52,
+    "url": "https://www.zacks.com/stock/news/2769287/tesla-tsla-expected-to-beat-earnings-estimates-should-you-buy"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2026-01-28",
+    "published": "2026-01-21",
+    "revision": -0.1324,
+    "eps": 0.44,
+    "url": "https://www.zacks.com/stock/news/2820471/earnings-preview-tesla-tsla-q4-earnings-expected-to-decline"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2026-04-22",
+    "published": "2026-04-15",
+    "revision": -0.0179,
+    "eps": 0.36,
+    "url": "https://www.zacks.com/stock/news/2900700/tesla-tsla-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2026-07-22",
+    "published": "2026-07-15",
+    "revision": 0.0222,
+    "eps": 0.47,
+    "url": "https://www.zacks.com/stock/news/2953974/tesla-tsla-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "TSLA.US",
+    "release": "2026-10-21",
+    "published": "2026-10-14",
+    "revision": -0.1191,
+    "eps": 0.43,
+    "url": "https://www.zacks.com/stock/news/3007028/earnings-preview-tesla-tsla-q3-earnings-expected-to-decline"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2025-02-12",
+    "published": "2025-02-05",
+    "revision": -0.0311,
+    "eps": 0.84,
+    "url": "https://www.zacks.com/stock/news/2410180/vertiv-holdings-co-vrt-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2025-04-23",
+    "published": "2025-04-16",
+    "revision": -0.0341,
+    "eps": 0.62,
+    "url": "https://www.zacks.com/stock/news/2449937/vertiv-holdings-co-vrt-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2025-07-30",
+    "published": "2025-07-16",
+    "revision": 0.0102,
+    "eps": 0.83,
+    "url": "https://www.zacks.com/stock/news/2585521/vertiv-holdings-co-vrt-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2025-10-22",
+    "published": "2025-10-15",
+    "revision": 0.0045,
+    "eps": 1,
+    "url": "https://www.zacks.com/stock/news/2769279/vertiv-holdings-co-vrt-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2026-02-11",
+    "published": "2026-02-04",
+    "revision": 0.0454,
+    "eps": 1.29,
+    "url": "https://www.zacks.com/stock/news/2828993/vertiv-holdings-co-vrt-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2026-04-22",
+    "published": "2026-04-15",
+    "revision": 0.0014,
+    "eps": 1.02,
+    "url": "https://www.zacks.com/stock/news/2900695/vertiv-holdings-co-vrt-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2026-07-29",
+    "published": "2026-07-22",
+    "revision": 0.0033,
+    "eps": 1.43,
+    "url": "https://www.zacks.com/stock/news/2958232/vertiv-holdings-co-vrt-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2026-10-28",
+    "published": "2026-10-21",
+    "revision": -0.0012,
+    "eps": 1.82,
+    "url": "https://www.zacks.com/stock/news/3011932/vertiv-holdings-co-vrt-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2025-05-05",
+    "published": "2025-05-02",
+    "revision": -0.046,
+    "eps": null,
+    "url": "https://www.zacks.com/stock/news/2461073/stay-ahead-of-the-game-with-the-williams-companies-wmb-q1-earnings-wall-streets-insights-on-key-metrics"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2025-08-04",
+    "published": "2025-07-28",
+    "revision": -0.0382,
+    "eps": 0.49,
+    "url": "https://www.zacks.com/stock/news/2628962/williams-companies-inc-the-wmb-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2025-11-03",
+    "published": "2025-10-27",
+    "revision": 0.0029,
+    "eps": 0.51,
+    "url": "https://www.zacks.com/stock/news/2777894/williams-companies-inc-the-wmb-reports-next-week-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2026-02-10",
+    "published": "2026-02-04",
+    "revision": -0.0139,
+    "eps": 0.57,
+    "url": "https://www.zacks.com/stock/news/2829009/williams-companies-inc-the-wmb-to-report-q4-results-wall-street-expects-earnings-growth"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2026-05-04",
+    "published": "2026-04-27",
+    "revision": 0.0093,
+    "eps": 0.64,
+    "url": "https://www.zacks.com/stock/news/2908506/williams-companies-inc-the-wmb-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2026-08-03",
+    "published": "2026-07-27",
+    "revision": -0.0088,
+    "eps": 0.52,
+    "url": "https://www.zacks.com/stock/news/2961119/williams-companies-inc-the-wmb-earnings-expected-to-grow-should-you-buy"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2026-11-02",
+    "published": "2026-10-26",
+    "revision": 0.0102,
+    "eps": 0.56,
+    "url": "https://www.zacks.com/stock/news/3014918/williams-companies-inc-the-wmb-earnings-expected-to-grow-should-you-buy"
+  }
+]

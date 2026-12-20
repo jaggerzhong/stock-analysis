@@ -1,0 +1,493 @@
+{
+  "description": "GAAP diluted weighted-average shares for the three months ended, as originally reported. The unit reflects the scale in the source earnings statement. Compare only after the public date and adjust for splits from that date.",
+  "records": [
+    {
+      "symbol": "AAPL.US",
+      "end": "2021-09-25",
+      "reported": "2021-10-28",
+      "shares": 16635097,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019321000104/a8-kex991q4202109252021.htm"
+    },
+    {
+      "symbol": "AAPL.US",
+      "end": "2022-09-24",
+      "reported": "2022-10-27",
+      "shares": 16118465,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000107/a8-kex991q4202209242022.htm"
+    },
+    {
+      "symbol": "AAPL.US",
+      "end": "2023-09-30",
+      "reported": "2023-11-02",
+      "shares": 15672400,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000104/a8-kex991q4202309302023.htm"
+    },
+    {
+      "symbol": "AAPL.US",
+      "end": "2024-09-28",
+      "reported": "2024-10-31",
+      "shares": 15242853,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000120/a8-kex991q4202409282024.htm"
+    },
+    {
+      "symbol": "AAPL.US",
+      "end": "2025-09-27",
+      "reported": "2025-10-30",
+      "shares": 14863609,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000077/a8-kex991q4202509272025.htm"
+    },
+    {
+      "symbol": "ANET.US",
+      "end": "2021-12-31",
+      "reported": "2022-02-14",
+      "shares": 319753,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653222000025/ex991q421-earningsrelease.htm"
+    },
+    {
+      "symbol": "ANET.US",
+      "end": "2022-12-31",
+      "reported": "2023-02-13",
+      "shares": 315201,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653223000015/ex991q422-earningsrelease.htm"
+    },
+    {
+      "symbol": "ANET.US",
+      "end": "2023-12-31",
+      "reported": "2024-02-12",
+      "shares": 318845,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653224000041/ex991q423-earningsrelease.htm"
+    },
+    {
+      "symbol": "ANET.US",
+      "end": "2024-12-31",
+      "reported": "2025-02-18",
+      "shares": 1283370,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653225000018/ex991q424-earningsrelease.htm"
+    },
+    {
+      "symbol": "ANET.US",
+      "end": "2025-12-31",
+      "reported": "2026-02-12",
+      "shares": 1275.8,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000010/ex991q425-earningsrelease.htm"
+    },
+    {
+      "symbol": "AVGO.US",
+      "end": "2021-10-31",
+      "reported": "2021-12-09",
+      "shares": 430,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016821000148/avgo-10312021x8kxex99.htm"
+    },
+    {
+      "symbol": "AVGO.US",
+      "end": "2022-10-30",
+      "reported": "2022-12-08",
+      "shares": 429,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000110/avgo-10302022x8kxex99.htm"
+    },
+    {
+      "symbol": "AVGO.US",
+      "end": "2023-10-29",
+      "reported": "2023-12-07",
+      "shares": 427,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016823000093/avgo-10292023x8kxex99.htm"
+    },
+    {
+      "symbol": "AVGO.US",
+      "end": "2024-11-03",
+      "reported": "2024-12-12",
+      "shares": 4828,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000125/avgo-11032024x8kxex99.htm"
+    },
+    {
+      "symbol": "AVGO.US",
+      "end": "2025-11-02",
+      "reported": "2025-12-11",
+      "shares": 4889,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000116/avgo-11022025x8kxex99.htm"
+    },
+    {
+      "symbol": "BE.US",
+      "end": "2021-12-31",
+      "reported": "2022-02-10",
+      "shares": 175922,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000166470322000015/ex991be4q2021financialre.htm"
+    },
+    {
+      "symbol": "BE.US",
+      "end": "2022-12-31",
+      "reported": "2023-02-09",
+      "shares": 201200,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000162828023002960/ex991_q42022financialresul.htm"
+    },
+    {
+      "symbol": "BE.US",
+      "end": "2023-12-31",
+      "reported": "2024-02-15",
+      "shares": 274366,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1664703/000162828024005031/ex991_q42023financialresul.htm"
+    },
+    {
+      "symbol": "FIX.US",
+      "end": "2021-12-31",
+      "reported": "2022-02-23",
+      "shares": 36301,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1035983/000155837022001745/fix-20220223xex99d1.htm"
+    },
+    {
+      "symbol": "FIX.US",
+      "end": "2022-12-31",
+      "reported": "2023-02-22",
+      "shares": 35948,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1035983/000155837023001749/fix-20230222xex99d1.htm"
+    },
+    {
+      "symbol": "FIX.US",
+      "end": "2023-12-31",
+      "reported": "2024-02-22",
+      "shares": 35852,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1035983/000155837024001528/fix-20240222xex99d1.htm"
+    },
+    {
+      "symbol": "FIX.US",
+      "end": "2024-12-31",
+      "reported": "2025-02-20",
+      "shares": 35692,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1035983/000155837025001221/fix-20250220xex99d1.htm"
+    },
+    {
+      "symbol": "FIX.US",
+      "end": "2025-12-31",
+      "reported": "2026-02-19",
+      "shares": 35318,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926017529/fix-20260219xex99d1.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2020-12-31",
+      "reported": "2021-02-02",
+      "shares": 682969,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000006/googexhibit991q420.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2021-09-30",
+      "reported": "2021-10-26",
+      "shares": 676519,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000054/googexhibit991q32021.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2021-12-31",
+      "reported": "2022-02-01",
+      "shares": 672493,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000015/googexhibit991q42021.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2022-03-31",
+      "reported": "2022-04-26",
+      "shares": 667551,
+      "unit": "thousand",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000025/googexhibit991q12022.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2022-06-30",
+      "reported": "2022-07-26",
+      "shares": 13239,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000068/googexhibit991q22022.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2022-09-30",
+      "reported": "2022-10-25",
+      "shares": 13097,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000085/googexhibit991q32022.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2022-12-31",
+      "reported": "2023-02-02",
+      "shares": 12947,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000013/googexhibit991q42022.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2023-03-31",
+      "reported": "2023-04-25",
+      "shares": 12823,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000041/googexhibit991q12023.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2023-06-30",
+      "reported": "2023-07-25",
+      "shares": 12764,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000067/googexhibit991q22023.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2023-09-30",
+      "reported": "2023-10-24",
+      "shares": 12696,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000088/googexhibit991q32023.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2023-12-31",
+      "reported": "2024-01-30",
+      "shares": 12602,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000014/googexhibit991q42023.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2024-03-31",
+      "reported": "2024-04-25",
+      "shares": 12527,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000047/googexhibit991q12024.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2024-12-31",
+      "reported": "2025-02-04",
+      "shares": 12348,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/googexhibit991q42024.htm"
+    },
+    {
+      "symbol": "GOOGL.US",
+      "end": "2025-12-31",
+      "reported": "2026-02-04",
+      "shares": 12228,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm"
+    },
+    {
+      "symbol": "MRVL.US",
+      "end": "2022-01-29",
+      "reported": "2022-03-03",
+      "shares": 862062,
+      "unit": "thousand",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/236/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2022-financial-results"
+    },
+    {
+      "symbol": "MRVL.US",
+      "end": "2023-01-28",
+      "reported": "2023-03-02",
+      "shares": 854.1,
+      "unit": "million",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/187/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2023-financial-results"
+    },
+    {
+      "symbol": "MRVL.US",
+      "end": "2024-02-03",
+      "reported": "2024-03-07",
+      "shares": 864.7,
+      "unit": "million",
+      "source": "https://investor.marvell.com/news-events/press-releases/detail/151/marvell-technology-inc-reports-fourth-quarter-and-fiscal-year-2024-financial-results"
+    },
+    {
+      "symbol": "MSFT.US",
+      "end": "2022-06-30",
+      "reported": "2022-07-26",
+      "shares": 7506,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312522202034/d372382dex991.htm"
+    },
+    {
+      "symbol": "MSFT.US",
+      "end": "2023-06-30",
+      "reported": "2023-07-25",
+      "shares": 7467,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000095017023034400/msft-ex99_1.htm"
+    },
+    {
+      "symbol": "MSFT.US",
+      "end": "2024-06-30",
+      "reported": "2024-07-30",
+      "shares": 7472,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087835/msft-ex99_1.htm"
+    },
+    {
+      "symbol": "MSFT.US",
+      "end": "2025-06-30",
+      "reported": "2025-07-30",
+      "shares": 7461,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100226/msft-ex99_1.htm"
+    },
+    {
+      "symbol": "MSFT.US",
+      "end": "2026-06-30",
+      "reported": "2026-07-29",
+      "shares": 7443,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/msft-ex99_1.htm"
+    },
+    {
+      "symbol": "MU.US",
+      "end": "2022-09-01",
+      "reported": "2022-09-29",
+      "shares": 1106,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000044/a2022q4ex991-pressrelease.htm"
+    },
+    {
+      "symbol": "MU.US",
+      "end": "2023-08-31",
+      "reported": "2023-09-27",
+      "shares": 1095,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000051/a2023q4ex991-pressrelease.htm"
+    },
+    {
+      "symbol": "MU.US",
+      "end": "2024-08-29",
+      "reported": "2024-09-25",
+      "shares": 1125,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000023/a2024q4ex991-pressrelease.htm"
+    },
+    {
+      "symbol": "MU.US",
+      "end": "2025-08-28",
+      "reported": "2025-09-23",
+      "shares": 1131,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000024/a2025q4ex991-pressrelease.htm"
+    },
+    {
+      "symbol": "MU.US",
+      "end": "2026-09-03",
+      "reported": "2026-09-30",
+      "shares": 1147,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+    },
+    {
+      "symbol": "NVDA.US",
+      "end": "2021-01-31",
+      "reported": "2021-02-24",
+      "shares": 631,
+      "unit": "million",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2021"
+    },
+    {
+      "symbol": "NVDA.US",
+      "end": "2022-01-30",
+      "reported": "2022-02-16",
+      "shares": 2545,
+      "unit": "million",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2022"
+    },
+    {
+      "symbol": "NVDA.US",
+      "end": "2023-01-29",
+      "reported": "2023-02-22",
+      "shares": 2477,
+      "unit": "million",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2023"
+    },
+    {
+      "symbol": "NVDA.US",
+      "end": "2024-01-28",
+      "reported": "2024-02-21",
+      "shares": 2490,
+      "unit": "million",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2024"
+    },
+    {
+      "symbol": "NVDA.US",
+      "end": "2025-01-26",
+      "reported": "2025-02-26",
+      "shares": 24706,
+      "unit": "million",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025"
+    },
+    {
+      "symbol": "NVDA.US",
+      "end": "2026-01-25",
+      "reported": "2026-02-25",
+      "shares": 24432,
+      "unit": "million",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026"
+    },
+    {
+      "symbol": "TSLA.US",
+      "end": "2023-12-31",
+      "reported": "2024-01-24",
+      "shares": 3492,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1318605/000095017024007073/tsla-ex99_1.htm"
+    },
+    {
+      "symbol": "TSLA.US",
+      "end": "2024-12-31",
+      "reported": "2025-01-29",
+      "shares": 3517,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025002993/exhibit991.htm"
+    },
+    {
+      "symbol": "TSLA.US",
+      "end": "2025-12-31",
+      "reported": "2026-01-28",
+      "shares": 3539,
+      "unit": "million",
+      "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003837/exhibit991.htm"
+    },
+    {
+      "symbol": "VRT.US",
+      "end": "2024-12-31",
+      "reported": "2025-02-12",
+      "shares": 386473586,
+      "unit": "shares",
+      "source": "https://www.sec.gov/Archives/edgar/data/1674101/000162828025005006/exhibit991vrt02122025.htm"
+    },
+    {
+      "symbol": "VRT.US",
+      "end": "2025-12-31",
+      "reported": "2026-02-11",
+      "shares": 391671334,
+      "unit": "shares",
+      "source": "https://www.sec.gov/Archives/edgar/data/1674101/000167410126000006/exhibit991vrt02112026.htm"
+    }
+  ]
+}

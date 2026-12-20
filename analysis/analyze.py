@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
 from analysis.sessions import calendar, quote_warning, session_day
 from analysis.portfolio import check_collateral, constrain_targets, equity_risk, stock_values, summarize
-from analysis.ai_cash_flow import quarterly_windows
+from analysis.ai_cash_flow import optional_reported_quarters, quarterly_windows
 from analysis.cape_history import cpi_reference
 from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number, reconcile_sec_flows
 from watchlist_utils import load_watchlist, load_watchlist_full
@@ -770,6 +770,7 @@ class LongbridgeDataFetcher:
             'growth': growth,
             'ttm_data': ttm_data,
             'cash_windows': quarterly_windows(is_accounts_qf, cf_accounts_qf, latest_period, currency),
+            'v2_quarters': optional_reported_quarters(is_accounts_qf, cf_accounts_qf, latest_period, currency),
             'cash_components': dict(operating=ttm_ocf, capex=abs(ttm_capex) if ttm_capex is not None else None,
                                     source='Longbridge quarterly'),
             'latest_period': latest_period,
@@ -1160,6 +1161,7 @@ class StockAnalyzer:
             eps_currency=(financial_data or {}).get('eps_currency'),
             eps_basis='four reported quarters' if (financial_data or {}).get('ttm_data', {}).get('eps') is not None else 'quote-implied or unavailable',
             cash_windows=financial_data.get('cash_windows'),
+            v2_quarters=financial_data.get('v2_quarters'),
             cash_components=financial_data.get('cash_components'),
             sec_reconciliation=financial_data.get('sec_reconciliation'),
             fcf_basis='operating cash flow less capex, ' + (financial_data.get('cash_components') or {}).get('source', 'unavailable'),

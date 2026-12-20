@@ -27,6 +27,7 @@ def refresh_sec(cache, symbols):
         company = issuers.get(s, {})
         if not company.get("exclude_facts"):
             ciks.update(company.get("ciks", []))
+            ciks.update(company.get("cofiled_quarters", {}).values())
     agent = os.environ.get(
         "SEC_USER_AGENT", "stock-analysis/1.0 historical equity research"
     )

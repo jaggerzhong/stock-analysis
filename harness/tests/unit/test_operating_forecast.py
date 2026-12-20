@@ -296,3 +296,48 @@ def test_unverified_inputs_block(path, value):
     assert result["status"] == "blocked" and result["reasons"]
     assert result["band"] is result["stress"] is result["implied_growth"] is None
     assert result["observation_frozen"] and not result["execution"]
+
+
+def test_patch_keeps_unmodified_issuers_without_backdating_new_ones():
+    before = model.date.fromisoformat(DAY)
+    after = model.date(2026, 12, 19)
+    assert model._vintage("TSM.US", before) is None
+    assert model._vintage("TSM.US", after)["as_of"] == after.isoformat()
+    assert model._vintage("MSFT.US", after) == model._vintage("MSFT.US", before)
+    assert model._vintage("UNASSIGNED.US", after) is None
+
+
+def test_new_weekend_vintage_requires_session_proof_and_timely_publication(tmp_path, monkeypatch):
+    from harness.forecast_monitor import _forecast, _stamp
+
+    snap, panel, cpi = _weekend_scan(tmp_path)
+    stock = snap["valuation"]["watchlist_assessments"][0]
+    book = model._vintage(stock["symbol"], model.date.fromisoformat(DAY))
+    book.update(as_of="2026-12-19", available_at="2026-12-19T05:03:00Z")
+    monkeypatch.setattr(model, "_vintage", lambda *_: book)
+    result = evaluate(snap, panel, cpi)["rows"][0]["operating"]
+    assert result["verified_close"] == snap["close"]
+    scan, close = _stamp(snap["monitor"]["as_of"]), _stamp(snap["close"])
+    assert _forecast(result, stock, scan, close)["effective"] == book["as_of"]
+    with pytest.raises(ValueError):
+        _forecast({**result, "verified_close": None}, stock, scan, close)
+    assert operating_forecast(stock, book["as_of"])["status"] == "blocked"
+    book["available_at"] = "2026-12-19T05:06:00Z"
+    assert evaluate(snap, panel, cpi)["rows"][0]["operating"]["status"] == "blocked"
+
+
+def test_minority_interest_deducted_once_and_insolvent_stress_is_frozen(monkeypatch):
+    data = row()
+    book = model._vintage(data["symbol"], model.date.fromisoformat(DAY))
+    monkeypatch.setattr(model, "_vintage", lambda *_: book)
+    a = book["companies"][data["symbol"]]
+    baseline = operating_forecast(data, DAY)
+    a["noncontrolling"] = 7.0
+    assert operating_forecast(data, DAY)["bridge_bn"] == pytest.approx(baseline["bridge_bn"] - 7)
+    a["noncontrolling"] = 180 * a["diluted_bn"]
+    study = operating_forecast(data, DAY)
+    assert study["stress_equity_before_floor"] < 0
+    assert study["stress"][0] == 0 and study["observation_frozen"]
+    assert study["band"][0] > 0 and not study["execution"]
+    a["noncontrolling"] = -1
+    assert operating_forecast(data, DAY)["status"] == "blocked"

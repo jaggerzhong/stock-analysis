@@ -9,6 +9,7 @@ from pathlib import Path
 
 from analysis.engine import StockData, ValuationMetricsCalculator
 from analysis.sessions import session_day
+from harness.issuer_history import CONTINUING_CFO, PRODUCTIVE_CAPEX
 from watchlist_utils import load_valuation_watchlist
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,9 +93,9 @@ def filings(folder, symbol):
         values = {k: next(iter(v)) for k, v in fields.items() if len(v) == 1}
         cfo = values.get("cfo")
         capex = values.get("capex")
-        if cfo is None and symbol in ("AAPL.US", "MSFT.US"):
+        if cfo is None and symbol in CONTINUING_CFO:
             cfo = values.get("continuing")
-        if capex is None and symbol in ("AAPL.US", "NVDA.US"):
+        if capex is None and symbol in PRODUCTIVE_CAPEX:
             capex = values.get("productive")
         fcf = (
             cfo - capex

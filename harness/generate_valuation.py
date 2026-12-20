@@ -29,6 +29,7 @@ from harness.close_session import latest_close, read_command
 from harness.valuation_review import apply_review, issuer_check
 from harness.valuation_continuity import attach_baselines, render_continuity
 from harness.research_inputs import research_snapshot
+from harness.pe_history import supplement_pe
 from analysis.longbridge_data import number
 from analysis.engine import ValuationMetricsCalculator, material_valuation_disagreement
 from analysis.valuation_policy import VERSION, earnings_check
@@ -652,7 +653,10 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
 
             # Fetch valuation data (PE percentile, historical range)
             print("Fetching valuation data...")
-            valuation_data = analyzer.fetcher.fetch_valuation(symbol)
+            valuation_data, pe_evidence = supplement_pe(
+                symbol, analyzer.fetcher.fetch_valuation(symbol), read_command,
+                analysis['quote_details'].get('price_date'),
+            )
 
             # Calculate core value with three-layer model (fallback)
             value_data = calculate_core_value(analysis, valuation_data, industry_config)
@@ -695,6 +699,8 @@ def generate_value_assessment(date_str: str, watchlist: list, *, close_quotes=No
                 'filing_check': analysis.get('financial_data', {}).get('filing_check'),
                 'statement_fallback': analysis.get('financial_data', {}).get('statement_fallback', []),
             }
+            if pe_evidence:
+                provenance['pe_history_evidence'] = pe_evidence
             cycle_sensitive = (valuation_analysis.get('dcf_diagnostics') or {}).get('cycle_sensitive')
             if research:
                 provenance['research_evidence'] = research_snapshot(symbol, session_window)

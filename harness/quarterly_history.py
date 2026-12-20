@@ -6,12 +6,17 @@ for both fiscal years. Optional cash flows are differences of matching YTDs.
 Only the latest eligible filing is considered, even if it is incomplete.
 """
 
-import json
 import math
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
+from harness.issuer_history import (
+    CONTINUING_CFO,
+    PRODUCTIVE_CAPEX,
+    operating_facts,
+    quarterly_facts,
+)
 from harness.sector_history import (
     CAPEX,
     CASH_TAGS,
@@ -38,11 +43,7 @@ def _date(day, offset):
 def _filings(cache, symbol):
     result = []
     for cik in ISSUERS[symbol]["ciks"]:
-        path = cache / f"CIK{cik:010d}.json"
-        payload = json.loads(path.read_bytes())
-        if int(payload["cik"]) != cik:
-            raise ValueError(f"Wrong CIK in {path}")
-        facts = payload["facts"].get("us-gaap", {})
+        facts = operating_facts(symbol, quarterly_facts(cache, ISSUERS[symbol], cik))
         filings = {}
         for tag in TAGS:
             units = facts.get(tag, {}).get("units", {})
@@ -154,13 +155,25 @@ def _pair(doc, by_end, sources):
         if third:
             nine = _period(third, "Q3", prior)
             t, r, i = _operation(nine)
-            if t != tag or start != nine[0] or not 80 <= _days(end, nine[1]) <= 102:
+            if start != nine[0] or not 80 <= _days(end, nine[1]) <= 102:
                 raise ValueError("全年与前九个月营收口径或期间不匹配")
             start = _date(nine[1], 1)
             revenue -= r
             income -= i
             # If the 10-K also gives quarterly data, reject a conflicting residual.
             direct = doc["facts"].get((start, end), {})
+            # MU FY2018 changed the XBRL label for net sales. Its 10-K table
+            # R117 gives both quarters directly. Require both line items and
+            # reconcile to the residual for each year before accepting either.
+            if t != tag and not (
+                doc["accession"] == "0000723125-18-000092"
+                and third["accession"] == "0000723125-18-000065"
+                and t == "SalesRevenueNet"
+                and tag == "Revenues"
+                and tag in direct
+                and INCOME in direct
+            ):
+                raise ValueError("全年与前九个月营收口径或期间不匹配")
             for key, difference in ((tag, revenue), (INCOME, income)):
                 if key in direct and _number(direct, key) != difference:
                     raise ValueError("年报单季与差分冲突，核对重述")
@@ -204,8 +217,8 @@ def _cash(symbol, doc, previous, result):
         result["cash_gaps"].append(str(exc))
         return
     for key, tag, alt, symbols in (
-        ("cfo", CFO, CONTINUING, ("AAPL.US", "MSFT.US")),
-        ("capex", CAPEX, PRODUCTIVE, ("AAPL.US", "NVDA.US")),
+        ("cfo", CFO, CONTINUING, CONTINUING_CFO),
+        ("capex", CAPEX, PRODUCTIVE, PRODUCTIVE_CAPEX),
     ):
         field = alt if tag not in ytd and symbol in symbols else tag
         try:

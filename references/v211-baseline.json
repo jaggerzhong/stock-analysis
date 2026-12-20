@@ -1,0 +1,69 @@
+{
+  "tag": "v2.11-baseline",
+  "frozen": "2026-12-20",
+  "scope": "stock_selection_research",
+  "execution": false,
+  "prior_tag": "v1-baseline",
+  "replay": "harness.v211_replay",
+  "primary_case": "no_sndk",
+  "model": "v211",
+  "exclusions": [
+    "SNDK.US"
+  ],
+  "primary": {
+    "start": "2022-01-03",
+    "end": "2026-11-30",
+    "months": 59,
+    "fee_bp": 5
+  },
+  "controls": [
+    "v1",
+    "v210",
+    "watchlist",
+    "matched_equal"
+  ],
+  "assessment": {
+    "primary": true,
+    "rolling": true,
+    "years": false,
+    "interval": false,
+    "stress": true,
+    "stable": false,
+    "beats_selection_controls": true
+  },
+  "reference_metrics": {
+    "v1": {
+      "cagr": 0.34013128432495576,
+      "mdd": -0.35184522233999815,
+      "total": 3.2183354797435735
+    },
+    "watchlist": {
+      "cagr": 0.3995684188270623,
+      "mdd": -0.3640190762307186,
+      "total": 4.2216107359923996
+    },
+    "v210": {
+      "cagr": 0.39921498324360183,
+      "mdd": -0.3535765946900453,
+      "total": 4.215130711927561
+    },
+    "matched_equal": {
+      "cagr": 0.3978874338663192,
+      "mdd": -0.34705539615398684,
+      "total": 4.190848107656576
+    },
+    "v211": {
+      "cagr": 0.4020086484225369,
+      "mdd": -0.35115182104356013,
+      "total": 4.2665260748498435
+    }
+  },
+  "sha256": {
+    "V2.11-offline.zip": "3982444aa2821912ba6aeef46ea2bb70c335165ac04585963a3b23f554a5f8f7",
+    "protocol.md": "93b03108c83fa88035b8d84e23945cc298587f540c8c3dae9738dc8af9a79bb1",
+    "results/results.json": "60c34bd04c743517e9ee317c21329b67fabf51633fdd694bedad31e5eedb0de6",
+    "results/nav_no_sndk.csv": "608ef84816b7675a99445a104d4b3279eb58616ba09ec0c059ce027df329cf7f",
+    "results/nav_main.csv": "38938e80d4cdc2869b911a00d3f5b90f0aa860d1082bab1f3dd7d3500afda967",
+    "results/summary.csv": "b03f8e364810203cc9cfc4cafd0520b989d2bb59483f2fa6d20367360f2226de"
+  }
+}

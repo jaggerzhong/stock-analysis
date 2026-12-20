@@ -1,0 +1,16 @@
+{
+  "version": "2.0-research.1",
+  "max_period_age": 160,
+  "minimum_growth": 0.15,
+  "guide_step": 0.10,
+  "margin_step": 0.02,
+  "growth_cap": 0.25,
+  "quarterly_cap": 0.15,
+  "cycle_margin": 0.20,
+  "tax": 0.20,
+  "sales_to_capital": 2.5,
+  "terminal_growth": 0.025,
+  "earnings_weight": {"供需共振": 0.75, "增长兑现": 0.5, "拐点观察": 0.4, "常态": 0.3, "下行": 0.2},
+  "multiple_cap": 25,
+  "ratios": {"band": [6,7,8], "buy": [3,4], "sell": [8.4,11.2], "denominator": 7}
+}

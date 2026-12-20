@@ -293,7 +293,11 @@ def run(
     now=None,
     collector=None,
     scanner=None,
+    research_model="v28",
+    risk_capture=None,
 ):
+    if research_model not in ("v28", "v27", "v1"):
+        raise ValueError("未知研究版本")
     now = now or datetime.now(BEIJING)
     today = now.astimezone(BEIJING).date()
     close = latest_close(now, market) if mode == "close" else None
@@ -341,6 +345,14 @@ def run(
             result["inflection_review"] = review_inflection(result)
             result["forward_review"] = review_forward(result)
             result["duration_review"] = review_duration(result)
+            if research_model in ("v27", "v28"):
+                from harness.v27_daily import review
+
+                result["v27_research"] = review(result, risk_capture=risk_capture)
+                if research_model == "v28":
+                    from harness.v28_daily import review as compare_growth
+
+                    result["v28_research"] = compare_growth(result, result["v27_research"])
     if close and latest_close(market=market) != close:
         raise ValueError("采集期间已进入新的收盘日，请重新运行")
     stamp = datetime.fromisoformat(scan["as_of"]).astimezone(BEIJING)
@@ -355,6 +367,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--market", choices=("US", "HK"), default="US")
     parser.add_argument(
+        "--research-model", choices=("v28", "v27", "v1"),
+        default=os.environ.get("STOCK_ANALYSIS_RESEARCH_MODEL", "v28"),
+        help="US close research. V2.8 adds a parallel comparison to V2.7. V1 retains the original decision gates.",
+    )
+    parser.add_argument(
         "--mode", choices=("close", "events", "weekly"), default="close"
     )
     group = parser.add_mutually_exclusive_group()
@@ -367,9 +384,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.replay:
-            print(render(read(args.replay)))
+            sys.stdout.write(render(read(args.replay)))
             return 0
-        output = run(args.market, args.mode, args.scheduled)
+        output = run(args.market, args.mode, args.scheduled, research_model=args.research_model)
         if not output:
             print("今日没有新完成的交易日，跳过收盘研究。")
             return 0

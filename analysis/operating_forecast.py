@@ -36,14 +36,28 @@ def _vintage(symbol, as_of):
     _require(days == sorted(set(days)), "经营假设版本日期重复或乱序")
     for day, record in reversed(list(zip(days, records))):
         if day <= as_of:
-            return record if symbol in record["companies"] else None
+            if symbol in record["companies"]:
+                return record
+            # Only an explicitly partial update can inherit other issuers.
+            if record.get("scope") != "company_patch":
+                return None
     return None
 
 
-def _validate(row, book, a, today):
+def _validate(row, book, a, today, verified_close=None):
     """Reject stale, partial, mismatched and post-cutoff evidence before pricing."""
     close = date.fromisoformat(row["price_date"])
-    _require(date.fromisoformat(book["as_of"]) <= close <= today, "收盘日与假设版本不匹配")
+    effective = date.fromisoformat(book["as_of"])
+    # A new weekend vintage is a post-close study. The lab must first verify
+    # the exchange session and that all intervening releases were reviewed.
+    later = (
+        close < effective <= today
+        and isinstance(verified_close, datetime)
+        and verified_close.tzinfo is not None
+        and verified_close.astimezone(NY).date() == close
+        and verified_close < _stamp(book["available_at"])
+    )
+    _require(effective <= close <= today or later, "收盘日与假设版本不匹配")
     _require(today < date.fromisoformat(a["review_by"]), "经营假设到期，请按新财报复核")
     _require(row.get("financial_period") == a["period"], "财报期变化或缺失，需重建经营假设")
     _require(row["valuation_review"]["issuer_check"]["matched"] is True, "发行人身份未核实")
@@ -266,6 +280,7 @@ def _path(sales, qs, a, shared, *, case=0, dr=0.0, shift=0.0):
         - sales * shared["reserve_to_sales"]
         - a["financial_debt"]
         - a["preferred"]
+        - a.get("noncontrolling", 0)
         + shared["listed_fraction"] * a["listed"]
         + shared["private_fraction"] * a["private"]
     )
@@ -332,6 +347,7 @@ def operating_forecast(row, as_of, *, verified_close=None):
         _require(
             a["sources"]
             and a["basis"]
+            and 0 <= a.get("noncontrolling", 0) < 10 * a["ttm_revenue_bn"]
             and all(
                 0 <= a[k] < 10 * a["ttm_revenue_bn"]
                 for k in ("liquid", "financial_debt", "preferred", "listed", "private")
@@ -347,7 +363,7 @@ def operating_forecast(row, as_of, *, verified_close=None):
             period=a["period"],
             sources=a["sources"],
         )
-        sales, last = _validate(row, book, a, today)
+        sales, last = _validate(row, book, a, today, verified_close)
         quarters, revisions = _forecast_quarters(row, a, sales, last)
         shared = book["shared"]
         qs = [q["revenue_bn"] for q in quarters]
@@ -359,8 +375,16 @@ def operating_forecast(row, as_of, *, verified_close=None):
         move = shared["sensitivity_wacc_move"]
         band = [path(dr=move)["value"], base["value"], path(dr=-move)["value"]]
         stress = [path(case=-1)["value"], base["value"], path(case=1)["value"]]
-        _require(all(0 < x < y < z for x, y, z in (band, stress)), "情景顺序异常或估值非正")
+        _require(
+            0 < band[0] < band[1] < band[2]
+            and stress[0] < stress[1] < stress[2],
+            "情景顺序异常或估值非正",
+        )
         warnings = list(a["risks"])
+        if stress[0] <= 0:
+            out["stress_equity_before_floor"] = stress[0]
+            stress[0] = 0.0
+            warnings.append("压力情景下企业价值不足以覆盖优先权益和净债务，普通股按零计")
         if revisions:
             warnings.append("季度收入预期变动，保留已核版本等待复核")
         quote = row["current_price"]

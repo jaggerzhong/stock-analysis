@@ -1,5 +1,5 @@
 {
-  "notes": "按纽约信息日收盘后建立的研究假设。更新时追加完整版本，review_by 为停止使用旧版的预计财报日。报表时点资产桥使用十亿美元和十亿股，比例用小数。经营租赁在经营利润中，融资租赁在资本投入及负债中，股权激励留作费用。",
+  "notes": "按纽约信息日收盘后建立的研究假设。默认追加完整版本。标明 company_patch 的增量版本仅替换列出的公司，未列出的沿用之前版本。review_by 为停止使用旧版的最迟复核日。报表时点资产桥使用十亿美元和十亿股，比例用小数。经营租赁在经营利润中，融资租赁在资本投入及负债中，股权激励留作费用。",
   "vintages": [
     {
       "version": "operating-fcff-1.0",
@@ -164,6 +164,618 @@
           "margin_y1_y5_y10": [0.315, 0.32, 0.3],
           "margin_step": [0.02, 0.03, 0.03],
           "capex_step": 0.005,
+          "last_yoy": 0.09
+        }
+      }
+    },
+    {
+      "version": "operating-fcff-1.1",
+      "as_of": "2026-12-19",
+      "available_at": "2026-12-19T11:48:53+00:00",
+      "scope": "company_patch",
+      "consensus_source": "长桥财季收入预期，2026-12-18 收盘后核对。前三季锁定预期或公司指引，第四季用同比假设。复核截止日为自主设定，若提前公告则以公告为准。",
+      "currency": "USD",
+      "amount_scale": 1000000000,
+      "shared": {
+        "terminal_growth": 0.03,
+        "reserve_to_sales": 0.02,
+        "listed_fraction": 0.7,
+        "private_fraction": 0.3,
+        "wide_case_wacc_move": 0.01,
+        "terminal_growth_move": 0.005,
+        "reinvestment_return_move": 0.04,
+        "sensitivity_wacc_move": 0.01
+      },
+      "companies": {
+        "TSM.US": {
+          "diluted_bn": 5.1863904,
+          "liquid": 109.4062528319,
+          "financial_debt": 31.1608128077,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.19,
+          "wacc": 0.105,
+          "roic_y5": 0.25,
+          "roic_infinity": 0.15,
+          "capex": [
+            0.33,
+            0.33
+          ],
+          "depreciation": [
+            0.16,
+            0.16
+          ],
+          "wc_delta_sales": 0.08,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.15,
+            0.07
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.55,
+            0.5,
+            0.43
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q3 2026",
+          "consensus_bn": {
+            "Q2 2027": 56.2359667501,
+            "Q1 2027": 52.4595942766,
+            "Q4 2026": 51.6759198213
+          },
+          "last_yoy": 0.2,
+          "period_end": "2026-09-30",
+          "review_by": "2027-01-12",
+          "ttm_revenue_bn": 155.5927256897,
+          "quarter_revenue_bn": 46.8370775162,
+          "basis": "先进制程和封装扩产。按每 ADS 对应五股转换稀释股本，报表按美元口径核对。海外厂爬坡及折旧影响利润率，不把产能全额计成销售。检查 2 纳米良率、封装供给与海外厂成本。若高性能计算增速放缓且毛利率下滑，重估盈利。",
+          "risks": [],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000726/a3q26e_withguidancexfinal.htm",
+            "https://investor.tsmc.com/english/encrypt/files/encrypt_file/qr/phase4_reports/2026-10/f53a64fd40fc0b453f94e077e5aba8cad506f27b/3Q26%20ManagementReport.pdf#page=2",
+            "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-02/cb73d5f4e019a8f6d7a494a0f8f6c6da2dfc4ee2/FS.pdf",
+            "https://investor.tsmc.com/chinese/encrypt/files/encrypt_file/reports/2025-10/5db3e377172cf60a48e4a3a2d7fb46963789ec51/FS.pdf",
+            "https://investor.tsmc.com/english/encrypt/files/encrypt_file/qr/phase4_reports/2026-10/e18db1d00f041c8d37a90dedbcb150518d8277d9/FS.pdf",
+            "https://investor.tsmc.com/sites/ir/financial-report/2026/TSMC%202026Q3%20Consolidated%20Financial%20Statements_E_0_0.pdf#page=36",
+            "https://investor.tsmc.com/english/encrypt/files/encrypt_file/qr/phase4_reports/2026-10/e18db1d00f041c8d37a90dedbcb150518d8277d9/FS.pdf#page=3",
+            "https://www.cbc.gov.tw/en/lp-700-2-1-40.html",
+            "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2026-04/e85216eea8dccd8ca75d7e040e8d57be3ccd618b/1Q26%20EarningsRelease.pdf"
+          ]
+        },
+        "AVGO.US": {
+          "diluted_bn": 4.882,
+          "liquid": 29.608,
+          "financial_debt": 57.223,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.17,
+          "wacc": 0.11,
+          "roic_y5": 0.36,
+          "roic_infinity": 0.18,
+          "capex": [
+            0.03,
+            0.03
+          ],
+          "depreciation": [
+            0.018,
+            0.018
+          ],
+          "wc_delta_sales": 0.18,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.21,
+            0.08
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.52,
+            0.48,
+            0.41
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q4 2026",
+          "consensus_bn": {
+            "Q3 2027": 46.62176494,
+            "Q2 2027": 42.02151029,
+            "Q1 2027": 38.80047237
+          },
+          "last_yoy": 0.3,
+          "period_end": "2026-11-01",
+          "review_by": "2027-02-20",
+          "ttm_revenue_bn": 106.531,
+          "quarter_revenue_bn": 35.442,
+          "basis": "定制加速器、网络与基础软件的合并口径。用 10-K 核验全年收入、金融债和稀释股数，短期投资计入流动资产。订单增长带来应收和备货，保留营运资金投入。核对下一季 AI 半导体收入能否接近 260 亿美元指引，并检查应收与自由现金流。",
+          "risks": [],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+            "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"
+          ]
+        },
+        "MU.US": {
+          "period": "Q1 2027",
+          "period_end": "2026-12-03",
+          "consensus_bn": {
+            "Q2 2027": 68.54897178,
+            "Q3 2027": 72.74012999,
+            "Q4 2027": 76.48171951
+          },
+          "review_by": "2027-03-01",
+          "ttm_revenue_bn": 183.158,
+          "quarter_revenue_bn": 63.613,
+          "basis": "内存价格与毛利率回落压力测试。Q2 用公司指引中点，其后两季固定收入共识，第四季按同比 5% 试算。经营利润率自 74% 回落至第五年 20%。十亿美元计，现金与可出售债券 119.133 扣合同负债准备 26.690 及期后至 12 月 17 日已回购 19.120。稀释股数用当季 1.146 减期后回购 0.025 的近似值。金融债含融资租赁。未把订单、押金、回购额度重复计入。",
+          "risks": [
+            "内存强周期。未来十二个月预计确认的履约义务仅约 430 亿美元，非全年收入保证。复核售价、毛利率与扩产节奏。",
+            "长桥借款与财报租赁债务口径不同。押金以全额准备处理，期后稀释股数待下季验证。"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm",
+            "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+          ],
+          "diluted_bn": 1.121,
+          "liquid": 73.323,
+          "financial_debt": 4.744,
+          "preferred": 0,
+          "noncontrolling": 0,
+          "listed": 3.51,
+          "private": 1.33,
+          "tax": 0.155,
+          "wacc": 0.12,
+          "roic_y5": 0.15,
+          "roic_infinity": 0.12,
+          "capex": [
+            0.205,
+            0.235
+          ],
+          "depreciation": [
+            0.055,
+            0.08
+          ],
+          "wc_delta_sales": 0.16,
+          "y1_later_quarter_shock": 0.14,
+          "growth_y2_y5": [
+            -0.2,
+            0.035
+          ],
+          "growth_step": 0.075,
+          "margin_y1_y5_y10": [
+            0.74,
+            0.2,
+            0.19
+          ],
+          "margin_step": [
+            0.065,
+            0.1,
+            0.08
+          ],
+          "capex_step": 0.03,
+          "first_guidance": 68,
+          "last_yoy": 0.05
+        },
+        "ANET.US": {
+          "diluted_bn": 1.2782,
+          "liquid": 14.359,
+          "financial_debt": 0.0,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.21,
+          "wacc": 0.11,
+          "roic_y5": 0.35,
+          "roic_infinity": 0.18,
+          "capex": [
+            0.02,
+            0.02
+          ],
+          "depreciation": [
+            0.006,
+            0.006
+          ],
+          "wc_delta_sales": 0.18,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.18,
+            0.08
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.43,
+            0.4,
+            0.34
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q3 2026",
+          "consensus_bn": {
+            "Q2 2027": 4.48749288,
+            "Q1 2027": 4.14658248,
+            "Q4 2026": 3.9733589
+          },
+          "last_yoy": 0.25,
+          "period_end": "2026-09-30",
+          "review_by": "2027-01-20",
+          "ttm_revenue_bn": 11.8901,
+          "quarter_revenue_bn": 3.6576,
+          "basis": "数据中心以太网交换与软件。按验收收入核算，库存和客户集中拖累现金转化。按稀释股数折算，不再加回股权激励。核对以太网交换机订单能否转为验收与回款，若大客户转用自研交换设备且毛利率持续下降，则下调预期。",
+          "risks": [],
+          "sources": [
+            "https://www.arista.com/company/news/press-release/25025-pr-20261103",
+            "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/ex991q326-earningsrelease.htm",
+            "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000175/anet-20260630.htm",
+            "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/anet-20260930.htm"
+          ]
+        },
+        "ETN.US": {
+          "diluted_bn": 0.3896,
+          "liquid": 0.818,
+          "financial_debt": 20.106,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.2,
+          "wacc": 0.1,
+          "roic_y5": 0.18,
+          "roic_infinity": 0.13,
+          "capex": [
+            0.04,
+            0.04
+          ],
+          "depreciation": [
+            0.02,
+            0.02
+          ],
+          "wc_delta_sales": 0.16,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.09,
+            0.05
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.18,
+            0.19,
+            0.17
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q3 2026",
+          "consensus_bn": {
+            "Q2 2027": 9.3363475,
+            "Q1 2027": 8.83431886,
+            "Q4 2026": 8.8074876
+          },
+          "last_yoy": 0.1,
+          "period_end": "2026-09-30",
+          "review_by": "2027-01-20",
+          "ttm_revenue_bn": 31.984,
+          "quarter_revenue_bn": 8.947,
+          "basis": "电力管理与航空合并口径。收入增速逐步回到有机增长水平，保留并购债务及扩产投入，不将收购贡献持续外推。核对电气部门订单转为收入的速度及扩产后的利润率，剔除并购贡献。收盘后已复核最新两季收入预期，2027 年一季度下修 0.21%，二季度上修 0.11%，更新收入，维持长期假设。",
+          "risks": [],
+          "sources": [
+            "https://www.eaton.com/content/dam/eaton/company/investor-relations/quarterly-earnings/filings/2026/q3/q3-2026-analyst-presentation.pdf#page=3",
+            "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000040/etn-20260930.htm",
+            "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000030/etn-20260630.htm",
+            "https://www.sec.gov/Archives/edgar/data/1551182/000155118226000007/etn-20251231.htm"
+          ]
+        },
+        "VRT.US": {
+          "diluted_bn": 0.392682064,
+          "liquid": 3.7117,
+          "financial_debt": 2.9285,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.23,
+          "wacc": 0.115,
+          "roic_y5": 0.23,
+          "roic_infinity": 0.15,
+          "capex": [
+            0.045,
+            0.045
+          ],
+          "depreciation": [
+            0.015,
+            0.015
+          ],
+          "wc_delta_sales": 0.15,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.16,
+            0.07
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.22,
+            0.21,
+            0.18
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q3 2026",
+          "consensus_bn": {
+            "Q2 2027": 4.70717646,
+            "Q1 2027": 3.95360253,
+            "Q4 2026": 4.48878085
+          },
+          "last_yoy": 0.2,
+          "period_end": "2026-09-30",
+          "review_by": "2027-01-20",
+          "ttm_revenue_bn": 13.1166,
+          "quarter_revenue_bn": 4.3128,
+          "basis": "供电、液冷与服务。以交付和经营利润推算现金流，剔除预收增加的一次性现金流贡献，不按在手订单直接确认收入。检查液冷和供电设备交期、订单取消与营运资金占用。若订单转化放缓，降低增长假设。",
+          "risks": [
+            "递延收入显著增加，需复查交付后的现金转化。"
+          ],
+          "sources": [
+            "https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-Third-Quarter-2026-with-Net-Sales-Growth-of-61-Organic-Orders-Growth-over-100-and-Diluted-EPS-Growth-of-91-Adjusted-Diluted-EPS-Growth-of-78-Raises-Full-Year-2026-Guidance-Across-All-Key-Metrics/default.aspx",
+            "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/vrt-20260930.htm",
+            "https://www.sec.gov/Archives/edgar/data/1674101/000162828026050609/vrt-20260630.htm",
+            "https://www.sec.gov/Archives/edgar/data/1674101/000167410126000008/vrt-20251231.htm"
+          ]
+        },
+        "ASML.US": {
+          "diluted_bn": 0.3835,
+          "liquid": 13.63165104,
+          "financial_debt": 2.2372919991,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.19,
+          "wacc": 0.105,
+          "roic_y5": 0.32,
+          "roic_infinity": 0.17,
+          "capex": [
+            0.05,
+            0.05
+          ],
+          "depreciation": [
+            0.025,
+            0.025
+          ],
+          "wc_delta_sales": 0.24,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.12,
+            0.06
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.37,
+            0.36,
+            0.32
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q3 2026",
+          "consensus_bn": {
+            "Q2 2027": 14.9365737067,
+            "Q1 2027": 14.1999868693,
+            "Q4 2026": 15.8028070187
+          },
+          "last_yoy": 0.15,
+          "period_end": "2026-09-27",
+          "review_by": "2027-01-20",
+          "ttm_revenue_bn": 45.4251745562,
+          "quarter_revenue_bn": 13.2915431958,
+          "basis": "光刻设备按验收确认并纳入服务收入。美元换算，按纽约登记股计价，不年化单季营运资金释放。核对 EUV 交付、客户推迟验收和出口限制。需求预期需由订单和回款验证。",
+          "risks": [
+            "按期末汇率换算的近四季每股收益与行情数据相差超过 5%，需拆分汇兑与确认时点。"
+          ],
+          "sources": [
+            "https://www.investor.asml.com/news-releases/news-release-details/asml-reports-eu11.7-billion-total-net-sales-and-eu5.0-billion-net-income-q3-2026",
+            "https://www.sec.gov/Archives/edgar/data/937966/000162828026003701/financialstatementsusgaa.htm",
+            "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm",
+            "https://www.investor.asml.com/share-information",
+            "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html"
+          ]
+        },
+        "COHR.US": {
+          "diluted_bn": 0.202026,
+          "liquid": 1.752929,
+          "financial_debt": 4.000598,
+          "preferred": 0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.2,
+          "wacc": 0.125,
+          "roic_y5": 0.17,
+          "roic_infinity": 0.12,
+          "capex": [
+            0.24,
+            0.24
+          ],
+          "depreciation": [
+            0.06,
+            0.06
+          ],
+          "wc_delta_sales": 0.17,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.2,
+            0.08
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.17,
+            0.19,
+            0.15
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q1 2027",
+          "consensus_bn": {
+            "Q4 2027": 3.22500336,
+            "Q3 2027": 2.93573516,
+            "Q2 2027": 2.65381336
+          },
+          "last_yoy": 0.3,
+          "period_end": "2026-09-30",
+          "review_by": "2027-01-20",
+          "ttm_revenue_bn": 7.907127,
+          "quarter_revenue_bn": 2.370324,
+          "basis": "光模块与器件生产。资本开支覆盖磷化铟和收发器扩产，毛利修复取决于良率。按合并现金流估值并单列少数股东权益。若磷化铟扩产后库存升速持续超过光模块销售，或跨数据中心互连交付停滞，供给紧张假设减弱。",
+          "risks": [
+            "自由现金流尚未转正，需要用交付、良率和回款验证扩产收益。"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/820318/000119312526447200/d176836dex992.htm",
+            "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/iivi-20260930.htm",
+            "https://www.sec.gov/Archives/edgar/data/820318/000119312526447200/d176836dex991.htm"
+          ],
+          "noncontrolling": 0.331716
+        },
+        "FIX.US": {
+          "diluted_bn": 0.035152,
+          "liquid": 2.158027,
+          "financial_debt": 0.049555,
+          "preferred": 0.0,
+          "listed": 0,
+          "private": 0,
+          "tax": 0.24,
+          "wacc": 0.11,
+          "roic_y5": 0.23,
+          "roic_infinity": 0.14,
+          "capex": [
+            0.03,
+            0.03
+          ],
+          "depreciation": [
+            0.01,
+            0.01
+          ],
+          "wc_delta_sales": 0.1,
+          "y1_later_quarter_shock": 0.1,
+          "growth_y2_y5": [
+            0.12,
+            0.05
+          ],
+          "growth_step": 0.04,
+          "margin_y1_y5_y10": [
+            0.155,
+            0.135,
+            0.11
+          ],
+          "margin_step": [
+            0.025,
+            0.025,
+            0.025
+          ],
+          "capex_step": 0.004,
+          "period": "Q3 2026",
+          "consensus_bn": {
+            "Q2 2027": 4.2561159,
+            "Q1 2027": 3.7945068,
+            "Q4 2026": 3.82922357
+          },
+          "last_yoy": 0.15,
+          "period_end": "2026-09-30",
+          "review_by": "2027-01-20",
+          "ttm_revenue_bn": 12.543357,
+          "quarter_revenue_bn": 3.766302,
+          "basis": "机电安装和模块化交付。按工程验收和正常营运资金估算现金，未年化客户预收和超额开票。检查模块化项目验收、客户集中度及预收款回落后的现金转化。",
+          "risks": [
+            "超额开票和递延收入对现金流贡献较大，需要核实预收回落后的现金转化。"
+          ],
+          "sources": [
+            "https://investors.comfortsystemsusa.com/static-files/8706afb9-18da-40fb-8674-31fe1a5ee0ec#page=28",
+            "https://www.sec.gov/Archives/edgar/data/1035983/000110465926118159/fix-20260930x10q.htm",
+            "https://www.sec.gov/Archives/edgar/data/1035983/000110465926086258/fix-20260630x10q.htm",
+            "https://www.sec.gov/Archives/edgar/data/1035983/000110465926017530/fix-20251231x10k.htm"
+          ]
+        },
+        "WMB.US": {
+          "period": "Q3 2026",
+          "period_end": "2026-09-30",
+          "consensus_bn": {
+            "Q4 2026": 3.38756156,
+            "Q1 2027": 3.63206485,
+            "Q2 2027": 3.4023693
+          },
+          "review_by": "2027-02-01",
+          "ttm_revenue_bn": 12.677,
+          "quarter_revenue_bn": 3.221,
+          "basis": "合并管道与发电业务。长桥收入剔除商品衍生品净损益，前瞻固定前三季共识，第四季按同比 9% 试算。项目先投入后验收，Argo 计划 2028 年第四季首次供电，不将项目规模叠加至近期收入。按财报扣全部金融债、优先股和合并少数权益。权益法投资仅用投资账面额乘非上市折价系数，不再计入经营利润。按季内稀释均股计算。",
+          "risks": [
+            "管道费率、州及联邦许可、设备交付与项目再融资待核。近四季现金流为负，压力情景普通股剩余价值可能为零。",
+            "少数权益和非并表投资采用账面代理。Blackstone 等合作方的拨款条款、分配权及未来项目融资可能改变归属普通股的现金。"
+          ],
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/107263/000010726326000036/wmb-20260930.htm",
+            "https://www.sec.gov/Archives/edgar/data/107263/000010726326000006/wmb-20251231.htm",
+            "https://investor.williams.com/news-releases/news-release-details/williams-delivers-strong-third-quarter-2026-results",
+            "https://investor.williams.com/news-releases/news-release-details/williams-announces-534-billion-investment-power-innovation-joint",
+            "https://investor.williams.com/news-releases/news-release-details/williams-expands-power-platform-25-gigawatt-project"
+          ],
+          "diluted_bn": 1.239,
+          "liquid": 1.756,
+          "financial_debt": 33.934,
+          "preferred": 0.035,
+          "noncontrolling": 5.761,
+          "listed": 0,
+          "private": 4.507,
+          "tax": 0.23,
+          "wacc": 0.083,
+          "roic_y5": 0.13,
+          "roic_infinity": 0.1,
+          "capex": [
+            0.62,
+            0.55
+          ],
+          "depreciation": [
+            0.2,
+            0.21
+          ],
+          "wc_delta_sales": 0.03,
+          "y1_later_quarter_shock": 0.05,
+          "growth_y2_y5": [
+            0.115,
+            0.075
+          ],
+          "growth_step": 0.025,
+          "margin_y1_y5_y10": [
+            0.36,
+            0.4,
+            0.385
+          ],
+          "margin_step": [
+            0.02,
+            0.03,
+            0.03
+          ],
+          "capex_step": 0.025,
           "last_yoy": 0.09
         }
       }

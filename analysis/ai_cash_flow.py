@@ -106,6 +106,55 @@ def quarterly_windows(income, cash, period, currency):
     }
 
 
+def reported_quarters(accounts, period):
+    """Normalize actual Longbridge qf accounts. EBIT estimates are never read."""
+    windows = quarterly_windows(accounts, accounts, period, "USD")
+    if not windows or not windows["growth_inputs"]:
+        raise ValueError("缺连续八季同币种现金流及经营数据")
+    latest = _period(period)
+    periods = range(latest, latest - 8, -1)
+    data = {p: {} for p in periods}
+    for field in ("OperatingRevenue", "OperatingIncome", "NetOperateCashFlow", "CapEx"):
+        (account,) = [a for a in accounts if a["field"] == field]
+        if "(USD)" not in account["name"]:
+            raise ValueError("季度财报非美元")
+        for row in account["values"]:
+            q = data.get(_period(row["period"]))
+            if q is None:
+                continue
+            value, stamp = number(row["value"]), number(row["fp_end"])
+            if value is None or stamp is None or isinstance(row["value"], bool):
+                raise ValueError("季度财报缺值或日期")
+            end = (date(1970, 1, 1) + timedelta(days=int(stamp) // 86400)).isoformat()
+            if field in q or q.setdefault("end", end) != end:
+                raise ValueError("季度财报重复或日期不一致")
+            q[field] = value / 1e6
+    if any(len(q) != 5 for q in data.values()):
+        raise ValueError("缺少同比营业利润")
+    return [
+        {
+            "end": q["end"],
+            "filed": None,
+            "revenue": q["OperatingRevenue"],
+            "prior_revenue": old["OperatingRevenue"],
+            "operating": q["OperatingIncome"],
+            "prior_operating": old["OperatingIncome"],
+            "fcf": q["NetOperateCashFlow"] - abs(q["CapEx"]),
+        }
+        for q, old in zip(list(data.values())[:4], list(data.values())[4:])
+    ]
+
+
+def optional_reported_quarters(income, cash, period, currency):
+    """Keep the live-only USD series separate from the basic cash-flow check."""
+    if currency == "USD":
+        try:
+            return reported_quarters([*income, *cash], period)
+        except (KeyError, ValueError, TypeError, ArithmeticError, AttributeError):
+            pass
+    return None
+
+
 def reconciles(observation):
     keys = ("revenue", "cfo", "capex", "fcf")
     return bool(

@@ -210,6 +210,14 @@ def render(result):
                 )
                 + "。"
             )
+        if result.get("v28_research"):
+            from harness.v28_daily import describe as describe_v28
+
+            lines += describe_v28(result["v28_research"])
+        if result.get("v27_research"):
+            from harness.v27_daily import describe as describe_v27
+
+            lines += describe_v27(result["v27_research"])
         if result.get("valuation_coverage"):
             lines += describe_coverage(result["valuation_coverage"])
         lines += ["", render_changes(changes), *_fundamentals(result), ""]

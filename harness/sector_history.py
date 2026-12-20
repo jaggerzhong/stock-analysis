@@ -21,6 +21,7 @@ from harness.historical_valuation import (
     split_factor,
     validate_adjustment,
 )
+from harness.issuer_history import CONTINUING_CFO, PRODUCTIVE_CAPEX, operating_facts
 from harness.valuation_history import write_json
 from watchlist_utils import load_valuation_disabled_symbols, load_watchlist_full
 
@@ -153,10 +154,10 @@ def _cash_components(symbol, row, options):
         return next(iter(items)) if len(items) == 1 else (None, None)
 
     start, cfo = reported(CFO)
-    if cfo is None and symbol in ("AAPL.US", "MSFT.US"):
+    if cfo is None and symbol in CONTINUING_CFO:
         start, cfo = reported(CONTINUING)
     capex_start, capex = reported(CAPEX)
-    if capex is None and symbol in ("AAPL.US", "NVDA.US"):
+    if capex is None and symbol in PRODUCTIVE_CAPEX:
         capex_start, capex = reported(PRODUCTIVE)
     if capex is not None and (capex < 0 or (start and capex_start != start)):
         capex = None
@@ -175,7 +176,7 @@ def annual_records(folder, symbol):
     values = defaultdict(lambda: defaultdict(set))
     for cik in ISSUERS[symbol]["ciks"]:
         data = json.loads((folder / f"CIK{cik:010d}.json").read_bytes())
-        facts = data["facts"].get("us-gaap", {})
+        facts = operating_facts(symbol, data["facts"].get("us-gaap", {}))
         for tag in (*REVENUE_TAGS, "OperatingIncomeLoss", DIVIDENDS, *CASH_TAGS):
             unit = "USD/shares" if tag == DIVIDENDS else "USD"
             for r in facts.get(tag, {}).get("units", {}).get(unit, []):

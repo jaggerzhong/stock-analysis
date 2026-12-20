@@ -1,0 +1,386 @@
+[
+  {
+    "symbol": "BE.US",
+    "end": "2025-12-31",
+    "published": "2026-02-05",
+    "adjusted_fy": [
+      1.33,
+      1.48
+    ],
+    "fy": 2026,
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-with-Record-Full-Year-Revenues/"
+  },
+  {
+    "symbol": "BE.US",
+    "end": "2026-03-31",
+    "published": "2026-04-28",
+    "adjusted_fy": [
+      1.85,
+      2.25
+    ],
+    "fy": 2026,
+    "url": "https://investor.bloomenergy.com/press-releases/press-release-details/2026/Bloom-Energy-Reports-Record-First-Quarter-2026-Results-and-Raises-Full-Year-2026-Guidance/default.aspx"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2026-01-31",
+    "published": "2026-03-05",
+    "eps": [
+      0.26,
+      0.36
+    ],
+    "adjusted": [
+      0.74,
+      0.84
+    ],
+    "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001835632-26-000006/q426_8kx1312026ex-991.htm"
+  },
+  {
+    "symbol": "MRVL.US",
+    "end": "2026-05-02",
+    "published": "2026-05-27",
+    "eps": [
+      0.32,
+      0.42
+    ],
+    "adjusted": [
+      0.88,
+      0.98
+    ],
+    "url": "https://investor.marvell.com/sec-filings/all-sec-filings/content/0001835632-26-000014/q127_8kx522026ex-991.htm"
+  },
+  {
+    "symbol": "MU.US",
+    "end": "2025-08-28",
+    "published": "2025-09-23",
+    "sales": [
+      12200,
+      12800
+    ],
+    "gross": [
+      0.495,
+      0.515
+    ],
+    "gaap_opex": [
+      1470,
+      1510
+    ],
+    "url": "https://investors.micron.com/news/press-release/2025/Micron-Technology-Inc--Reports-Results-for-the-Fourth-Quarter-and-Full-Year-of-Fiscal-2025-09-23-2025/default.aspx",
+    "actual_sales": 11315
+  },
+  {
+    "symbol": "MU.US",
+    "end": "2025-11-27",
+    "published": "2025-12-17",
+    "sales": [
+      18300,
+      19100
+    ],
+    "gross": [
+      0.66,
+      0.68
+    ],
+    "gaap_opex": [
+      1540,
+      1580
+    ],
+    "eps": [
+      7.99,
+      8.39
+    ],
+    "adjusted": [
+      8.22,
+      8.62
+    ],
+    "actual_sales": 13643,
+    "url": "https://investors.micron.com/news/press-release/2025/Micron-Technology-Inc--Reports-Results-for-the-First-Quarter-of-Fiscal-2026-12-17-2025/default.aspx"
+  },
+  {
+    "symbol": "MU.US",
+    "end": "2026-02-26",
+    "published": "2026-03-18",
+    "sales": [
+      32750,
+      34250
+    ],
+    "gross": [
+      0.81,
+      0.81
+    ],
+    "gaap_opex": [
+      1600,
+      1600
+    ],
+    "eps": [
+      18.5,
+      19.3
+    ],
+    "adjusted": [
+      18.75,
+      19.55
+    ],
+    "actual_sales": 23860,
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Results-for-the-Second-Quarter-of-Fiscal-2026-03-18-2026/default.aspx"
+  },
+  {
+    "symbol": "MU.US",
+    "end": "2026-05-28",
+    "published": "2026-06-24",
+    "sales": [
+      49000,
+      51000
+    ],
+    "gross": [
+      0.86,
+      0.86
+    ],
+    "gaap_opex": [
+      1860,
+      1860
+    ],
+    "eps": [
+      29.73,
+      31.73
+    ],
+    "adjusted": [
+      30,
+      32
+    ],
+    "actual_sales": 41456,
+    "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-Third-Quarter-of-Fiscal-2026/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2024-04-28",
+    "published": "2024-05-22",
+    "sales": [
+      27440,
+      28560
+    ],
+    "gross": [
+      0.743,
+      0.753
+    ],
+    "gaap_opex": [
+      4000,
+      4000
+    ],
+    "tax": 0.17,
+    "url": "https://investor.nvidia.com/news/press-release-details/2024/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2025/"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2024-07-28",
+    "published": "2024-08-28",
+    "sales": [
+      31850,
+      33150
+    ],
+    "gross": [
+      0.739,
+      0.749
+    ],
+    "gaap_opex": [
+      4300,
+      4300
+    ],
+    "url": "https://investor.nvidia.com/news/press-release-details/2024/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2025/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2024-10-27",
+    "published": "2024-11-20",
+    "sales": [
+      36750,
+      38250
+    ],
+    "gross": [
+      0.725,
+      0.735
+    ],
+    "gaap_opex": [
+      4800,
+      4800
+    ],
+    "url": "https://investor.nvidia.com/news/press-release-details/2024/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2025/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2025-01-26",
+    "published": "2025-02-26",
+    "sales": [
+      42140,
+      43860
+    ],
+    "gross": [
+      0.701,
+      0.711
+    ],
+    "gaap_opex": [
+      5200,
+      5200
+    ],
+    "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Fourth-Quarter-and-Fiscal-2025/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2025-04-27",
+    "published": "2025-05-28",
+    "sales": [
+      44100,
+      45900
+    ],
+    "gross": [
+      0.713,
+      0.723
+    ],
+    "gaap_opex": [
+      5700,
+      5700
+    ],
+    "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2026/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2025-07-27",
+    "published": "2025-08-27",
+    "sales": [
+      52920,
+      55080
+    ],
+    "gross": [
+      0.728,
+      0.738
+    ],
+    "gaap_opex": [
+      5900,
+      5900
+    ],
+    "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2026/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2025-10-26",
+    "published": "2025-11-19",
+    "sales": [
+      63700,
+      66300
+    ],
+    "gross": [
+      0.743,
+      0.753
+    ],
+    "gaap_opex": [
+      6700,
+      6700
+    ],
+    "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2026/default.aspx"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2026-01-25",
+    "published": "2026-02-25",
+    "sales": [
+      76440,
+      79560
+    ],
+    "gross": [
+      0.744,
+      0.754
+    ],
+    "gaap_opex": [
+      7700,
+      7700
+    ],
+    "tax": 0.18,
+    "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Fourth-Quarter-and-Fiscal-2026/"
+  },
+  {
+    "symbol": "NVDA.US",
+    "end": "2026-04-26",
+    "published": "2026-05-20",
+    "sales": [
+      89180,
+      92820
+    ],
+    "gross": [
+      0.744,
+      0.754
+    ],
+    "gaap_opex": [
+      8500,
+      8500
+    ],
+    "tax": 0.17,
+    "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2027/"
+  },
+  {
+    "symbol": "SNDK.US",
+    "end": "2025-10-03",
+    "published": "2025-11-06",
+    "sales": [
+      2550,
+      2650
+    ],
+    "gross": [
+      0.408,
+      0.428
+    ],
+    "gaap_opex": [
+      497,
+      538
+    ],
+    "adjusted": [
+      3,
+      3.4
+    ],
+    "actual_sales": 2308,
+    "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2026-financial-results"
+  },
+  {
+    "symbol": "SNDK.US",
+    "end": "2026-01-02",
+    "published": "2026-01-29",
+    "sales": [
+      4400,
+      4800
+    ],
+    "gross": [
+      0.649,
+      0.669
+    ],
+    "gaap_opex": [
+      496,
+      532
+    ],
+    "adjusted": [
+      12,
+      14
+    ],
+    "actual_sales": 3025,
+    "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-second-quarter-2026-financial-results"
+  },
+  {
+    "symbol": "SNDK.US",
+    "end": "2026-04-03",
+    "published": "2026-04-30",
+    "sales": [
+      7750,
+      8250
+    ],
+    "gross": [
+      0.789,
+      0.809
+    ],
+    "gaap_opex": [
+      523,
+      558
+    ],
+    "adjusted": [
+      30,
+      33
+    ],
+    "actual_sales": 5950,
+    "url": "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-third-quarter-2026-financial-results"
+  }
+]

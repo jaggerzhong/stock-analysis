@@ -1,0 +1,218 @@
+[
+  {
+    "symbol": "AAPL.US",
+    "release": "2023-02-02",
+    "published": "2023-01-26",
+    "revision": -0.0013,
+    "eps": 1.94,
+    "url": "https://www.nasdaq.com/articles/earnings-preview%3A-apple-aapl-q1-earnings-expected-to-decline",
+    "note": "纳斯达克转载 Zacks 季度预览，苹果 2022 年 12 月季度的 EPS 共识在发布前 30 天内下修 0.13%。"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2023-05-04",
+    "published": "2023-04-27",
+    "revision": -0.0194,
+    "eps": 1.44,
+    "url": "https://www.nasdaq.com/articles/analysts-estimate-apple-aapl-to-report-a-decline-in-earnings%3A-what-to-look-out-for",
+    "note": "纳斯达克转载 Zacks 季度预览，苹果 2023 年 3 月季度 EPS 共识在发布前 30 天内下修 1.94%。"
+  },
+  {
+    "symbol": "AAPL.US",
+    "release": "2024-05-02",
+    "published": "2024-04-25",
+    "revision": -0.0038,
+    "eps": 1.51,
+    "url": "https://www.zacks.com/stock/news/2262315/apple-aapl-expected-to-beat-earnings-estimates-should-you-buy",
+    "note": "Zacks 预览，苹果 2024 年 3 月季度 EPS 共识在发布前 30 天内下修 0.38%。"
+  },
+  {
+    "symbol": "ANET.US",
+    "release": "2024-11-07",
+    "published": "2024-10-25",
+    "revision": 0.003,
+    "eps": 2.08,
+    "url": "https://www.zacks.com/stock/news/2357589/arista-networks-inc-anet-is-attracting-investor-attention-here-is-what-you-should-know",
+    "note": "Zacks 对待披露季度 EPS 的 30 日变化为 +0.3%，同文全财年修订为 +0.2%，仅取季度。"
+  },
+  {
+    "symbol": "BE.US",
+    "release": "2022-11-03",
+    "published": "2022-10-27",
+    "revision": -0.5362,
+    "eps": -0.04,
+    "url": "https://www.zacks.com/stock/news/1998573/will-bloom-energy-be-report-negative-earnings-next-week-what-you-should-know",
+    "note": "Zacks 对 2022 年 9 月季的 EPS 共识 30 日下修 53.62%，亏损采用其原文方向。"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2023-05-04",
+    "published": "2023-04-27",
+    "revision": 0.0427,
+    "eps": 0.86,
+    "url": "https://www.zacks.com/stock/news/2086115/constellation-energy-corporation-ceg-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release",
+    "note": "Zacks 财报预览，2023 年第1季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2024-08-06",
+    "published": "2024-07-30",
+    "revision": 0.0394,
+    "eps": 1.43,
+    "url": "https://www.zacks.com/stock/news/2311971/analysts-estimate-constellation-energy-corporation-ceg-to-report-a-decline-in-earnings-what-to-look-out-for",
+    "note": "Zacks 财报预览，2024 年第2季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "CEG.US",
+    "release": "2024-11-04",
+    "published": "2024-10-28",
+    "revision": 0.213,
+    "eps": 2.67,
+    "url": "https://www.zacks.com/stock/news/2358725/constellation-energy-corporation-ceg-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release",
+    "note": "Zacks 财报预览，2024 年第3季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "COHR.US",
+    "release": "2023-11-06",
+    "published": "2023-10-30",
+    "revision": -0.3077,
+    "eps": 0.12,
+    "url": "https://www.zacks.com/stock/news/2174541/earnings-preview-coherent-cohr-q1-earnings-expected-to-decline",
+    "note": "Zacks 对 2023 年 9 月季的 EPS 共识 30 日下修 30.77%。"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2023-05-04",
+    "published": "2023-04-27",
+    "revision": 0.0073,
+    "eps": -1.36,
+    "url": "https://www.tradingview.com/news/zacks%3A9a68062c6094b%3A0-coinbase-global-inc-coin-expected-to-beat-earnings-estimates-can-the-stock-move-higher/",
+    "note": "TradingView 转载 Zacks 财报预览，2023 年第1季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。亏损预测按来源所述方向记录。"
+  },
+  {
+    "symbol": "COIN.US",
+    "release": "2023-11-02",
+    "published": "2023-10-25",
+    "revision": 0.081,
+    "eps": -0.53,
+    "url": "https://www.zacks.com/stock/news/2171304/marketaxess-mktx-lags-q3-earnings-and-revenue-estimates",
+    "note": "Zacks 同行财报中对 COIN.US 的预告，2023 年第3季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。亏损预测按来源所述方向记录。"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2022-08-04",
+    "published": "2022-07-28",
+    "revision": 0.0164,
+    "eps": 1.1,
+    "url": "https://www.zacks.com/stock/news/1959766/analysts-estimate-duke-energy-duk-to-report-a-decline-in-earnings-what-to-look-out-for",
+    "note": "Zacks 财报预览，2022 年第2季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "DUK.US",
+    "release": "2024-08-06",
+    "published": "2024-07-30",
+    "revision": -0.0157,
+    "eps": 1.01,
+    "url": "https://www.zacks.com/stock/news/2311972/duke-energy-duk-earnings-expected-to-grow-what-to-know-ahead-of-next-weeks-release",
+    "note": "Zacks 财报预览，2024 年第2季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "ETN.US",
+    "release": "2023-05-02",
+    "published": "2023-04-27",
+    "revision": -0.003,
+    "eps": 1.78,
+    "url": "https://www.zacks.com/stock/news/2085705/ao-smith-aos-q1-earnings-and-revenues-surpass-estimates",
+    "note": "Zacks 同行财报中对 ETN.US 的预告，2023 年第1季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "GOOGL.US",
+    "release": "2023-02-02",
+    "published": "2023-01-26",
+    "revision": 0.0064,
+    "eps": 1.17,
+    "url": "https://www.zacks.com/stock/news/2044831/earnings-preview-alphabet-googl-q4-earnings-expected-to-decline",
+    "note": "Zacks 预览，Alphabet 2022 年 12 月季度 EPS 共识在发布前 30 天内上修 0.64%。"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2023-03-02",
+    "published": "2023-02-23",
+    "revision": 0,
+    "eps": 0.46,
+    "url": "https://www.zacks.com/stock/news/2058117/n-able-nabl-q4-earnings-and-revenues-surpass-estimates",
+    "note": "Zacks 的 N-able 财报附带 MRVL 同业预告，2023 年 1 月季的 EPS 共识 30 日持平。"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2024-03-07",
+    "published": "2024-02-27",
+    "revision": 0.004,
+    "eps": 0.46,
+    "url": "https://finance.yahoo.com/news/credo-technology-group-holding-ltd-231503262.html",
+    "note": "Yahoo 转载 Zacks 的 Credo 财报，附带 MRVL 同业预告，2024 年 1 月季的 EPS 共识 30 日上修 0.4%。"
+  },
+  {
+    "symbol": "MRVL.US",
+    "release": "2024-12-03",
+    "published": "2024-11-19",
+    "revision": 0,
+    "eps": 0.4,
+    "url": "https://www.zacks.com/stock/news/2372461/duos-technologies-group-inc-duot-reports-q3-loss-tops-revenue-estimates",
+    "note": "Zacks 的 Duos 财报附带 MRVL 同业预告，2024 年 10 月季的 EPS 共识 30 日持平。"
+  },
+  {
+    "symbol": "SMCI.US",
+    "release": "2024-11-05",
+    "published": "2024-10-30",
+    "revision": 0,
+    "eps": 0.75,
+    "url": "https://www.zacks.com/stock/news/2360704/super-micro-computer-smci-earnings-expected-to-grow-should-you-buy",
+    "note": "Zacks 2024 年 9 月季的 EPS 共识 30 日持平，11 月 5 日为初步业绩公布日。"
+  },
+  {
+    "symbol": "VRT.US",
+    "release": "2023-08-02",
+    "published": "2023-07-26",
+    "revision": 0.0152,
+    "eps": 0.29,
+    "url": "https://finance.yahoo.com/news/vertiv-holdings-co-vrt-earnings-140237003.html",
+    "note": "Yahoo 转载 Zacks 的 2023 年 6 月季业绩预告，EPS 共识 30 日上修 1.52%。"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2023-08-02",
+    "published": "2023-07-27",
+    "revision": -0.011,
+    "eps": 0.39,
+    "url": "https://www.zacks.com/stock/news/2128653/expro-group-holdings-xpro-misses-q2-earnings-estimates",
+    "note": "Zacks 同行财报中对 WMB.US 的预告，2023 年第2季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2024-05-06",
+    "published": "2024-04-25",
+    "revision": -0.033,
+    "eps": 0.49,
+    "url": "https://www.zacks.com/stock/news/2261952/expro-group-holdings-xpro-q1-earnings-miss-estimates",
+    "note": "Zacks 同行财报中对 WMB.US 的预告，2024 年第1季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2024-08-05",
+    "published": "2024-07-29",
+    "revision": 0.0147,
+    "eps": 0.39,
+    "url": "https://www.zacks.com/stock/news/2311002/earnings-preview-williams-companies-inc-the-wmb-q2-earnings-expected-to-decline",
+    "note": "Zacks 财报预览，2024 年第2季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  },
+  {
+    "symbol": "WMB.US",
+    "release": "2024-11-06",
+    "published": "2024-10-30",
+    "revision": 0.0084,
+    "eps": 0.42,
+    "url": "https://www.zacks.com/stock/news/2360751/analysts-estimate-williams-companies-inc-the-wmb-to-report-a-decline-in-earnings-what-to-look-out-for",
+    "note": "Zacks 财报预览，2024 年第3季度 EPS 一致预期过去 30 日相对变动，EPS 单位为美元。"
+  }
+]

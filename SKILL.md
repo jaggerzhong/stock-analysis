@@ -5,6 +5,34 @@ description: 'Test an investment thesis against alternatives, discover suppliers
 
 # Stock Analysis
 
+## Default US research and valuation comparisons
+
+Use [V2.11](references/v211-baseline.json) at tag `v2.11-baseline` as the frozen stock selection research benchmark. Keep the V1 execution checks, conditional valuation coverage and daily forecast models separate. Evaluate future challengers against the frozen controls and label reused history.
+
+For V2.11, 盈利预期修订与增长兑现, 剔除 SNDK 后的选股能力 or the 2022 watchlist stability study, follow the [V2.11 comparison](references/v211-selection.md). Lead with the ex-SNDK pool. Compare V1, V2.10, full and matched-calendar equal weights. Distinguish the issuer operating-profit model from dated analyst EPS revisions. Report forecast errors, selection quality, drawdown and stability separately. Identify post-study checks and keep daily decisions unchanged.
+
+For V2.10, 补齐经营数据 or 第二档加仓确认, use the [V2.10 comparison](references/v210-recovery.md). Explain coverage changes, separate the earnings repair from the timing change, and compare against V1, V2.9 and equal weight. Report the main and stability decisions separately. The end-of-study reporting panel cannot supply historical trades. Keep daily research defaults and trading safeguards unchanged.
+
+For the original V2.9 controls and 估值与后续收益, use the [V2.9 offline study](references/v29-selection.md). Report the frozen V1, V2.8 and equal-weight controls, separate the stock weights from the recovery calendar, and show the rolling, stress and valuation checks. Distinguish the two-stage primary rule from the retrospective first-stage check. Keep archived decisions, daily research defaults and execution safeguards unchanged.
+
+For 美股收盘、观察表估值、三至五年收入增速与利润率、盈利上限、替换 V1、风险预算 or V2.8, follow the [V2.8 comparison](references/v28-growth.md). New US closes save `v28_research` alongside `v27_research` using the same inputs. Lead with coverage, model disagreements and the 3/5-year assumptions behind any large changes. State which issuers retain V2.7. Keep V1 decision safeguards in force. The V2.8B and cash-smoothing tests are exploratory. Do not choose a model based on repeated historical tests.
+
+For V2.7, 市场计入增长、兑现能力与选股 or 行业集中度 see the [V2.7 workflow](references/v27-rollout.md). To disable the parallel study for a new run use `--research-model v27`. Show coverage, assumptions, absolute price position and execution evidence separately from benchmark-relative simulation. Preserve conditional V1 review, event holds and market limits. If blocked, state why and use the labeled controls. Use `--research-model v1` for a manual rollback. Historical replays always use the original archive.
+
+For the V2.6 control use the [operating scenarios and portfolio replay](references/v26-research.md). Keep the price-independent 3/5-year operating forecasts, inverse hurdles, and position limits separate. Give the actual frequency of exceeding upside scenarios. Label research weights and any diagnostics added after observing outcomes. Preserve V1 daily decisions.
+
+For 指引兑现、分析师预期修订、动态仓位、等权组合回撤 or V2.5 use the [delivery and portfolio study](references/v25-delivery.md). Distinguish management's initial guidance from same-quarter analyst revisions. Separate earnings, subsequent returns, portfolio risk and weekly valuation distance. Report the same-exposure control and the earlier test separately. V2.5 is research-only. Keep V1 as the decision control.
+
+For 业绩超预期、预期差、公告前预警、买入后回撤 or V2.4 follow [the dated surprise study](references/v24-surprise.md). Separate the earnings event, price path after entry, and portfolio NAV. Historical Longbridge consensus has no frozen estimate timestamp and serves as an outcome label only. Keep predeclared and exploratory checks separate. No V2.4 signal or risk tilt is active by default.
+
+For MRVL or BE valuation across 3, 5 and 7 years, reverse DCF, cash conversion or V2.3 weekly checks, use the [V2.3 duration and cash-flow study](references/v23-horizons.md). Show each duration, the matching earnings control, dated cash evidence and price-implied operating requirements. Keep targets and prices out of the operating forecast. Retain V2.2 as a control and V1 as the decision control. Never promote a horizon after viewing test errors.
+
+For MRVL or BE three-year earnings, operating capacity, storage-cycle revisions or V2.2 weekly comparisons, follow the [V2.2 operating scenarios and replay](references/v22-operations.md). Keep V2.0 and V2.1 as frozen controls. Distinguish order commitments from supplier reservations, market opportunity, partnership ceilings and modeled new wins. Report the newly scored and previously reviewed issues separately, including misses.
+
+For reverse engineering Z 先生's implied earnings, dynamic P/E or high-growth duration, run the [V2.1 historical comparison](references/v2-duration.md). Freeze the calibration before scoring. Report the matched V2 control, official-guidance control, flat P/E, coverage gaps and failed inversions. Keep the V2.1 overlay research-only.
+
+For V2, Z 先生估值表, 闪迪拐点复盘 or comparisons of V1 and V2, use the [V2 research workflow](references/v2.md). Keep the V1 historical baseline. Produce the entire watchlist with V1 conditional levels, V2 research bands, missing-data reasons and risk flags. Distinguish an early alert, a price touch, a simulated position and an approved decision. Report both misses and improvements. A closer match to a published table does not establish performance.
+
 ## Investment decisions and learning
 
 For a strategy, industry, candidate selection or complete investment case, use [the decision framework](references/investment-decisions.md). Start with the owner’s objective, alternative use of cash, holding period and loss constraint. Trace the causal path from demand through delivery to incremental cash per diluted share. Show where the market expectation could be wrong in either direction. Write the falsifier and next check before looking at outcomes. Separate research priority, valuation, account capacity and evidence of actual performance.
@@ -47,6 +75,8 @@ python3 -m harness.research_run --replay /path/to/completed.json
 - These commands do not access the account. For an account request recheck current data, most recent events and the user's actual limits separately. For direct company work use the same safeguards. Use the lower-level tools below for diagnostics.
 
 ## Sector scenarios and pre-event industry studies
+
+When adding a company, follow the [watchlist expansion checks](references/sector-models.md#扩充观察表). Verify the dated forecast, industry assumptions, event coverage and issuer history together. Keep historical tests separate from the newly registered operating forecasts.
 
 For 分行业估值、上车区间 and sector backtests read [sector methods](references/sector-models.md). Report both the primary gate and the separate sector scenarios saved by the close run. Show a paper observation band only with its sensitivity assumptions and limitations. A scenario is never an approved trade. If either basis is invalid, explain the missing evidence. For 产业爆发前的选股与后来业绩 read [the dated industry screen](references/industry-hindsight.md). Lock the eligible universe, announcement dates and criteria before joining outcomes. Include misses, operating cash flow, profitability and drawdowns separately from price returns. Never present a retrospective watchlist as a contemporaneous open-universe selection.
 

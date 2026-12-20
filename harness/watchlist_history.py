@@ -78,7 +78,7 @@ def public_series(folder):
         issuer = ISSUERS.get(symbol, {})
         if issuer.get("exclude_facts"):
             continue
-        for cik in issuer.get("ciks", []):
+        for cik in [*issuer.get("ciks", []), *issuer.get("cofiled_quarters", {}).values()]:
             path = folder / f"CIK{cik:010d}.json"
             if not path.is_file():
                 content = fetch_url(

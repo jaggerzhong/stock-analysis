@@ -89,7 +89,11 @@ def _forecast(op, row, scan, close):
         and isinstance(version, str)
         and version.strip()
         and op["period"] == row["financial_period"]
-        and known.date() == date.fromisoformat(op["effective"]) <= close.date()
+        and known.date() == date.fromisoformat(op["effective"])
+        and (
+            known.date() <= close.date()
+            or (op.get("verified_close") and _stamp(op["verified_close"]) == close < known)
+        )
         and known <= scan
         and date.fromisoformat(op["as_of"])
         == scan.date()

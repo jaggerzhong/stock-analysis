@@ -1,8 +1,8 @@
 {
-  "version": "sector-1.1",
+  "version": "sector-1.2",
   "ai_cash_flow": {
     "margin": 0.10,
-    "symbols": ["MSFT.US", "GOOGL.US", "BABA.US", "NVDA.US", "MRVL.US", "SMCI.US", "SNDK.US", "BE.US", "CEG.US", "DUK.US", "2513.HK"]
+    "symbols": ["MSFT.US", "GOOGL.US", "BABA.US", "NVDA.US", "MRVL.US", "SMCI.US", "SNDK.US", "BE.US", "CEG.US", "DUK.US", "2513.HK", "TSM.US", "AVGO.US", "MU.US", "ANET.US", "ETN.US", "VRT.US", "ASML.US", "COHR.US", "FIX.US", "WMB.US"]
   },
   "profiles": [
     {"name": "加速计算", "symbols": ["NVDA.US"], "basis": "current", "return": 0.11, "growth": [0.06,0.14,0.22], "exit_pe": [16,21,26], "margin": 0.25, "watch": "客户预算、出口许可、毛利率与回款"},
@@ -12,12 +12,21 @@
     {"name": "服务器组装", "symbols": ["SMCI.US"], "basis": "manufacturing", "return": 0.12, "growth": [0.00,0.075,0.15], "exit_pe": [10,14,18], "margin": 0.30, "watch": "库存、应收与供应商融资"},
     {"name": "现场发电设备", "symbols": ["BE.US"], "basis": "manufacturing", "return": 0.125, "growth": [0.00,0.10,0.20], "exit_pe": [12,18,24], "margin": 0.30, "watch": "订单转交付、合同毛利与售后负债"},
     {"name": "互连与定制芯片", "symbols": ["MRVL.US"], "basis": "cycle", "return": 0.11, "growth": [0.02,0.08,0.14], "exit_pe": [14,19,24], "margin": 0.30, "watch": "设计定点、量产节奏和摊销"},
-    {"name": "存储", "symbols": ["SNDK.US"], "basis": "cycle", "return": 0.12, "growth": [-0.02,0.035,0.09], "exit_pe": [8,12,16], "margin": 0.30, "watch": "完整存储周期、分拆前后口径及单位成本"},
+    {"name": "存储", "symbols": ["SNDK.US", "MU.US"], "basis": "cycle", "return": 0.12, "growth": [-0.02,0.035,0.09], "exit_pe": [8,12,16], "margin": 0.30, "watch": "完整存储周期、分拆前后口径及单位成本"},
     {"name": "市场化发电", "symbols": ["CEG.US"], "basis": "cycle", "return": 0.10, "growth": [0.00,0.045,0.09], "exit_pe": [12,16,20], "margin": 0.25, "watch": "电价对冲、购电协议与维持性资本开支"},
     {"name": "受监管公用事业", "symbols": ["DUK.US"], "basis": "utility", "return": 0.085, "growth": [0.02,0.04,0.055], "exit_pe": [14,17,20], "margin": 0.20, "watch": "获准回报、股息、费率基础与再融资"},
     {"name": "数字资产交易", "symbols": ["COIN.US"], "basis": "cycle", "return": 0.135, "growth": [-0.02,0.05,0.12], "exit_pe": [10,16,22], "margin": 0.30, "watch": "成交周期、费率、稳定币收入与客户托管资金"},
     {"name": "贵金属", "symbols": ["SBSW.US"], "basis": "cycle", "return": 0.13, "growth": [-0.03,0.00,0.03], "exit_pe": [7,10,13], "margin": 0.30, "watch": "金属中周期价格、维持性资本开支与存托股比例"},
     {"name": "商业航天", "symbols": ["SPCX.US"], "basis": "segments", "watch": "分部利润、发射单价、卫星更换成本与完全摊薄股数"},
-    {"name": "模型服务", "symbols": ["2513.HK"], "basis": "segments", "watch": "付费续约、推理成本、现金跑道和稀释"}
+    {"name": "模型服务", "symbols": ["2513.HK"], "basis": "segments", "watch": "付费续约、推理成本、现金跑道和稀释"},
+    {"name": "先进制程与封装", "basis": "current", "return": 0.105, "growth": [0.03, 0.09, 0.15], "exit_pe": [14, 20, 26], "margin": 0.25, "symbols": ["TSM.US"], "watch": "先进制程产能、封装交付、毛利率和海外扩产成本"},
+    {"name": "定制算力与网络", "basis": "current", "return": 0.11, "growth": [0.06, 0.14, 0.22], "exit_pe": [16, 21, 26], "margin": 0.25, "symbols": ["AVGO.US"], "watch": "定制加速器与交换芯片、软件现金流、客户集中与债务"},
+    {"name": "数据中心交换网络", "basis": "current", "return": 0.11, "growth": [0.06, 0.14, 0.22], "exit_pe": [16, 21, 26], "margin": 0.25, "symbols": ["ANET.US"], "watch": "以太网端口升级、云客户验收、毛利率与回款"},
+    {"name": "配电系统", "basis": "current", "return": 0.1, "growth": [0.03, 0.08, 0.13], "exit_pe": [14, 20, 26], "margin": 0.25, "symbols": ["ETN.US"], "watch": "电气订单转交付、并购影响与杠杆"},
+    {"name": "机柜供电与液冷", "basis": "current", "return": 0.115, "growth": [0.03, 0.11, 0.19], "exit_pe": [14, 20, 26], "margin": 0.3, "symbols": ["VRT.US"], "watch": "有机订单、冷却方案、递延收入与交期"},
+    {"name": "光刻设备", "basis": "current", "return": 0.105, "growth": [0.03, 0.09, 0.15], "exit_pe": [14, 20, 26], "margin": 0.25, "symbols": ["ASML.US"], "watch": "EUV 验收、客户预付款、出口许可和欧元汇率"},
+    {"name": "光器件", "basis": "current", "return": 0.125, "growth": [0.0, 0.1, 0.2], "exit_pe": [12, 18, 24], "margin": 0.3, "symbols": ["COHR.US"], "watch": "光模块和磷化铟扩产、利用率及自由现金流"},
+    {"name": "数据中心施工", "basis": "current", "return": 0.11, "growth": [0.01, 0.07, 0.13], "exit_pe": [11, 16, 21], "margin": 0.3, "symbols": ["FIX.US"], "watch": "在手工程、施工验收、预收款、分包成本与毛利"},
+    {"name": "天然气管输与供气", "basis": "current", "return": 0.095, "growth": [0.01, 0.05, 0.09], "exit_pe": [13, 17, 21], "margin": 0.25, "symbols": ["WMB.US"], "watch": "管线长约、供电项目审批投产、融资和少数股东权益"}
   ]
 }

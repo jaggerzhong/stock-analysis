@@ -1,0 +1,43 @@
+{
+  "scope": "current_only",
+  "basis": "US GAAP",
+  "unit": "USDm",
+  "price_date": "2026-12-18",
+  "close_reviewed_on": "2026-12-19",
+  "guides_verified_at": "2026-12-19T14:09:00+00:00",
+  "companies": {
+    "MU.US": {
+      "period": "Q1 2027",
+      "period_end": "2026-12-03",
+      "target": "Q2 2027",
+      "published": "2026-12-17",
+      "revenue": [66500, 69500],
+      "gross_margin": [0.87, 0.87],
+      "opex": [2640, 2640],
+      "note": "毛利率和费用均为公司约数。采用 GAAP 营业费用 26.4 亿美元。",
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+    },
+    "NVDA.US": {
+      "period": "Q3 2027",
+      "period_end": "2026-10-25",
+      "target": "Q4 2027",
+      "published": "2026-11-17",
+      "revenue": [126100, 133900],
+      "gross_margin": [0.71, 0.72],
+      "opex": [11000, 11000],
+      "note": "公司指引收入 1300 亿美元上下浮动 3%，未计入中国数据中心计算收入。GAAP 营业费用约 110 亿美元。",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm"
+    },
+    "MSFT.US": {
+      "period": "Q1 2027",
+      "period_end": "2026-09-30",
+      "target": "Q2 2027",
+      "published": "2026-10-28",
+      "revenue": [96000, 97100],
+      "cogs": [32700, 32900],
+      "opex": [18500, 18600],
+      "note": "微软提供集团营收、营业成本及费用的金额区间。模型按收入与营业成本的中点推算毛利率。",
+      "url": "https://www.microsoft.com/en-us/Investor/events/fy-2027/earnings-fy-2027-q1"
+    }
+  }
+}

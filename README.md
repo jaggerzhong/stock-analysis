@@ -1,5 +1,7 @@
 # Stock Analysis Skill
 
+当前选股研究基线为 [V2.11](references/v211-selection.md)，固定在 Git 标签 `v2.11-baseline`。新方案以剔除 SNDK 的同池等权、同日加仓等权和 V2.11 为对照，另列原池表现。历史对照、复算包和结果校验值见[冻结清单](references/v211-baseline.json)。日常美股估值保留 V2.8 与 V2.7 的并行研究，条件上车区和原交易复核独立展示。V1 仍可通过 `v1-baseline` 找回。
+
 按[行业探索、公司估值、买卖策略](references/investment-research.md)开展研究。日常使用[收盘与事件运行手册](references/research-operations.md)，完整约束见 [SKILL.md](SKILL.md)。旧版示例仅说明各工具的历史输出，当前仓位与操作条件以最新证据和复核状态为准。
 
 | 需要回答的问题 | 从仓库根目录运行 |
