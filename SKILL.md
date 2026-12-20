@@ -59,7 +59,7 @@ python3 -m harness.investment_workflow close --us US.json --hk HK.json --out NEW
 
 - 比较两期时在 `close` 命令加 `--previous PREV_DIR`，传上一次完整工作流输出目录。保留原始披露、估值版本和当时结论。每日核对报价与新增证据，重大财报、政策或股本变化触发复核，每季检查预测误差。相同快照重跑只算一次。
 - 按[运行手册](references/research-operations.md)分别跑市场。`python3 -m harness.research_run --market US --mode events` 核对公告、业绩与指引，`--mode weekly` 提供周检查清单。按[事件复核](references/research-monitor.md)核实原始披露，待核事件维持暂停。周检要实际核对行业指标和反证。
-- 定时执行原有分市场命令时加 `--scheduled`，按交易所日历处理节假日。复读归档用 `python3 -m harness.research_run --replay FILE.json`，保留历史版本。
+- 收盘定时任务运行 `python3 -m harness.investment_workflow scheduled --market US` 或 `--market HK`。市场参数只决定触发日历，每次都汇总两市全表并对比上一份成功归档。用 `changes.md` 或 `changes.csv` 逐项列出上期与本期收盘、估值和条件区，注明未变、无新收盘、不可比和复核限制。休市或重复触发时跳过。分市场事件和周检继续用 `research_run` 加 `--scheduled`，复读原始归档用 `python3 -m harness.research_run --replay FILE.json`。
 - 市场和技术面单项问题见[长桥数据](references/longbridge-cli.md)、[支撑阻力与成交量](references/support-resistance.md)及[缺口](references/gap-theory.md)，无需读取账户。用 `scripts/volume_profile.py` 结合多窗口成交量、拐点和已完成 K 线区分近期与主要阻力。注明窗口和数据截止日。
 
 ## 6. 历史回测

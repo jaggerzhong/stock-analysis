@@ -19,8 +19,8 @@ python3 -m harness.research_run --replay /path/to/completed.json
 
 | 北京时间建议 | 运行参数 | 本次要回答的问题 |
 |---|---|---|
-| 周二至周六 09:40 | `--market US --scheduled` | 美股上一个交易日收盘及此后公告改变了什么？周六处理美股周五。 |
-| 周一至周五 16:40 | `--market HK --scheduled` | 港股当日收盘及截至扫描时的披露改变了什么？ |
+| 周二至周六 09:40 | `python3 -m harness.investment_workflow scheduled --market US` | 美股上一个交易日收盘后更新全表，周六处理美股周五。 |
+| 周一至周五 16:40 | `python3 -m harness.investment_workflow scheduled --market HK` | 港股当日收盘后更新全表，记录截至扫描时的披露。 |
 | 每天 20:30，可选 | 分市场运行 `--market US --mode events --scheduled`、`--market HK --mode events --scheduled` | 美股盘前、港股盘后、周末是否有新增风险？只扫事件。 |
 | 周末，可选 | 分市场运行 `--mode weekly` | 行业假设、反证、资金约束和观察名单要不要调整？ |
 | 每月最后一个交易日后 | `python3 harness/value_backtest.py --reviewed` | 有哪些 6、12、24 个月观察到期？有多少公司缺可比数据？ |
@@ -45,6 +45,7 @@ python3 -m harness.research_run --replay /path/to/completed.json
 
 ## 存档、补跑和故障
 
+- 全表任务按触发市场的交易所日期保存到 `harness/data/investment-close/YYYY-MM-DD-US` 或 `YYYY-MM-DD-HK`。同一交易所日期港股先收盘。每次比较两市上一次成功发布的完整报告，使用 `changes.md`、`changes.csv` 查看逐股变化，结合 `current.csv` 和 `report.html` 核实原因与复核条件。另一市场收盘日未变时仍可能有新公告。上期校验失败或采集不完整时，排查后再运行，禁止把旧报告作为本期结果。备份时保留整个归档目录。
 - `harness/data/research/<市场>/<模式>/<日期>/` 存 JSON 与 Markdown。收盘目录按交易所日期，事件与周检按北京日期。按计划成功写入 `completed.json`。同一时段重复调用只读取获胜的不可变版本并可修复派生文件。同一日多次事件扫描请省略 `--scheduled`。手动运行生成独立版本。收盘已更新就不能用今天的信息补造更早版本。
 - 交易日历不可用则报错。关键数据源异常或取价失败时退出非零，已采集的部分版本标为 `partial-`，排查后重跑。上游窗口截断单列，新闻覆盖不足不能证明无风险。正常冻结和休市跳过不算取数失败。未关闭事件保存在市场目录 `pending/`，超过查询窗口仍保留，按已复核 ID 排除。
 - 完整估值同时保存在 `harness/data/valuation-history/<纽约信息日>/`，供长期检验和月度 CAPE 样本使用。离线回看全流程只用 `--replay` 加当时收盘研究 JSON，不回查今天的配置或网络。

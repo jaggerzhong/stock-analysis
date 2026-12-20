@@ -125,3 +125,94 @@ def test_refresh_checks_session_after_both_markets(tmp_path, monkeypatch):
     )
     with pytest.raises(ValueError, match="新收盘"):
         flow._refresh(deepcopy(args))
+
+
+@pytest.fixture
+def schedule(tmp_path, monkeypatch):
+    from harness.close_session import completed_session
+
+    class Clock(datetime):
+        at = "2026-12-18T16:40:00+08:00"
+
+        @classmethod
+        def now(cls, tz):
+            return datetime.fromisoformat(cls.at).astimezone(tz)
+
+    days = {"trading_days": ["2026-12-17", "2026-12-18"], "half_trading_days": []}
+    monkeypatch.setattr(flow, "datetime", Clock)
+    monkeypatch.setattr(flow, "ARCHIVE", tmp_path)
+    monkeypatch.setattr(
+        research_run, "latest_close", lambda t, m: completed_session(days, t, m)
+    )
+    calls = []
+    monkeypatch.setattr(flow, "_refresh", lambda args: calls.append(args.previous))
+
+    def publish(args, folder):
+        path = folder / "current.json"
+        flow.write_json(path, {"market": args.market, "day": args.day})
+        flow.write_json(
+            folder / "manifest.json",
+            {"mode": "close", "output": {"current.json": flow.sha(path)}},
+        )
+
+    monkeypatch.setattr(flow, "_run", publish)
+    return Clock, days, calls
+
+
+def test_close_chain_uses_last_success_across_markets(schedule, tmp_path, capsys):
+    clock, _, calls = schedule
+    hk, us = tmp_path / "2026-12-18-HK", tmp_path / "2026-12-18-US"
+    flow.main(["scheduled", "--market", "HK"])
+    assert flow._last_report() == hk
+    clock.at = "2026-12-19T09:40:00+08:00"
+    flow.main(["scheduled", "--market", "US"])
+    assert flow._last_report() == us and calls == [None, hk]
+    capsys.readouterr()
+    flow.main(["scheduled", "--market", "US"])
+    assert "跳过" in capsys.readouterr().out and calls == [None, hk]
+    clock.at = "2026-12-20T16:40:00+08:00"
+    flow.main(["scheduled", "--market", "HK"])
+    assert "没有新的" in capsys.readouterr().out and calls == [None, hk]
+
+
+def test_half_day_and_corrupt_previous(schedule, tmp_path):
+    clock, days, calls = schedule
+    days["half_trading_days"] = [days["trading_days"].pop()]
+    clock.at = "2026-12-18T12:09:00+08:00"
+    flow.main(["scheduled", "--market", "HK"])
+    assert not calls
+    clock.at = "2026-12-18T12:11:00+08:00"
+    flow.main(["scheduled", "--market", "HK"])
+    (flow._last_report() / "current.json").write_text("corrupt")
+    clock.at = "2026-12-19T09:40:00+08:00"
+    with pytest.raises(ValueError, match="上期报告校验失败"):
+        flow.main(["scheduled", "--market", "US"])
+    assert calls == [None] and not (tmp_path / "2026-12-18-US").exists()
+
+
+def test_scheduled_failure_retry_and_concurrent_publication(schedule, monkeypatch):
+    clock, _, calls = schedule
+    flow.main(["scheduled", "--market", "HK"])
+    prev = flow._last_report()
+    clock.at = "2026-12-19T09:40:00+08:00"
+    publish = flow._run
+
+    def fail(args, folder):
+        publish(args, folder)
+        raise ValueError("partial")
+
+    monkeypatch.setattr(flow, "_run", fail)
+    with pytest.raises(ValueError, match="partial"):
+        flow.main(["scheduled", "--market", "US"])
+    assert flow._last_report() == prev
+
+    def compete(args, folder):
+        publish(args, folder)
+        args.out.mkdir()
+        publish(args, args.out)
+        (args.out / "winner").touch()
+
+    monkeypatch.setattr(flow, "_run", compete)
+    flow.main(["scheduled", "--market", "US"])
+    assert calls == [None, prev, prev]
+    assert (flow._last_report() / "winner").exists()

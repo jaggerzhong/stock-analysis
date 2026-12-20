@@ -51,7 +51,9 @@ python3 -m harness.research_run --market US --mode weekly
 python3 -m harness.research_run --replay FILE.json
 ```
 
-前一条生成行业地图，接下来两条分别检查事件和生成周检清单。港股将市场参数改为 `HK`。最后一条只复读一次原始收盘、事件或周检快照。若已设原始收盘定时任务，继续按市场使用 `--scheduled`。手动研究不用这个参数。事件变化需核对一手披露和失效条件。
+前一条生成行业地图，接下来两条分别检查事件和生成周检清单。港股将市场参数改为 `HK`。最后一条只复读一次原始收盘、事件或周检快照。事件变化需核对一手披露和失效条件。
+
+全表收盘定时任务使用 `python3 -m harness.investment_workflow scheduled --market US` 或 `--market HK`。交易日和时段见[运行手册](references/research-operations.md)。每次自动对比最近一份成功归档，逐股变化见 `changes.md` 和 `changes.csv`。
 
 ## 4. 重放历史研究
 
