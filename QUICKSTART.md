@@ -1,92 +1,66 @@
-# 股票分析策略优化项目
+# 从一份收盘研究开始
 
-**当前状态**: ✅ Phase 1 完成，暂停中  
-**准确率**: 16.7% → **75.0%** (+58.3%)  
-**最后更新**: 2026-04-21
-
----
-
-## 🚀 快速恢复工作
+在 Skill 根目录运行下列命令。实时采集需要 Python 3.9 或以上版本、项目依赖及已登录的 [Longbridge CLI](references/longbridge-cli.md)。使用现有完整快照或历史档案时可跳过实时报价采集。
 
 ```bash
-cd "$HOME/.agents/skills/stock-analysis"
-bash harness/resume.sh
+python3 -m pip install -r analysis/requirements.txt
+longbridge --version
 ```
 
-或手动查看状态：
+## 1. 取各市场最新完整快照
 
 ```bash
-cat harness/PROGRESS.md
+# 一次采集并汇总两个市场
+python3 -m harness.investment_workflow refresh --out NEW_DIR
+
+# 或分别采集并指定快照复算
+python3 -m harness.research_run --market US
+python3 -m harness.research_run --market HK
 ```
 
----
+分别记下命令打印的 JSON 路径。核对每个市场的交易日期、采集时间与数据质量。休市时两地日期可能不同。只用该市场最近一次完成的收盘，保留原始币种。美国快照需包含 `v28_research`，使用默认模型即可。跳过 `partial-*`、事件报告和周检报告。若数据不完整，按[运行手册](references/research-operations.md)排查后重试。
 
-## 📊 当前成果
+## 2. 生成或比较全表
 
-- ✅ RSI超卖信号分级处理
-- ✅ 波动率仓位管理
-- ✅ 支撑/阻力位分析
-- ✅ 买入阈值优化
-- ✅ 趋势确认机制
-- ✅ 完整测试套件 (15/15通过)
-- ✅ Golden Examples (5/5验证)
-- ✅ CI/CD配置
-
----
-
-## 📋 下一步
-
-### 高优先级
-1. 修复COIN.US误判 (添加动量指标)
-2. 实现止损机制
-3. 添加市场环境评估
-
-### 详细计划
-见: `harness/PROGRESS.md`
-
----
-
-## 📁 项目结构
-
-```
-.
-├── analysis/
-│   ├── engine.py              # 核心引擎 (已优化)
-│   └── analyze.py             # 主分析脚本
-├── harness/
-│   ├── tests/                 # 测试套件
-│   ├── golden_examples/       # 测试场景
-│   ├── PROGRESS.md            # 完整进度 ⭐
-│   ├── FINAL_OPTIMIZATION_REPORT.md  # 最终报告
-│   ├── resume.sh              # 恢复脚本 ⭐
-│   └── .state.json            # 状态文件
-└── QUICKSTART.md              # 本文件
-```
-
----
-
-## 🧪 验证命令
+将 `US.json`、`HK.json` 换成上一步的快照路径，用新目录保存本次结果。
 
 ```bash
-# 运行单元测试
-pytest harness/tests/unit/test_backtest.py -v
-
-# 验证优化效果
-python harness/validate_strategy_improvement.py
-
-# 验证Golden Examples
-python harness/validate_golden_examples.py
+python3 -m harness.investment_workflow close --us US.json --hk HK.json --out NEW_DIR
 ```
 
----
+| 文件 | 用途 |
+|---|---|
+| `NEW_DIR/report.html` | 先看结论、证据和待核问题 |
+| `NEW_DIR/current.csv` | 筛选全表，核对报价、估值和条件上车区 |
+| `NEW_DIR/current.json` | 读取研究假设 `thesis` 和逐项记录 `rows` |
 
-## 📖 文档
+下次取得新快照后用上一期的**完整输出目录**作对照。两个输出目录要分开。
 
-- `harness/PROGRESS.md` - 完整进度状态 ⭐
-- `harness/FINAL_OPTIMIZATION_REPORT.md` - 最终优化报告
-- `harness/STRATEGY_OPTIMIZATION.md` - 优化计划
-- `harness/README.md` - 详细使用文档
+```bash
+python3 -m harness.investment_workflow close --us NEXT_US.json --hk NEXT_HK.json --previous NEW_DIR --out NEXT_DIR
+```
 
----
+看一家公司时，先核对[研究假设](references/investment-decisions.md)，再看[复核状态](references/valuation-coverage.md)。条件区只用于触发再评估。单项情景、待复核、缺资料和仅跟踪行情的项目没有可执行买点。任何研究结果都不会解除原交易冻结。
 
-**准备就绪，可随时继续开发！** 🚀
+## 3. 按需追踪或复读
+
+```bash
+python3 -m harness.investment_lab map --theme ai
+python3 -m harness.research_run --market US --mode events
+python3 -m harness.research_run --market US --mode weekly
+python3 -m harness.research_run --replay FILE.json
+```
+
+前一条生成行业地图，接下来两条分别检查事件和生成周检清单。港股将市场参数改为 `HK`。最后一条只复读一次原始收盘、事件或周检快照。若已设原始收盘定时任务，继续按市场使用 `--scheduled`。手动研究不用这个参数。事件变化需核对一手披露和失效条件。
+
+## 4. 重放历史研究
+
+```bash
+python3 -m harness.investment_workflow replay --archive ARCHIVE --previous V210_RESULTS --baseline V211_RESULTS --out HISTORY_DIR
+```
+
+- `ARCHIVE` 传冻结的 2022 年起历史数据目录。运行前按[工作流说明](references/investment-workflow.md)确认版本和来源。
+- 此处 `--previous` 传 V2.10 原始结果目录，需含同批 `observations.csv`。`--baseline` 传 [V2.11 冻结结果](references/v211-baseline.json)所在目录。缺失的输入须从同版本归档恢复，不能把本次收盘资料带回过去。
+- 在新目录中先看 `report.html` 和 `summary.csv`。用 `results.json` 及各股票池的净值、事件、观察记录 CSV 复核。分别报告模型误差、入区样本与有资金约束的组合表现。保留未通过的规则作为研究候选。
+
+更多用法见 [Skill 路由](SKILL.md)、[方法说明](references/investment-workflow.md)和[兼容命令](references/legacy-workflows.md)。

@@ -1,0 +1,349 @@
+"""Full close-to-research pipeline. The official review and candidate remain separate."""
+
+from collections import Counter
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from analysis.investment_policy import decision
+from analysis.investment_thesis import _stamp
+from analysis.investment_thesis import build as thesis
+from analysis.operating_paths import valuation
+from harness.v28_daily import _signals
+from harness.v212_current import STATES
+from harness.v212_current import build as checked_close
+from harness.valuation_experiment import table
+from harness.valuation_history import write_json
+from watchlist_utils import load_watchlist_full
+
+FORMAT = "investment-close-1"
+
+
+def _validate_scan(data, symbols):
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("symbols"), dict)
+        or set(data["symbols"]) != symbols
+        or not data.get("as_of")
+    ):
+        raise ValueError("缺少完整事件扫描")
+    limit = _stamp(data["as_of"])
+    for s, item in data["symbols"].items():
+        if (
+            not isinstance(item, dict)
+            or not item.get("status")
+            or not all(
+                type(item.get(k)) is bool
+                for k in ("review_required", "pause_execution")
+            )
+            or not all(
+                isinstance(item.get(k), list)
+                for k in ("verified", "earnings_calendar", "gaps")
+            )
+        ):
+            raise ValueError(f"{s} 事件记录不完整")
+        for e in item["verified"]:
+            source = urlsplit(e.get("source", ""))
+            if (
+                not e.get("kind")
+                or not e.get("impact")
+                or not e.get("id")
+                or not e.get("summary")
+                or s not in e.get("symbols", [])
+                or not e.get("published_at")
+                or not e.get("verified_at")
+                or source.scheme not in ("https", "http")
+                or not source.hostname
+                or not _stamp(e["published_at"]) <= _stamp(e["verified_at"]) <= limit
+            ):
+                raise ValueError(f"{s} 事件归属、来源或时点异常")
+
+
+def _verify(snapshot, scan):
+    market = snapshot["market"]
+    symbols = set(snapshot["valuation"]["requested_symbols"]) - set(
+        snapshot["valuation"]["skipped_symbols"]
+    )
+    _validate_scan(snapshot.get("monitor"), symbols)
+    if scan is not None:
+        _validate_scan(scan, symbols)
+    cutoff = snapshot["monitor"]["as_of"]
+    if (
+        snapshot["issues"]
+        or (market == "US" and snapshot.get("market_gaps"))
+        or snapshot.get("session_check")
+        != {"market": market, "close": snapshot["close"], "verified_at": cutoff}
+    ):
+        raise ValueError(f"{market} 收盘快照不完整")
+    if scan is not None and (
+        not scan.get("since")
+        or not _stamp(scan["since"]) <= _stamp(cutoff) <= _stamp(scan["as_of"])
+    ):
+        raise ValueError("后续事件扫描范围或截止时间不完整")
+    return {
+        "day": snapshot["valuation"]["price_date"],
+        "as_of": cutoff,
+        "events_through": scan["as_of"] if scan else cutoff,
+        "gaps": snapshot.get("market_gaps", []),
+        "environment": (snapshot.get("environment") or {}).get("assessment"),
+    }
+
+
+def _hold(item):
+    return item.get("status") != "ok" or bool(
+        item.get("pause_execution")
+        or item.get("review_required")
+        or item.get("pending")
+        or item.get("gaps")
+        or any(
+            e.get("status") == "reported_unverified"
+            for e in item.get("earnings_calendar", [])
+        )
+    )
+
+
+def _assemble(
+    row, raw, profile, monitor, extra, cape, market_gaps, *, events_through=None
+):
+    s = row["symbol"]
+    candidate = valuation(raw, row["fcf_ttm"]) if raw else None
+    state = row["old_state"]
+    reason = row["reason"]
+    gate = row["legacy_state"]
+    flags = list(row["legacy_reasons"])
+    later = extra["symbols"].get(s) if extra else None
+    profile["close_review"] = profile["review_required"]
+    through = events_through or (extra or {}).get("as_of")
+    zone = ZoneInfo("America/New_York" if s.endswith(".US") else "Asia/Hong_Kong")
+    today = _stamp(through).astimezone(zone).date().isoformat() if through else None
+    newly_due = [
+        e["date"]
+        for e in (later or {}).get("earnings_calendar", [])
+        if e.get("status") == "scheduled"
+    ]
+    if newly_due:
+        profile["later_scheduled"] = min(newly_due)
+    due = bool(
+        today
+        and any(
+            profile.get(k) and profile[k] <= today
+            for k in ("review_by", "scheduled", "later_scheduled")
+        )
+    )
+    hold = state != "tracking" and (
+        due
+        or profile["review_required"]
+        or _hold(monitor)
+        or (
+            later is not None
+            and (
+                _hold(later)
+                or any(
+                    e["id"] not in profile["events"] for e in later.get("verified", [])
+                )
+            )
+        )
+    )
+    if market_gaps and state != "tracking":
+        flags.extend(market_gaps)
+        gate = "frozen"
+        if state == "conditional":
+            state = "review"
+    if hold:
+        flags.append("公告、披露日期或事件覆盖需复核")
+        gate = "frozen"
+        if state == "conditional":
+            state = "review"
+    if later:
+        profile["later_events"] = [
+            {
+                k: e[k]
+                for k in ("id", "summary", "source", "published_at", "verified_at")
+            }
+            for e in later.get("verified", [])
+        ]
+        profile["later_gaps"] = later.get("gaps", [])
+    if hold:
+        profile["review_required"] = True
+        profile["next_check"] = (
+            "先核对新增事件、时点与原始披露。" + profile["next_check"]
+        )
+    # Only the existing, audited daily conditional range may be published.
+    entry = row["old_entry"] if state == "conditional" else None
+    if candidate:
+        candidate = {
+            k: v for k, v in candidate.items() if k not in ("entry", "old_entry")
+        }
+    action_row = {
+        "symbol": s,
+        "price": row["price"],
+        "currency": row["currency"],
+        "state": state,
+        "legacy_state": gate,
+        "band": row["old_band"],
+        "entry": entry,
+        "quality": candidate["quality"] if candidate else None,
+    }
+    # Candidate quality belongs to the experiment. An untested rule cannot
+    # authorize an account action or clear an existing hold.
+    return {
+        **action_row,
+        "name": row["name"],
+        "day": row["day"],
+        "reason": reason,
+        "original_gate": row["legacy_state"],
+        "legacy_reasons": flags,
+        "review_band": row["old_band"],
+        "band": candidate["band"] if candidate else row["old_band"],
+        "source": candidate["mode"]
+        if candidate
+        else ("原复核" if row["old_band"] else "—"),
+        "estimate": candidate,
+        "cape_risk": cape,
+        "decision": decision(action_row),
+        "execution": False,
+        "actionable": False,
+    }
+
+
+def _prior(previous, markets):
+    if previous is None:
+        return None
+    if previous.get("format") != FORMAT or any(
+        previous["markets"][k]["day"] > m["day"]
+        or _stamp(previous["markets"][k]["as_of"]) > _stamp(m["as_of"])
+        or _stamp(previous["markets"][k]["events_through"])
+        > _stamp(m["events_through"])
+        for k, m in markets.items()
+    ):
+        raise ValueError("不得向前一期带入未来信息")
+    t = previous["thesis"]
+    return {
+        **t,
+        "companies": {
+            s: {**c, "review_required": c.get("close_review", c["review_required"])}
+            for s, c in t["companies"].items()
+        },
+    }
+
+
+def build(us, hk, previous=None, *, events_us=None, events_hk=None):
+    snaps = {"US": us, "HK": hk}
+    extra = {"US": events_us, "HK": events_hk}
+    markets = {m: _verify(snap, extra[m]) for m, snap in snaps.items()}
+    raw = checked_close(us, hk)
+    records = _signals(us, us["v27_research"])
+    if records != us["v28_research"]["rows"]:
+        raise ValueError("收盘预测与原始经营序列重算不一致")
+    evidence = {r["symbol"]: r for r in records}
+    risk = {r["symbol"]: r["cape_risk"] for r in us["valuation_lab"]["rows"]}
+    profile = thesis(
+        load_watchlist_full()["watchlist"], us, hk, _prior(previous, markets)
+    )
+    previous_rows = {r["symbol"]: r for r in previous["rows"]} if previous else {}
+    rows = []
+    for item in raw:
+        s = item["symbol"]
+        m = s.rsplit(".", 1)[1]
+        company = profile["companies"][s]
+        record = _assemble(
+            item,
+            evidence.get(s),
+            company,
+            snaps[m]["monitor"]["symbols"].get(s, {}),
+            extra[m],
+            risk.get(s),
+            markets[m]["gaps"],
+            events_through=markets[m]["events_through"],
+        )
+        prior = previous_rows.get(s)
+        if prior:
+            last = previous["thesis"]["companies"][s]
+            for field, label in (
+                ("later_events", "后续披露"),
+                ("later_gaps", "事件覆盖"),
+                ("later_scheduled", "后续日历"),
+            ):
+                if (company.get(field) or None) != (last.get(field) or None):
+                    company["changes"].append(label + "变化")
+            if (
+                company["review_required"] != last["review_required"]
+                and "事件或复核期限状态变化" not in company["changes"]
+            ):
+                company["changes"].append("事件或复核期限状态变化")
+            for key, label in (
+                ("entry", "日常条件区"),
+                ("band", "研究估值"),
+                ("source", "估值口径"),
+                ("legacy_state", "复核限制"),
+            ):
+                if prior[key] != record[key]:
+                    company["changes"].append(f"{label}变化")
+        rows.append(record)
+    for n in profile["industry"]["nodes"]:
+        n["changed_symbols"] = [
+            s for s in n["tracked"] if profile["companies"][s]["changes"]
+        ]
+    profile["industry"]["changed_nodes"] = [
+        n["id"] for n in profile["industry"]["nodes"] if n["changed_symbols"]
+    ]
+    return {
+        "format": FORMAT,
+        "execution": False,
+        "markets": markets,
+        "thesis": profile,
+        "rows": rows,
+        "states": dict(Counter(r["state"] for r in rows)),
+        "sources": dict(Counter(r["source"] for r in rows)),
+    }
+
+
+def summary(row, c):
+    def pair(b):
+        return "–".join(f"{v:.2f}" for v in (b[0], b[-1])) if b else ""
+
+    v = row["estimate"] or {}
+    cap = row.get("cape_risk") or {}
+    return {
+        "代码": row["symbol"],
+        "公司": row["name"],
+        "收盘日": row["day"],
+        "单位": row["currency"],
+        "收盘": row["price"],
+        "估值来源": row["source"],
+        "研究区间": pair(row["band"]),
+        "研究中枢": row["band"][1] if row["band"] else None,
+        "原日常区间": pair(row["review_band"]),
+        "条件上车区（原复核）": pair(row["entry"]),
+        "至上沿所需跌幅": f"{max(0, 1 - row['entry'][1] / row['price']):.2%}"
+        if row["entry"]
+        else "",
+        "估值状态": STATES[row["state"]],
+        "原执行限制": "、".join(row["legacy_reasons"]),
+        "目前判断": row["decision"]["action"],
+        "依据": row["reason"],
+        "财期": c.get("period"),
+        "利润来源假设": c["driver"],
+        "证伪条件": c["invalidate"],
+        "复核时点": c["next_check"],
+        "本期变化": "。".join(c["changes"]),
+        "资料缺口": "、".join(c.get("gaps", [])),
+        "CAPE风险参考": "、".join(cap.get("flags", [])),
+        "CAPE分位": cap.get("rank"),
+        "估值分歧倍数": v.get("spread"),
+        "三年收入（百万美元）": v.get("base", {}).get("sales3"),
+        "五年收入（百万美元）": v.get("base", {}).get("sales5"),
+        "五年营业利润率": v.get("base", {}).get("margin5"),
+        "一手来源": " | ".join(c.get("sources", [])),
+    }
+
+
+def export(result, out):
+    write_json(out / "current.json", result)
+    table(
+        out / "current.csv",
+        [
+            summary(r, result["thesis"]["companies"][r["symbol"]])
+            for r in result["rows"]
+        ],
+    )
+    table(out / "industry.csv", result["thesis"]["industry"]["nodes"])

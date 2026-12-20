@@ -1,139 +1,57 @@
 # Stock Analysis Skill
 
-当前选股研究基线为 [V2.11](references/v211-selection.md)，固定在 Git 标签 `v2.11-baseline`。新方案以剔除 SNDK 的同池等权、同日加仓等权和 V2.11 为对照，另列原池表现。历史对照、复算包和结果校验值见[冻结清单](references/v211-baseline.json)。日常美股估值保留 V2.8 与 V2.7 的并行研究，条件上车区和原交易复核独立展示。V1 仍可通过 `v1-baseline` 找回。
+从行业需求追到公司的每股现金流，检查价格已经计入的增长，再用组合风险和历史证据约束判断。支持美股和港股。完整研究保留每个观察项的覆盖状态、依据和待复核问题。
 
-按[行业探索、公司估值、买卖策略](references/investment-research.md)开展研究。日常使用[收盘与事件运行手册](references/research-operations.md)，完整约束见 [SKILL.md](SKILL.md)。旧版示例仅说明各工具的历史输出，当前仓位与操作条件以最新证据和复核状态为准。
+[快速开始](QUICKSTART.md) · [Skill 指令](SKILL.md) · [方法和输入输出](references/investment-workflow.md) · [旧版本与兼容命令](references/legacy-workflows.md)
 
-| 需要回答的问题 | 从仓库根目录运行 |
+## 快速开始
+
+在仓库根目录运行。已有完整收盘快照可跳过前两步。用各自打印的 JSON 路径替换 `US.json` 和 `HK.json`。每次指定一个新目录。
+
+```bash
+python3 -m harness.research_run --market US
+python3 -m harness.research_run --market HK
+python3 -m harness.investment_workflow close --us US.json --hk HK.json --out NEW_DIR
+```
+
+先看 `NEW_DIR/report.html`。逐行核对用 `current.csv`，程序读取 `current.json` 中的 `thesis` 和 `rows`。比较两期时追加 `--previous PREV_DIR`，传入上一次完整研究目录。估值区间表达情景，条件上车区只提示到价复核。原有交易冻结、事件暂停和账户约束独立保留。
+
+## 按问题查找
+
+| 问题 | 从哪里开始 |
 |---|---|
-| 美股、港股最近一次收盘发生了什么 | `python3 -m harness.research_run --market US` 和 `python3 -m harness.research_run --market HK` |
-| 哪些行业、财报和政策线索需要核实 | `python3 -m harness.research_run --market US --mode events` |
-| 周末逐条检查行业假设 | `python3 -m harness.research_run --market US --mode weekly` |
-| 当时发布的研究内容是什么 | `python3 -m harness.research_run --replay FILE.json` |
-| 通过复核的收盘样本表现如何 | `python3 harness/value_backtest.py --reviewed` |
+| 行业里的钱流向哪里，谁可能受益 | [产业链和反证](references/investment-decisions.md) · [AI 基础设施](references/ai-infrastructure-cycle.md) |
+| 公司如何赚钱，订单何时转为现金 | [公司研究](references/investment-research.md) · [行业模型](references/sector-models.md) |
+| 估值和上车区间为何变化 | [估值复核](references/valuation-coverage.md) · [工作流](references/investment-workflow.md) |
+| 当前组合还可承担多少风险 | [仓位约束](references/position-management.md) · [担保卖沽](references/cash-secured-put.md) · [LEAPS 替股](references/leaps-replacement.md) |
+| 如何逐日追踪公告、周检行业假设 | [原始收盘与定时任务](references/research-operations.md) · [事件处理](references/research-monitor.md) |
+| 历史表现能否支持变更 | [验收标准](references/investment-acceptance.md) · [冻结基准](references/v211-baseline.json) · [观察表回测](references/watchlist-backtest.md) · [产业爆发前筛选](references/industry-hindsight.md) |
 
-每个市场分开运行，计划任务加 `--scheduled`。默认不读取账户、不下单、不自动改研究基准或自选股。研究归档位于 `harness/data/research/`。没有通过复核的模型时只展示诊断。资金操作需另外检查账户和义务。参见[担保卖沽](references/cash-secured-put.md)、[长期看涨期权](references/leaps-replacement.md)、[历史观察表研究](references/watchlist-backtest.md)。
+## 历史重放
 
-[分行业情景与入场检验](references/sector-models.md)覆盖分行业参数、估值公式、重跑、样本限制和模拟观察带。[产业爆发前筛选](references/industry-hindsight.md)以当时披露的年报建立候选，再对比业绩和股价。
-
-## 文件结构
-
+```bash
+python3 -m harness.investment_workflow replay --archive ARCHIVE --previous V210_RESULTS --baseline V211_RESULTS --out NEW_DIR
 ```
-stock-analysis/
-├── SKILL.md                          # 主文档 - 完整的分析流程
-├── README.md                         # 本文件
-├── CHANGELOG.md                      # 更新日志
-├── analysis/                         # 分析引擎
-│   ├── engine.py                     # 核心分析引擎
-│   ├── analyze.py                    # 命令行分析脚本
-│   ├── serenity_chokepoint.py        # 架构卡口/Serenity-style 研究覆盖层
-│   └── requirements.txt              # Python依赖
-├── harness/                          # 持续改进系统
-│   ├── stock-harness.sh              # 独立命名的 harness 入口
-│   ├── harness-run.sh                # 主运行脚本
-│   ├── daily-summary.sh              # 每日总结
-│   ├── backtest.py                   # 回测脚本
-│   ├── market_environment.py         # 五维市场环境采集与评分
-│   ├── strategy_rules.py             # 策略执行规则：市场过滤 + 信号权重
-│   ├── strategy_backtest.py          # 策略组合回测与新旧规则对比
-│   └── adjust-metrics.py             # 指标调整
-├── data/                             # 数据存储
-│   ├── daily/                        # 每日报告
-│   ├── predictions/                  # 预测记录
-│   ├── backtests/                    # 回测结果
-│   └── metrics/                      # 性能指标
-└── references/                       # 参考文档
-    ├── watchlist.json                # 固定自选股列表
-    ├── gap-theory.md                 # 缺口理论详细说明
-    ├── value-zone.md                 # 价值区间分析方法
-    ├── position-management.md        # 仓位管理策略
-    ├── risk-metrics.md               # 风险指标详解 (v2.0新增)
-    ├── valuation-metrics.md          # 估值指标详解 (v2.0新增)
-    ├── technical-indicators.md       # 技术指标详解 (v2.0新增)
-    ├── multi-factor-model.md         # 多因子模型详解 (v2.0新增)
-    ├── moat-analysis.md              # 护城河分析
-    ├── roic-analysis.md              # ROIC分析
-    ├── value-trap-detection.md       # 价值陷阱检测
-    ├── multi-factor-sentiment.md     # 多因子市场情绪
-    ├── market-regime.md              # 市场状态分析
-    ├── conflict-resolution.md        # 策略冲突解决
-    └── serenity-chokepoint-framework.md # 架构卡口研究框架
-```
+
+`replay` 的 `--previous` 指 V2.10 对照资料目录。结果见 `report.html`、`summary.csv` 和 `results.json`。以 [V2.11](references/v211-selection.md) 为冻结选股基准，Git 标签为 `v2.11-baseline`。历史检验只覆盖能按当时信息重建的部分。估值误差、首次入区和组合净值分别评估，未通过的买点或仓位规则保留为研究候选。
 
 ## 当前观察名单
 
-[watchlist.json](references/watchlist.json) 是唯一名单来源。按公司选择[行业主题](references/research-monitor.md)，主题配置不增删观察表成员。
+[watchlist.json](references/watchlist.json) 是唯一名单来源。股票、指数和 ETF 的用途按配置读取。研究命令默认不修改观察名单、不读取账户、不下单。
 
 ```bash
 python3 -c "from watchlist_utils import load_watchlist; print(*load_watchlist())"
 ```
 
-## 快速开始
+## 模块与兼容性
 
-### 1. 确保已安装 Longbridge CLI
+- `harness/research_run.py` 分市场采集、记录事件和发布原始收盘。原有调度可继续使用。数据位置和异常处理见[运行手册](references/research-operations.md)。
+- `harness/investment_workflow.py` 汇总完整研究并重放历史实验。已有原始市场档案独立保存。
+- [分析引擎](analysis/README.md)提供单项诊断和持仓分析。[分析参数](analysis/config.yaml)与[研究参数](harness/config.yaml)分开管理。行情、公告及财务权限见[长桥指南](references/longbridge-cli.md)。
+- 版本调整参见[更新日志](CHANGELOG.md)。下列历史示例只用于识别旧输出，参数、发行人覆盖和操作条件以当前方法说明及当期复核为准。
 
-```bash
-# 检查是否安装
-longbridge --version
-
-# 如果未安装，请访问：https://open.longbridge.com
-```
-
-### 2. 配置参数（可选）
-
-模型参数由 YAML 管理。主题、事件、研究基准分别维护在 references 目录的 JSON 中。
-
-- `analysis/config.yaml`: 风险、估值、技术、多因子、护城河、价值陷阱、综合仓位映射
-- `harness/config.yaml`: 回测阈值、每日复盘、市场环境上限
-
-旧的 `~/.config/stock-analysis/config.json` 已废弃，不再作为配置来源。
-
-### 3. 使用 Skill
-
-在任何支持 AI 的环境中，使用以下触发词：
-
-**按问题选择工具**
-
-| 你想做什么 | 可以这样说 | 对应工具 |
-|------------|------------|----------|
-| 常规股票/持仓分析 | `分析自选股` / `分析我的持仓` / `分析 NVDA.US` / `给我仓位建议` | `python3 analysis/analyze.py --watchlist` / `--portfolio` / `SYMBOL` |
-| Serenity 架构卡口分析 | `用 Serenity 框架看 NVDA.US` / `用架构卡口框架分析自选股` / `找自选股里最像 chokepoint 的标的` | `python3 analysis/serenity_chokepoint.py --watchlist` / `SYMBOL` |
-| 收盘复盘 | `生成日报` | `./harness/stock-harness.sh --latest` |
-
-**推荐组合用法：**
-
-```text
-先用 Serenity 架构卡口框架筛选自选股，再对排名靠前的标的做常规股票分析和仓位建议
-```
-
-**🎯 快速自选股分析（推荐）：**
-- "分析自选股"
-- "analyze watchlist"
-- "我的自选股"
-
-**中文触发词：**
-- "分析我的持仓"
-- "大盘怎么样"
-- "这个股票能买吗"
-- "要不要减仓"
-- "缺口在哪里"
-- "自选股分析"
-
-**英文触发词：**
-- "Analyze my portfolio"
-- "Market sentiment"
-- "Should I buy [SYMBOL]"
-- "Position sizing"
-- "Gap analysis"
-- "Watchlist review"
-
-**架构卡口 / Serenity 触发词：**
-- "用 Serenity 框架看 NVDA.US"
-- "用架构卡口框架分析自选股"
-- "分析 CEG.US 是不是 AI 电力 chokepoint"
-- "帮我找自选股里最像 chokepoint 的标的"
-- "判断 PLTR.US 有没有被市场错分类"
-- "用 Serenity 框架分析 AI infrastructure 受益股"
+<details>
+<summary>历史工具和示例报告</summary>
 
 ## 核心功能
 
@@ -167,7 +85,7 @@ longbridge --version
 - **作为仓位调整的核心依据**
 
 ### 3. 自选股分析（固定列表）
-- 分析 `references/watchlist.json` 中的固定自选股（当前11只）
+- 分析 `references/watchlist.json` 中的固定自选股
 - 批量获取实时 quote，并发执行单股分析，避免逐只串行等待
 - 获取实时行情和最新新闻
 - 分析技术形态和催化剂
@@ -429,7 +347,7 @@ longbridge --version
 ## 技术细节
 
 ### 工具边界
-- `analysis/analyze.py`: 当前主工具，负责 Longbridge 数据、估值、技术、多因子和仓位建议
+- `analysis/analyze.py`: 旧版诊断工具，负责 Longbridge 数据、估值、技术、多因子和仓位建议
 - `analysis/serenity_chokepoint.py`: 研究覆盖层，只做架构卡口 thesis 评分、证据分层、研究优先级和投资置信度分离
 - `harness/stock-harness.sh`: 收盘复盘的兼容入口，旧方向指标单独保留
 
@@ -632,7 +550,7 @@ stock-analysis/
 ### 性能指标
 
 - **单股分析时间：** ~1-2秒
-- **自选股分析（当前11只）：** quote 批量获取，单股完整分析并发执行；实际耗时主要取决于 Longbridge 财报和 K 线接口响应
+- **自选股分析：** quote 批量获取，单股完整分析并发执行；实际耗时主要取决于 Longbridge 财报和 K 线接口响应
 - **数据要求：** 200天历史数据最佳
 - **计算方法：** NumPy向量化计算
 
@@ -664,6 +582,11 @@ stock-analysis/
 - 设置价格提醒
 - 生成定期报告
 - **每日harness系统** - 自动复盘和指标调整 (见SKILL.md中Harness部分)
+
+</details>
+
+<details>
+<summary>早期更新记录</summary>
 
 ## 更新日志
 
@@ -781,6 +704,8 @@ stock-analysis/
   - 缺口理论支持
   - 价值区间分析
   - 仓位管理建议
+
+</details>
 
 ## 反馈与贡献
 
