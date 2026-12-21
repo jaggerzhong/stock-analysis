@@ -208,8 +208,8 @@ def _classify(snapshot, row, sector, lab, change):
         "margin": None,
         "price": row.get("current_price"),
     }
-    if row.get("price_date") == "2026-12-18":
-        result["reason"] = NOTES.get(symbol, result["reason"])
+    if symbol in NOTES:
+        result["reason"] = NOTES[symbol]
     if not (
         row["valuation_review"]["issuer_check"]["matched"] is True
         and row["price_date"]
@@ -233,8 +233,7 @@ def _classify(snapshot, row, sector, lab, change):
         or inputs.get("price_warning")
         or inputs.get("price_source") != "regular_session_close"
     ):
-        if symbol not in NOTES or row.get("price_date") != "2026-12-18":
-            result["reason"] = "行情、市场或公告待核"
+        result["reason"] = NOTES.get(symbol, "行情、市场或公告待核")
         return result
     profile = PROFILES.get(symbol) or {}
     op = lab.get("operating")

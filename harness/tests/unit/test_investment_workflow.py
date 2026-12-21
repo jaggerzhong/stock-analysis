@@ -26,18 +26,32 @@ def test_growth_duration_requires_evidence_and_no_quote():
     first = valuation(r, 250)
     assert first["years"] == 2 and first == valuation(dict(r, price=9999), 250)
     assert first == valuation(dict(r, price=1, implied_growth=0.10, active=False), 250)
-    confirmed = valuation(dict(r, guide_count=2, guide_gap=0.01), 250)
+    # Neither guidance beats alone nor demand alone grants 3 years; both + strong cash required
+    assert valuation(dict(r, guide_count=2, guide_gap=0.01), 250)["years"] == 2
+    r_demand = _input()
+    r_demand["drivers"]["demand"] = True
+    assert valuation(r_demand, 250)["years"] == 2
+    confirmed = valuation(dict(r_demand, guide_count=2, guide_gap=0.01), 250)
     assert (
         confirmed["years"] == 3
         and confirmed["base"]["sales3"] > first["base"]["sales3"]
     )
+    # Negative FCF or low cash conversion (<50%) cannot enter expansion mode
+    assert valuation(r_demand, -10)["mode"] == "常态经营"
+    assert valuation(r_demand, 50)["mode"] == "常态经营"
+    # Mega-scale revenue (>=$100B) is capped at 2 years even with joint corroboration
+    mega = dict(r_demand, guide_count=4, guide_gap=0.03, shares=r_demand["shares"] * 200)
+    mega["base"] = dict(
+        mega["base"],
+        sales5=mega["base"]["sales5"] * 200,
+        op5=mega["base"]["op5"] * 200,
+    )
+    assert valuation(mega, 250 * 200)["years"] == 2
     for mode in (
         dict(r, execution_score=0.0),
         dict(r, drivers=dict(r["drivers"], sales_breadth=0.5)),
     ):
         assert valuation(mode, 250)["mode"] == "常态经营"
-    r["drivers"]["demand"] = True
-    assert valuation(r, 250) == confirmed
 
 
 def test_hurdle_does_not_change_base_and_cycle_is_separate():

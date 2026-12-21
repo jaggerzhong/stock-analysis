@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from analysis.investment_policy import decision
 from analysis.investment_thesis import _stamp
 from analysis.investment_thesis import build as thesis
+from analysis.investment_value import evaluate_value
 from analysis.operating_paths import valuation
 from harness.v28_daily import _signals
 from harness.v212_current import STATES
@@ -101,6 +102,53 @@ def _hold(item):
     )
 
 
+def _implied_growth(row, raw, candidate):
+    """Compute market-implied 5-year revenue CAGR via investment_value Reverse DCF."""
+    if not (raw and candidate and row.get("price") and row["price"] > 0):
+        return None
+    base = candidate.get("base") or {}
+    sales = candidate.get("sales")
+    shares = raw.get("shares")
+    debt = raw.get("debt")
+    opm = raw.get("reported_margin")
+    target_opm = base.get("margin5")
+    wacc = base.get("rate")
+    t_roic = base.get("terminal_roic")
+    stc = (raw.get("assumptions") or {}).get("sales_to_capital")
+    if not all(
+        isinstance(x, (int, float)) for x in (sales, shares, debt, opm, target_opm, wacc, t_roic, stc)
+    ):
+        return None
+    if min(sales, shares, opm, target_opm, wacc, t_roic, stc) <= 0:
+        return None
+    inc_roic = max(0.08, min(1.0, target_opm * 0.80 * stc))
+    g1 = max(-0.5, min(0.8, base.get("growth1", 0.10)))
+    case = {
+        "growth": g1,
+        "target_margin": min(0.95, target_opm),
+        "roic": inc_roic,
+        "wacc": min(0.30, max(0.05, wacc)),
+        "terminal_growth": 0.025,
+        "terminal_roic": max(0.05, t_roic),
+    }
+    payload = {
+        "currency": row["currency"] if row.get("currency") in ("USD", "HKD") else "USD",
+        "unit": "millions",
+        "revenue": float(sales),
+        "net_debt": float(debt),
+        "shares": float(shares),
+        "price": float(row["price"]),
+        "operating_margin": min(0.95, float(opm)),
+        "tax_rate": 0.20,
+        "scenarios": {"bear": case, "base": case, "bull": case},
+    }
+    try:
+        rev = evaluate_value(payload)["reverse_dcf"]
+        return round(rev["implied_growth"], 4) if rev["status"] == "solved" else None
+    except ValueError:
+        return None
+
+
 def _assemble(
     row, raw, profile, monitor, extra, cape, market_gaps, *, events_through=None
 ):
@@ -173,6 +221,21 @@ def _assemble(
         candidate = {
             k: v for k, v in candidate.items() if k not in ("entry", "old_entry")
         }
+    # For conditional names outside the V2.12 sector table (e.g. TSM.US), derive
+    # operating quality from audited positive FCF instead of blocking with None.
+    fcf_ttm = row.get("fcf_ttm")
+    fact_fcf = (profile.get("facts") or {}).get("fcf")
+    cash_pos = (
+        (isinstance(fcf_ttm, (int, float)) and fcf_ttm > 0)
+        or (isinstance(fact_fcf, (int, float)) and fact_fcf > 0)
+    )
+    if candidate:
+        quality = candidate["quality"]
+    elif state == "conditional" and gate == "available" and cash_pos:
+        quality = True
+    else:
+        quality = None
+    implied_g5 = _implied_growth(row, raw, candidate)
     action_row = {
         "symbol": s,
         "price": row["price"],
@@ -181,7 +244,7 @@ def _assemble(
         "legacy_state": gate,
         "band": row["old_band"],
         "entry": entry,
-        "quality": candidate["quality"] if candidate else None,
+        "quality": quality,
     }
     # Candidate quality belongs to the experiment. An untested rule cannot
     # authorize an account action or clear an existing hold.
@@ -198,6 +261,7 @@ def _assemble(
         if candidate
         else ("原复核" if row["old_band"] else "—"),
         "estimate": candidate,
+        "implied_growth_5y": implied_g5,
         "cape_risk": cape,
         "decision": decision(action_row),
         "execution": False,
@@ -330,6 +394,9 @@ def summary(row, c):
         "CAPE风险参考": "、".join(cap.get("flags", [])),
         "CAPE分位": cap.get("rank"),
         "估值分歧倍数": v.get("spread"),
+        "隐含五年增速": f"{row['implied_growth_5y']:.1%}"
+        if row.get("implied_growth_5y") is not None
+        else "",
         "三年收入（百万美元）": v.get("base", {}).get("sales3"),
         "五年收入（百万美元）": v.get("base", {}).get("sales5"),
         "五年营业利润率": v.get("base", {}).get("margin5"),

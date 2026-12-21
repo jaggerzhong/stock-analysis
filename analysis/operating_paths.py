@@ -7,23 +7,35 @@ from analysis.v26_ceiling import SECTORS
 from analysis.v212_valuation import MAX_RATIO, _project, estimate, ratio
 
 
-def _duration(r):
-    """An expansion needs four comparable quarters and an audited annual anchor."""
+# Hyperscaler Capex ceiling: above $100B annual sales base, cap sustained
+# high-growth duration to 2 years and cap first-year growth at 35%.
+MEGA_SCALE_SALES_USDM = 100_000.0
+
+
+def _duration(r, bridge):
+    """An expansion needs audited anchor, cash conversion, and joint corroboration."""
     if SECTORS[r["symbol"]] == "memory":
         return "存储周期", 1
     evidence = r.get("drivers") or {}
+    cash_ok = bridge["fcf_ttm"] > 0 and bridge["conversion"] >= 0.50
     if not (
         evidence.get("mode") == "anchored"
         and r["assumptions"]["first_growth"] >= 0.20
         and evidence["sales_breadth"] >= 0.75
         and evidence["margin_breadth"] >= 0.50
         and r["execution_score"] > 0
+        and cash_ok
     ):
         return "常态经营", 1
-    backed = evidence["demand"] or (
-        r.get("guide_count", 0) >= 2 and (r.get("guide_gap") or 0) > 0
+    mega_scale = bridge["sales"] >= MEGA_SCALE_SALES_USDM
+    joint_backed = (
+        bool(evidence.get("demand"))
+        and r.get("guide_count", 0) >= 2
+        and (r.get("guide_gap") or 0) > 0
+        and bridge["conversion"] >= 0.70
+        and not mega_scale
     )
-    return "扩产兑现", 3 if backed else 2
+    return "扩产兑现", 3 if joint_backed else 2
 
 
 def _path(r, bridge, mode, years, shift):
@@ -45,7 +57,8 @@ def _path(r, bridge, mode, years, shift):
         ]
         margin = min(0.20, bridge["base"]["margin5"]) + 0.08 * shift
     else:
-        g = min(0.50, first) + 0.05 * shift
+        cap = 0.35 if bridge["sales"] >= MEGA_SCALE_SALES_USDM else 0.50
+        g = min(cap, first) + 0.05 * shift
         steps = [
             g if i <= years else g + (target - g) * (i - years) / (5 - years)
             for i in range(1, 6)
@@ -59,7 +72,7 @@ def valuation(r, fcf_ttm):
     bridge = estimate(r, fcf_ttm)
     if not bridge:
         return None
-    mode, years = _duration(r)
+    mode, years = _duration(r, bridge)
 
     def project(shift, extra=0.0):
         args = _path(r, bridge, mode, years, shift)
