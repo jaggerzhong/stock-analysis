@@ -37,11 +37,14 @@ python3 -m harness.investment_workflow refresh --out NEW_DIR
 python3 -m harness.research_run --market US
 python3 -m harness.research_run --market HK
 python3 -m harness.investment_workflow close --us US.json --hk HK.json --out NEW_DIR
+
+# A 股独立白盒估值流水线（严格独立于美/港股观察名单，默认要求 15:05 CST 收盘后采集）
+python3 -m harness.cn_valuation close --out NEW_CN_DIR
 ```
 
 - 检查交易日、采集时间、常规收盘、公司行动、财务质量及收盘后公告。每个市场单列日期和币种。仅问单一市场时可直接用该市场原始报告。缺资料要说明缺口，禁止用另一市场或盘中报价填补。
-- 从 `current.json` 的 `thesis.industry` 查行业节点和缺口，`thesis.companies` 查盈利假设与反证，`rows` 查每项结果。追溯原快照的 `changes`、`continuity`、`valuation_coverage` 和交易冻结。全表列出每个标的的收盘价、区间、来源、状态与下一次复核条件，含缺数和只跟踪行情的项目。按[复核规则](references/valuation-coverage.md)解释输出。
-- 展示低、中、高情景，解释三至五年收入、利润率、再投资、增长持续期和折现率。反向 DCF 标明解的是收入还是自由现金流增长。将行业交叉估值与公司登记假设分开。个股席勒估值 CAPE 仅提示风险，不影响定价、排名、折扣、准入或交易。
+- 从 `current.json` 的 `thesis.industry` 查行业节点和缺口，`thesis.companies` 查盈利假设与反证，`rows` 查每项结果（含 `implied_growth_5y` 反向 DCF 隐含五年营收增速及只读 `z_hybrid_ref` 赔率参考）。追溯原快照的 `changes`、`continuity`、`valuation_coverage` 和交易冻结。全表列出每个标的的收盘价、区间、来源、状态与下一次复核条件，含缺数和只跟踪行情的项目。按[复核规则](references/valuation-coverage.md)解释输出。
+- 展示低、中、高情景，解释三至五年收入、利润率、再投资、增长持续期和折现率。反向 DCF 标明解的是收入还是自由现金流/盈利增长。将行业交叉估值与公司登记假设分开。`z_hybrid_ref` 与个股席勒估值 CAPE 仅作赔率/风险参考，不解除任何交易冻结或授权执行。
 - 仅 `conditional` 且有明确研究区时展示条件上车区，触及或跌穿先复核。对 `review` 列阻碍，对 `scenario` 注明单项假设，`missing` 留空，`tracking` 只报行情。模型候选、技术支撑、历史折扣、单一估值或原始买入信号都不能解除交易冻结。禁止二次折价和为填满表格推算买点。
 - 回答“为什么估值变了”时对齐财期和每股口径，对照历史登记、前次快照和本次结果。分解价格、业绩、假设、方法与拆股影响。缺历史快照时，用户记忆中的区间只能列为待核参考。详见[登记与诊断](references/legacy-workflows.md#company-research-baselines-v54)。
 
@@ -49,7 +52,7 @@ python3 -m harness.investment_workflow close --us US.json --hk HK.json --out NEW
 
 ## 4. 组合与资金
 
-- 只在用户要求账户分析时用 `python3 analysis/analyze.py --portfolio`。核对最新完整收盘、后续事件、实际持仓、结算现金、未成交义务、汇率和可承受损失。未知项保留，缺少账户依据时只做标明假设的测算。
+- 只在用户要求账户分析时用 `python3 analysis/analyze.py --portfolio`。脚本自动核对长桥持仓、结算现金/净资产、无 OPRA 权限时的期权净值反推估算，并计算 60/252 日协方差矩阵、Euler 风险贡献、日度 VaR/CVaR 与情景压测。未知项保留，缺少账户依据时只做标明假设的测算。
 - 按[市场环境](references/market-regime.md)和[仓位约束](references/position-management.md)比较维持现状、持币等待、分批买股和减仓。检查行业相关性、集中度、个股和组合回撤风险。新增额度取账户、市场和分档余量的最小值，可以为零。情绪影响风险预算，技术位仅辅助时机。
 - 常规账户建议按[现行配置](analysis/config.yaml)测算。默认周度复查，目标变化不足 5 个百分点时维持，通常调整差额的 35%，硬上限优先。最低现金 5%，总仓上限 95%，单一发行人 15%，行业 30%。七二一方案将现金底线提高到 20%，70% 底仓目标受限，10% 机动上限可闲置。
 - 盘中报价无时间戳或超过五分钟、数据不可用或财务质量未通过时暂停新增建议，列明原因。单股与名单诊断可用 `python3 analysis/analyze.py NVDA.US` 或 `--watchlist`，原始信号与实际风险约束分列。
@@ -60,7 +63,7 @@ python3 -m harness.investment_workflow close --us US.json --hk HK.json --out NEW
 - 比较两期时在 `close` 命令加 `--previous PREV_DIR`，传上一次完整工作流输出目录。保留原始披露、估值版本和当时结论。每日核对报价与新增证据，重大财报、政策或股本变化触发复核，每季检查预测误差。相同快照重跑只算一次。
 - 按[运行手册](references/research-operations.md)分别跑市场。`python3 -m harness.research_run --market US --mode events` 核对公告、业绩与指引，`--mode weekly` 提供周检查清单。按[事件复核](references/research-monitor.md)核实原始披露，待核事件维持暂停。周检要实际核对行业指标和反证。
 - 收盘定时任务运行 `python3 -m harness.investment_workflow scheduled --market US` 或 `--market HK`。市场参数只决定触发日历，每次都汇总两市全表并对比上一份成功归档。用 `changes.md` 或 `changes.csv` 逐项列出上期与本期收盘、估值和条件区，注明未变、无新收盘、不可比和复核限制。休市或重复触发时跳过。分市场事件和周检继续用 `research_run` 加 `--scheduled`，复读原始归档用 `python3 -m harness.research_run --replay FILE.json`。
-- 市场和技术面单项问题见[长桥数据](references/longbridge-cli.md)、[支撑阻力与成交量](references/support-resistance.md)及[缺口](references/gap-theory.md)，无需读取账户。用 `scripts/volume_profile.py` 结合多窗口成交量、拐点和已完成 K 线区分近期与主要阻力。注明窗口和数据截止日。
+- 市场和技术面单项问题见[长桥数据](references/longbridge-cli.md)、[支撑阻力与成交量](references/support-resistance.md)及[缺口](references/gap-theory.md)，无需读取账户。用 `scripts/volume_profile.py --input-format longbridge`（可直接读取 `longbridge kline history --format json`）结合多窗口成交量、拐点和已完成 K 线区分近期与主要阻力。注明窗口和数据截止日。
 
 ## 6. 历史回测
 

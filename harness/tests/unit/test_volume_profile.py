@@ -85,3 +85,21 @@ def test_zero_volume_and_invalid_width_are_explicit():
     assert result["windows"][0]["status"] == "no_positive_volume"
     with pytest.raises(ValueError, match="width"):
         volume_profile(bars, 0)
+
+
+def test_longbridge_kline_format_and_trailing_update_notice():
+    from scripts.volume_profile import _parse_json_text
+
+    raw_text = (
+        '[{"time":"2026-12-18T05:00:00Z","open":"137.69","high":"141.72","low":"134.57","close":"141.22","volume":381000000},'
+        '{"time":"2026-12-21T05:00:00Z","open":"145.02","high":"145.93","low":"140.19","close":"141.44","volume":239800000}]'
+        '\n\nNew version 0.35.0 is available, run `longbridge update` to update.\n'
+    )
+    records = _parse_json_text(raw_text)
+    bars = load_bars(records, "longbridge")
+    assert len(bars) == 2
+    res = analyze(bars, timestamp("2026-12-21T23:59:59Z"), [30], [2.0])
+    assert res["excluded_unclosed_or_future_bars"] == 0
+    assert res["windows"][0]["bar_count"] == 2
+    assert res["windows"][0]["profiles"][0]["total_volume"] == pytest.approx(620800000.0)
+

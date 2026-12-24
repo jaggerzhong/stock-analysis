@@ -169,6 +169,34 @@ def test_candidate_never_clears_a_hold(inputs, state):
     assert row["decision"]["add"] is None and row["decision"]["trim"] is None
 
 
+def test_converged_operating_path_resolves_only_deprecated_disagreement(inputs, monkeypatch):
+    from harness import investment_report as report
+
+    closes, raw = inputs
+    raw[0].update(old_state="conditional", legacy_state="frozen", legacy_reasons=["模型分歧过大"])
+    converged = dict(MODEL, spread=1.12, base={"growth1": 0.15, "sales3": 120000, "sales5": 150000, "margin5": 0.42, "rate": 0.10, "terminal_share": 0.55}, check=100.0)
+    monkeypatch.setattr(current, "valuation", lambda r, ttm: converged)
+    # Also supply rich assessment inputs so z_hybrid_ref populates
+    closes[0]["valuation"]["watchlist_assessments"][0]["inputs"] = {
+        "eps": 19.16,
+        "revenue": 320000000000.0,
+        "operating_income": 140000000000.0,
+        "free_cash_flow": 75000000000.0,
+        "shares_outstanding": 7430000000.0,
+        "cash_windows": {"growth_inputs": {"revenue_yoy": 0.19, "margin": 0.44}},
+    }
+    res = current.build(*closes)
+    row = res["rows"][0]
+    assert row["legacy_state"] == "available"
+    assert row["original_gate"] == "frozen"
+    assert row["execution"] is False and row["actionable"] is False
+    assert row["z_hybrid_ref"] is not None and row["z_hybrid_ref"]["execution"] is False
+    html = report._close(res)
+    assert "隐含5年增速" in html and "Z-Prudent参考" in html
+    assert "Z-Hybrid 赔率参考" in html
+
+
+
 @pytest.mark.parametrize(
     "block",
     [

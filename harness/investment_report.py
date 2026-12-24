@@ -59,6 +59,22 @@ def _link(url, index):
     return f'<a href="{escape(url)}">{index} · {escape(p.hostname)}</a>'
 
 
+Z_ZONE_LABELS = {
+    "buy_zone": "买区",
+    "undervalued": "偏低",
+    "fair": "合理",
+    "overvalued": "偏高",
+    "sell_zone": "卖区",
+}
+
+
+def _z_label(z):
+    if not z or not z.get("z_prudent_mid"):
+        return "—"
+    zone = Z_ZONE_LABELS.get(z.get("z_prudent_zone"), z.get("z_prudent_zone") or "—")
+    return f"{zone} ({_money(z['z_prudent_mid'])})"
+
+
 def _company(r, c):
     v = r["estimate"]
     restriction = "、".join(r["legacy_reasons"]) or "须另核账户与市场额度"
@@ -75,8 +91,18 @@ def _company(r, c):
         )
     if v:
         a = v["base"]
+        imp_note = (
+            f"，反向 DCF 隐含五年营收增速 {pct(r['implied_growth_5y'])}"
+            if r.get("implied_growth_5y") is not None
+            else ""
+        )
         paragraphs.append(
-            f"基准情景　首年增长 {pct(a['growth1'])}，第三年收入 {a['sales3'] / 1000:,.2f}、第五年收入 {a['sales5'] / 1000:,.2f} 十亿美元，第五年营业利润率 {pct(a['margin5'])}，折现率 {pct(a['rate'])}，终值占比 {pct(a['terminal_share'])}。行业倍数交叉估值 {_money(v['check'])} 美元，分歧 {v['spread']:.2f} 倍。"
+            f"基准情景　首年增长 {pct(a['growth1'])}，第三年收入 {a['sales3'] / 1000:,.2f}、第五年收入 {a['sales5'] / 1000:,.2f} 十亿美元，第五年营业利润率 {pct(a['margin5'])}，折现率 {pct(a['rate'])}，终值占比 {pct(a['terminal_share'])}。行业倍数交叉估值 {_money(v['check'])} 美元，分歧 {v['spread']:.2f} 倍{imp_note}。"
+        )
+    if r.get("z_hybrid_ref"):
+        z = r["z_hybrid_ref"]
+        paragraphs.append(
+            f"Z-Hybrid 赔率参考（仅研究）　Z-Prudent 中枢 {_money(z.get('z_prudent_mid'))}、买区 {_range(z.get('z_prudent_buy'))}、定位 {Z_ZONE_LABELS.get(z.get('z_prudent_zone'), '—')}；Z-Authentic 中枢 {_money(z.get('z_authentic_mid'))}、定位 {Z_ZONE_LABELS.get(z.get('z_authentic_zone'), '—')}。"
         )
     if r.get("cape_risk"):
         a = r["cape_risk"]
@@ -157,6 +183,8 @@ def _close(d):
                 "条件上车区",
                 "状态",
                 "路径",
+                "隐含5年增速",
+                "Z-Prudent参考",
                 "当前检查",
             ],
             [
@@ -169,6 +197,8 @@ def _close(d):
                     _range(r["entry"]),
                     STATES[r["state"]],
                     r["source"],
+                    pct(r["implied_growth_5y"]) if r.get("implied_growth_5y") is not None else "—",
+                    _z_label(r.get("z_hybrid_ref")),
                     r["decision"]["action"] + "。" + r["reason"],
                 ]
                 for r in sorted(

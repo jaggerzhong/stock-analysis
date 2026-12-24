@@ -28,6 +28,21 @@ class Bar:
     volume: float
 
 
+def _parse_json_text(text):
+    try:
+        return json.loads(text)
+    except ValueError:
+        decoder = json.JSONDecoder()
+        for index, ch in enumerate(text):
+            if ch in ("[", "{"):
+                try:
+                    value, _ = decoder.raw_decode(text, index)
+                    return value
+                except ValueError:
+                    continue
+        raise
+
+
 def load_bars(records, input_format="normalized"):
     if not isinstance(records, list) or not records:
         raise ValueError("input must be a nonempty JSON array of bars")
@@ -40,6 +55,10 @@ def load_bars(records, input_format="normalized"):
                 start = epoch + timedelta(milliseconds=int(row[0]))
                 end = epoch + timedelta(milliseconds=int(row[6]) + 1)
                 values = [float(row[i]) for i in (1, 2, 3, 4, 5)]
+            elif input_format == "longbridge":
+                start = timestamp(row["time"])
+                end = timestamp(row["close_time"]) if row.get("close_time") else start + timedelta(hours=16)
+                values = [float(row[k]) for k in ("open", "high", "low", "close", "volume")]
             else:
                 start, end = timestamp(row["open_time"]), timestamp(row["close_time"])
                 values = [float(row[k]) for k in ("open", "high", "low", "close", "volume")]
@@ -142,8 +161,8 @@ def analyze(bars, as_of, lookbacks, widths):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="normalized OHLCV or Binance kline JSON array")
-    parser.add_argument("--input-format", choices=("normalized", "binance"), default="normalized")
+    parser.add_argument("input", type=Path, help="normalized OHLCV, Binance, or Longbridge kline JSON array")
+    parser.add_argument("--input-format", choices=("normalized", "binance", "longbridge"), default="normalized")
     parser.add_argument("--as-of", required=True, help="explicit cutoff with timezone")
     parser.add_argument("--lookbacks", nargs="+", type=float, required=True, help="calendar days")
     parser.add_argument("--bin-widths", nargs="+", type=float, required=True)
@@ -151,7 +170,7 @@ def main():
     parser.add_argument("--volume-unit", required=True, help="e.g. BTC, shares or contracts")
     args = parser.parse_args()
     try:
-        bars = load_bars(json.loads(args.input.read_text()), args.input_format)
+        bars = load_bars(_parse_json_text(args.input.read_text()), args.input_format)
         result = analyze(bars, timestamp(args.as_of), args.lookbacks, args.bin_widths)
     except (OSError, TypeError, ValueError, OverflowError) as exc:
         parser.error(str(exc))

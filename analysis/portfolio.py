@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import json
 
-from analysis.longbridge_data import MARKET_CURRENCIES, number
+from analysis.longbridge_data import MARKET_CURRENCIES, number, parse_cli_json
 
 
 def stock_values(position, quote):
@@ -36,7 +36,8 @@ def rates_in_usd(fetcher, currencies):
     if currencies - {"USD"}:
         raw = fetcher.run_command(["longbridge", "exchange-rate", "--format", "json"])
         try:
-            rows = json.loads(raw or "{}").get("exchanges", [])
+            parsed = parse_cli_json(raw or "{}")
+            rows = parsed.get("exchanges", []) if isinstance(parsed, dict) else []
             for row in rows:
                 # average_rate is base currency per unit of other currency.
                 rate = number(row.get("average_rate"))

@@ -23,6 +23,17 @@ GROUPS = {
     "exchange": (2.5, 0.40, 0.40, ("COIN",)),
 }
 SECTORS = {s + ".US": k for k, (_, _, _, symbols) in GROUPS.items() for s in symbols}
+# Extended live sector registry for non-V2.6 names (keeps frozen SECTORS=20 intact).
+EXTENDED_GROUPS = {
+    "foundry": (1.4, 0.45, 0.70, ("TSM.US",)),
+    "semi_equip": (1.8, 0.35, 0.70, ("ASML.US",)),
+    "commerce": (2.2, 0.25, 0.60, ("BABA.US",)),
+    "mining": (1.0, 0.30, 0.40, ("SBSW.US",)),
+}
+ALL_SECTORS = {
+    **SECTORS,
+    **{s: k for k, (_, _, _, symbols) in EXTENDED_GROUPS.items() for s in symbols},
+}
 TAX = POLICY["tax"]
 TERMINAL = 0.02
 INTEREST = 0.04

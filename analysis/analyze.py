@@ -28,9 +28,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from harness.valuation_history import HISTORY, MARKET_TIME, monthly_cape_history
 from analysis.sessions import calendar, quote_warning, session_day
 from analysis.portfolio import check_collateral, constrain_targets, equity_risk, stock_values, summarize
+from analysis.portfolio_risk import (
+    compute_risk_decomposition,
+    fetch_broker_account_state,
+    reconcile_account_balance,
+)
 from analysis.ai_cash_flow import optional_reported_quarters, quarterly_windows
 from analysis.cape_history import cpi_reference
-from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number, reconcile_sec_flows
+from analysis.longbridge_data import MARKET_CURRENCIES, cli_error, error_code, merge_statement, number, parse_cli_json, reconcile_sec_flows
 from watchlist_utils import load_watchlist, load_watchlist_full
 
 from analysis.engine import (
@@ -56,6 +61,48 @@ def us_monthly_cpi():
     return _read_daily_cpi(datetime.now(MARKET_TIME).date().isoformat())
 
 
+def _valid_cpi_dict(values):
+    return (
+        isinstance(values, dict)
+        and len(values) >= 120
+        and all(
+            re.fullmatch(r'\d{4}-(?:0[1-9]|1[0-2])', month) and (number(v) or 0) > 0
+            for month, v in values.items()
+        )
+    )
+
+
+def _fallback_cached_cpi(cache_dir: Path, fetch_date: str, max_age_days: int = 35):
+    """Fall back to the newest valid monthly CPI cache vintage within max_age_days."""
+    if not cache_dir.exists():
+        return {}
+    try:
+        target = datetime.fromisoformat(fetch_date).date()
+    except ValueError:
+        return {}
+    candidates = []
+    for path in cache_dir.glob('CPIAUCNS-*.json'):
+        match = re.fullmatch(r'CPIAUCNS-(\d{4}-\d{2}-\d{2})\.json', path.name)
+        if not match:
+            continue
+        try:
+            vintage = datetime.fromisoformat(match.group(1)).date()
+        except ValueError:
+            continue
+        age_days = (target - vintage).days
+        if 0 < age_days <= max_age_days:
+            candidates.append((vintage, path))
+    for vintage, path in sorted(candidates, reverse=True):
+        try:
+            values = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if _valid_cpi_dict(values):
+            print(f'FRED CPI fallback to cached vintage: {vintage.isoformat()}', file=sys.stderr)
+            return values
+    return {}
+
+
 @lru_cache(maxsize=1)
 def _read_daily_cpi(fetch_date):
     """Key the process cache by the same day as the immutable input vintage."""
@@ -63,10 +110,7 @@ def _read_daily_cpi(fetch_date):
     if cache.exists():
         try:
             values = json.loads(cache.read_text())
-            if isinstance(values, dict) and len(values) >= 120 and all(
-                re.fullmatch(r'\d{4}-(?:0[1-9]|1[0-2])', month) and (number(v) or 0) > 0
-                for month, v in values.items()
-            ):
+            if _valid_cpi_dict(values):
                 return values
         except (OSError, ValueError):
             pass
@@ -84,6 +128,9 @@ def _read_daily_cpi(fetch_date):
             if attempt < 2:
                 time.sleep(attempt + 1)
                 continue
+            fallback = _fallback_cached_cpi(cache.parent, fetch_date)
+            if fallback:
+                return fallback
             print(f'FRED CPI unavailable: {exc}', file=sys.stderr)
             return {}
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -151,7 +198,7 @@ def annual_free_cash_flows(accounts):
 
 def periodic_filing(output):
     try:
-        rows = json.loads(output or '')
+        rows = parse_cli_json(output or '')
     except ValueError:
         rows = None
     if not isinstance(rows, list):
@@ -271,14 +318,14 @@ class LongbridgeDataFetcher:
             return data
 
         try:
-            parsed = json.loads(quote_output.strip())
+            parsed = parse_cli_json(quote_output)
 
             if isinstance(parsed, list):
                 return parsed  # Return full list for batch queries
             elif isinstance(parsed, dict):
                 return parsed
 
-        except json.JSONDecodeError as e:
+        except ValueError as e:
             print(f"Error parsing quote JSON: {e}")
             print(f"Output preview: {quote_output[:200]}")
         except Exception as e:
@@ -374,8 +421,8 @@ class LongbridgeDataFetcher:
             cached = cache.get('kline', cache_key)
             if cached:
                 try:
-                    return json.loads(cached)
-                except json.JSONDecodeError:
+                    return parse_cli_json(cached)
+                except ValueError:
                     pass
 
         start_date = (datetime.now() - timedelta(days=days)).strftime('%Y-%m-%d')
@@ -397,9 +444,9 @@ class LongbridgeDataFetcher:
             cache.set('kline', cache_key, output)
 
         try:
-            data = json.loads(output)
+            data = parse_cli_json(output)
             return data if isinstance(data, list) else []
-        except json.JSONDecodeError as e:
+        except ValueError as e:
             print(f"JSON decode error for kline {symbol}: {e}")
             print(f"Response preview: {output[:200] if output else 'None'}")
             return []
@@ -411,9 +458,9 @@ class LongbridgeDataFetcher:
             cached = cache.get('calc_index_v2', symbol)
             if cached:
                 try:
-                    parsed = json.loads(cached)
+                    parsed = parse_cli_json(cached)
                     return parsed[0] if isinstance(parsed, list) and parsed else parsed if isinstance(parsed, dict) else {}
-                except json.JSONDecodeError:
+                except ValueError:
                     pass
 
         output = LongbridgeDataFetcher.run_command([
@@ -427,11 +474,11 @@ class LongbridgeDataFetcher:
             cache.set('calc_index_v2', symbol, output)
 
         try:
-            data = json.loads(output)
+            data = parse_cli_json(output)
             if isinstance(data, list) and len(data) > 0:
                 return data[0]
             return data if isinstance(data, dict) else {}
-        except json.JSONDecodeError:
+        except ValueError:
             return {}
 
     @staticmethod
@@ -441,8 +488,8 @@ class LongbridgeDataFetcher:
             cached = cache.get('valuation', symbol)
             if cached:
                 try:
-                    return json.loads(cached)
-                except json.JSONDecodeError:
+                    return parse_cli_json(cached)
+                except ValueError:
                     pass
 
         output = LongbridgeDataFetcher.run_command([
@@ -453,7 +500,7 @@ class LongbridgeDataFetcher:
             return {}
 
         try:
-            parsed = json.loads(output)
+            parsed = parse_cli_json(output)
         except ValueError:
             return {}
         if not isinstance(parsed, dict) or cli_error(output):
@@ -496,7 +543,7 @@ class LongbridgeDataFetcher:
             if not output or not output.strip():
                 return {}
             try:
-                payload = json.loads(output)
+                payload = parse_cli_json(output)
                 tables = payload.get('list') if isinstance(payload, dict) else None
                 if isinstance(tables, dict) and all(isinstance(table, dict) for table in tables.values()):
                     return payload
@@ -526,7 +573,7 @@ class LongbridgeDataFetcher:
                         ['longbridge', 'financial-statement', symbol, '--kind', kind,
                          '--report', report, '--format', 'json'])
                     try:
-                        fallback = json.loads(output or '{}')
+                        fallback = parse_cli_json(output or '{}')
                     except ValueError:
                         continue
                     if isinstance(fallback, dict):
@@ -861,7 +908,7 @@ class LongbridgeDataFetcher:
     def fetch_market_sentiment(cache: Optional[DataCache] = None, market: str = 'US') -> Dict:
         output = LongbridgeDataFetcher.run_command(['longbridge', 'market-temp', market, '--format', 'json'])
         try:
-            rows = json.loads(output or '[]')
+            rows = parse_cli_json(output or '[]')
             return {r['field'].lower(): float(r['value']) for r in rows
                     if r['field'].lower() in ('temperature', 'sentiment', 'valuation')}
         except (ValueError, TypeError, KeyError):
@@ -876,7 +923,7 @@ class LongbridgeDataFetcher:
 
         if not output:
             raise ValueError('Unable to retrieve positions. Check Longbridge access.')
-        data = json.loads(output)
+        data = parse_cli_json(output)
         if not isinstance(data, list):
             raise ValueError('Invalid positions response')
         return data
@@ -1307,25 +1354,46 @@ class StockAnalyzer:
         return result
 
     def analyze_portfolio(self) -> Dict:
-        """Analyze entire portfolio including stocks and options"""
+        """Analyze entire portfolio including stocks, options, cash, and covariance risk."""
         print("\n" + "="*60)
         print("PORTFOLIO ANALYSIS")
         print("="*60 + "\n")
 
-        # Fetch positions
-        print("Fetching portfolio positions...")
+        print("Fetching portfolio positions and account balances...")
         try:
             positions = self.fetcher.fetch_positions()
         except (ValueError, OSError) as exc:
             return {'error': str(exc)}
-        stocks = []
+        live_broker = 'fetch_positions' not in self.fetcher.__dict__
+        custom_quote = 'fetch_quote' in self.fetcher.__dict__
+        portfolio_payload, assets_payload = (
+            fetch_broker_account_state(self.fetcher) if live_broker else (None, None)
+        )
         options = OptionAnalyzer.parse_positions(positions)
         contracts = {o.symbol for o in options}
-        for position in positions:
-            symbol = position.get('symbol')
-            if not symbol or symbol in contracts:
-                continue
-            quote = self.fetcher.fetch_quote(symbol)
+        equity_positions = [
+            p for p in positions if p.get('symbol') and p.get('symbol') not in contracts
+        ]
+        equity_symbols = [p['symbol'] for p in equity_positions]
+        batch_quotes = (
+            self.fetcher.fetch_batch_quotes(equity_symbols, self.cache)
+            if (equity_symbols and live_broker and not custom_quote)
+            else {}
+        )
+
+        # Prefetch SPY benchmark once so concurrent symbol workers share it
+        if live_broker and any(s.endswith('.US') for s in equity_symbols) and 'US' not in self.benchmarks:
+            spy_rows = self.fetcher.fetch_kline('SPY.US', days=365, cache=self.cache)
+            self.benchmarks['US'] = {
+                r['time'][:10]: number(r['close']) for r in spy_rows if r.get('time')
+            }
+
+        def _analyze_one(position: Dict) -> Dict:
+            symbol = position['symbol']
+            if custom_quote:
+                quote = self.fetcher.fetch_quote(symbol)
+            else:
+                quote = batch_quotes.get(symbol) or self.fetcher.fetch_quote(symbol, self.cache)
             try:
                 row = self.analyze_symbol(symbol, prefetched_quote=quote)
             except (ValueError, KeyError, TypeError, OSError) as exc:
@@ -1333,12 +1401,128 @@ class StockAnalyzer:
             row['symbol'] = symbol
             invalid = row.get('quote_details', {}).get('price_warning')
             row['position_details'] = stock_values(position, {} if invalid else quote)
-            stocks.append(row)
+            return row
+
+        stocks: List[Dict] = []
+        if equity_positions:
+            max_workers = min(4, len(equity_positions))
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                future_map = {executor.submit(_analyze_one, p): idx for idx, p in enumerate(equity_positions)}
+                indexed = []
+                for future in as_completed(future_map):
+                    indexed.append((future_map[future], future.result()))
+                stocks = [row for _, row in sorted(indexed, key=lambda x: x[0])]
+
         option_rows = [self.analyze_option_position(o) for o in options]
         check_collateral(positions, options, option_rows)
-        return dict(analysis_date=datetime.now().isoformat(), positions=stocks, option_positions=option_rows,
-                    summary=summarize(stocks, option_rows, self.fetcher), portfolio_risk=equity_risk(stocks),
-                    allocation=constrain_targets(stocks))
+        summary = summarize(stocks, option_rows, self.fetcher)
+        account_balance = reconcile_account_balance(
+            portfolio_payload, assets_payload, stocks, option_rows
+        )
+
+        # Compute multi-window covariance, Euler risk contribution, VaR/CVaR, and stress tests
+        holdings_usd = {
+            s['symbol']: float(
+                (s.get('position_details') or {}).get('market_value_usd')
+                or (s.get('position_details') or {}).get('market_value')
+                or 0.0
+            )
+            for s in stocks
+            if ((s.get('position_details') or {}).get('market_value_usd')
+                or (s.get('position_details') or {}).get('market_value')
+                or 0.0) > 0
+        }
+        nav_usd = account_balance.get('net_assets_usd') or summary.get('priced_market_value') or 0.0
+        kline_map: Dict[str, List[Dict]] = {}
+        kline_syms = (list(holdings_usd) + (['SPY.US'] if holdings_usd else [])) if live_broker else []
+        if kline_syms:
+            with ThreadPoolExecutor(max_workers=min(4, len(kline_syms))) as executor:
+                futs = {
+                    executor.submit(self.fetcher.fetch_kline, sym, 365, 'day', self.cache): sym
+                    for sym in kline_syms
+                }
+                for fut in as_completed(futs):
+                    kline_map[futs[fut]] = fut.result() or []
+        risk_decomposition = compute_risk_decomposition(
+            holdings_usd,
+            nav_usd,
+            kline_map,
+            benchmark_symbol='SPY.US',
+            cash_usd=account_balance.get('total_cash_usd'),
+        )
+        return dict(
+            analysis_date=datetime.now().isoformat(),
+            positions=stocks,
+            option_positions=option_rows,
+            account_balance=account_balance,
+            summary=summary,
+            portfolio_risk=equity_risk(stocks),
+            risk_decomposition=risk_decomposition,
+            allocation=constrain_targets(stocks),
+        )
+
+    @staticmethod
+    def format_portfolio_markdown(analysis: Dict) -> str:
+        """Render a concise decision-grade Markdown summary for --portfolio."""
+        if analysis.get('error'):
+            return f"# Portfolio Analysis Error\n\n{analysis['error']}\n"
+        bal = analysis.get('account_balance') or {}
+        rd = analysis.get('risk_decomposition') or {}
+        lines = [
+            f"# 📊 Portfolio Risk & Holdings Review ({str(analysis.get('analysis_date', ''))[:16]})",
+            "",
+            "## Account Overview",
+            f"- **Net Assets:** USD {bal['net_assets_usd']:,.2f}" if bal.get('net_assets_usd') is not None else "- **Net Assets:** N/A",
+            f"- **Cash:** USD {bal['total_cash_usd']:,.2f} ({bal['cash_weight']*100:.1f}%)" if bal.get('total_cash_usd') is not None and bal.get('cash_weight') is not None else "- **Cash:** N/A",
+            f"- **Risk Level / Margin Call:** {bal.get('risk_level', 'N/A')} / {bal.get('margin_call', 0)}",
+            "",
+            "## Equity Holdings",
+            "| Symbol | Qty | Cost | Price | Market Value (USD) | P/L (%) | Capital Wt | 1Y Risk Contrib |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        w_primary = (rd.get('windows') or {}).get('252d') or (rd.get('windows') or {}).get('60d') or {}
+        cap_w = w_primary.get('capital_weights') or {}
+        rc_w = w_primary.get('risk_contribution') or {}
+        for s in analysis.get('positions', []):
+            sym = s.get('symbol', 'N/A')
+            pd = s.get('position_details') or {}
+            mv = pd.get('market_value_usd') or pd.get('market_value')
+            pnl_pct = pd.get('pnl_percent')
+            lines.append(
+                f"| `{sym}` | {pd.get('quantity', '—')} | {pd.get('cost_price', '—')} | {pd.get('current_price', '—')} | "
+                f"{f'{mv:,.2f}' if mv is not None else '—'} | {f'{pnl_pct:+.1f}%' if pnl_pct is not None else '—'} | "
+                f"{f'{cap_w[sym]*100:.1f}%' if sym in cap_w else '—'} | {f'{rc_w[sym]*100:.1f}%' if sym in rc_w else '—'} |"
+            )
+        if analysis.get('option_positions'):
+            lines.extend(["", "## Option Positions"])
+            for o in analysis['option_positions']:
+                mv = o.get('market_value') if o.get('market_value') is not None else o.get('inferred_market_value_usd')
+                basis = o.get('valuation_basis', 'opra_quote')
+                lines.append(f"- `{o.get('symbol')}`: est MV USD {mv:,.2f} ({basis})" if mv is not None else f"- `{o.get('symbol')}`: unpriced")
+        if w_primary:
+            lines.extend([
+                "",
+                f"## Quantitative Risk Decomposition ({w_primary['trading_days']}d: {w_primary['start_date']} .. {w_primary['end_date']})",
+                f"- **Portfolio Annualized Vol:** {w_primary['portfolio_annualized_vol']*100:.1f}% (Benchmark {rd.get('benchmark')}: {w_primary['benchmark_annualized_vol']*100:.1f}%)" if w_primary.get('benchmark_annualized_vol') is not None else f"- **Portfolio Annualized Vol:** {w_primary['portfolio_annualized_vol']*100:.1f}%",
+                f"- **Portfolio Beta:** {w_primary.get('portfolio_beta')}",
+                f"- **Daily 95% VaR / CVaR:** {w_primary['daily_var_95_pct']*100:.2f}% (USD {w_primary['daily_var_95_usd']:+,.0f}) / {w_primary['daily_cvar_95_pct']*100:.2f}% (USD {w_primary['daily_cvar_95_usd']:+,.0f})",
+                f"- **Static Window MDD:** {w_primary['static_window_mdd']*100:.1f}%",
+            ])
+        if rd.get('warnings'):
+            lines.extend(["", "## Risk Warnings"])
+            lines.extend(f"- {w}" for w in rd['warnings'])
+        if rd.get('stress_tests'):
+            lines.extend([
+                "",
+                "## Scenario Stress Tests",
+                "| Scenario | Projected NAV (USD) | P/L (USD) | P/L (%) |",
+                "|---|---:|---:|---:|",
+            ])
+            for st in rd['stress_tests']:
+                lines.append(
+                    f"| {st['scenario']} | {st['projected_nav_usd']:,.2f} | {st['pnl_usd']:+,.2f} | {st['pnl_pct']:+.1f}% |"
+                )
+        return "\n".join(lines) + "\n"
 
     _calculate_portfolio_risk = staticmethod(equity_risk)
 
@@ -1609,7 +1793,7 @@ def main():
             if args.format == 'json':
                 report = json.dumps(analysis, indent=2, default=str, allow_nan=False)
             else:
-                report = analyzer.engine.generate_report(analysis, format='markdown')
+                report = analyzer.format_portfolio_markdown(analysis)
 
         elif args.watchlist:
             # Analyze default watchlist from references/watchlist.json

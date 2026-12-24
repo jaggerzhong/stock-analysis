@@ -119,9 +119,10 @@ def _year_one(qs, out, ctx, m):
         for n in range(3):
             quarters.append(quarters[-1] * (1 + growth / (2**n)))
         sales = sum(quarters)
+        floor_q_end = m.get("fy2028_revenue_floor_quarter_end", "2026-10-31")
         if (
             positive(m.get("fy2028_revenue_floor_usdm"))
-            and qs[0]["end"] == "2026-10-31"
+            and (floor_q_end == "*" or qs[0]["end"] == floor_q_end)
         ):
             sales = max(sales, guide + 0.75 * m["fy2028_revenue_floor_usdm"])
         if ctx.get("year_sales") is not None:

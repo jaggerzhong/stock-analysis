@@ -9,6 +9,8 @@ from analysis.investment_thesis import _stamp
 from analysis.investment_thesis import build as thesis
 from analysis.investment_value import evaluate_value
 from analysis.operating_paths import valuation
+from analysis.z_hybrid import FundamentalInput, PROFILES as Z_PROFILES
+from analysis.z_hybrid import evaluate as evaluate_z_hybrid
 from harness.v28_daily import _signals
 from harness.v212_current import STATES
 from harness.v212_current import build as checked_close
@@ -149,8 +151,104 @@ def _implied_growth(row, raw, candidate):
         return None
 
 
+def _z_hybrid_ref(symbol, price, day, assessment, candidate):
+    """Compute strictly read-only Z-Hybrid odds reference (never affects gates/execution)."""
+    if symbol not in Z_PROFILES or not isinstance(assessment, dict):
+        return None
+    inp = assessment.get("inputs")
+    if not isinstance(inp, dict) or not inp:
+        return None
+    sh = inp.get("shares_outstanding")
+    eps_ttm = inp.get("eps")
+    rev = inp.get("revenue")
+    op_inc = inp.get("operating_income")
+    fcf = inp.get("free_cash_flow")
+    cw = inp.get("cash_windows") or {}
+    gi = cw.get("growth_inputs") or {}
+    yoy = gi.get("revenue_yoy") if gi.get("revenue_yoy") is not None else inp.get("estimated_growth")
+    opm = (
+        op_inc / rev
+        if isinstance(op_inc, (int, float)) and isinstance(rev, (int, float)) and rev > 0
+        else gi.get("margin")
+    )
+    op_eps_run = (
+        op_inc * 0.80 / sh
+        if isinstance(op_inc, (int, float)) and isinstance(sh, (int, float)) and sh > 0
+        else None
+    )
+    fcf_ps = (
+        fcf / sh
+        if isinstance(fcf, (int, float)) and isinstance(sh, (int, float)) and sh > 0
+        else None
+    )
+    rev_ps = (
+        rev / sh
+        if isinstance(rev, (int, float)) and isinstance(sh, (int, float)) and sh > 0
+        else None
+    )
+    fcf_conv = (
+        fcf_ps / eps_ttm
+        if isinstance(fcf_ps, (int, float)) and isinstance(eps_ttm, (int, float)) and eps_ttm > 0
+        else None
+    )
+    eps_fwd = None
+    fe = ((assessment.get("research_evidence") or {}).get("forecast_eps") or {}).get("data") or {}
+    for item in reversed(fe.get("items") or []):
+        raw_val = item.get("forecast_eps_median") or item.get("forecast_eps_mean")
+        try:
+            parsed = float(raw_val)
+            if parsed > 0:
+                eps_fwd = parsed
+                break
+        except (TypeError, ValueError):
+            continue
+    demand_ok = bool(candidate and candidate.get("mode") == "扩产兑现")
+    breadth_ok = demand_ok and fcf_conv is not None and fcf_conv >= 0.50
+    fi = FundamentalInput(
+        symbol=symbol,
+        as_of=day,
+        eps_ttm=eps_ttm,
+        eps_fwd=eps_fwd,
+        op_eps_run=op_eps_run,
+        fcf_per_share=fcf_ps,
+        revenue_per_share=rev_ps,
+        revenue_yoy=yoy,
+        operating_margin=opm,
+        fcf_conversion=fcf_conv,
+        demand_confirmed=demand_ok,
+        breadth_positive=breadth_ok,
+    )
+    zp = evaluate_z_hybrid(fi, price=price, calibration="z_prudent")
+    za = evaluate_z_hybrid(fi, price=price, calibration="z_authentic")
+    if zp.get("status") != "ok":
+        return None
+    return {
+        "role": "odds_reference_only",
+        "execution": False,
+        "archetype": zp["archetype"],
+        "z_prudent_mid": zp["v_mid"],
+        "z_prudent_buy": zp["buy"],
+        "z_prudent_fair": zp["fair"],
+        "z_prudent_sell": zp["sell"],
+        "z_prudent_zone": zp["zone"],
+        "z_authentic_mid": za.get("v_mid"),
+        "z_authentic_buy": za.get("buy"),
+        "z_authentic_zone": za.get("zone"),
+        "implied_eps_g5": zp.get("implied_g5"),
+    }
+
+
 def _assemble(
-    row, raw, profile, monitor, extra, cape, market_gaps, *, events_through=None
+    row,
+    raw,
+    profile,
+    monitor,
+    extra,
+    cape,
+    market_gaps,
+    *,
+    events_through=None,
+    assessment=None,
 ):
     s = row["symbol"]
     candidate = valuation(raw, row["fcf_ttm"]) if raw else None
@@ -221,6 +319,23 @@ def _assemble(
         candidate = {
             k: v for k, v in candidate.items() if k not in ("entry", "old_entry")
         }
+    # If the sole legacy freeze reason was deprecated model disagreement and the
+    # upgraded operating_paths model converged cleanly, lift the stale freeze
+    # while preserving original_gate for audit and keeping execution=False.
+    resolved_disagreement = (
+        state == "conditional"
+        and gate == "frozen"
+        and not hold
+        and not market_gaps
+        and flags == ["模型分歧过大"]
+        and candidate is not None
+        and candidate.get("quality") is True
+        and isinstance(candidate.get("spread"), (int, float))
+        and candidate["spread"] <= 1.5
+    )
+    if resolved_disagreement:
+        gate = "available"
+        flags = []
     # For conditional names outside the V2.12 sector table (e.g. TSM.US), derive
     # operating quality from audited positive FCF instead of blocking with None.
     fcf_ttm = row.get("fcf_ttm")
@@ -236,6 +351,7 @@ def _assemble(
     else:
         quality = None
     implied_g5 = _implied_growth(row, raw, candidate)
+    z_ref = _z_hybrid_ref(s, row["price"], row["day"], assessment, candidate)
     action_row = {
         "symbol": s,
         "price": row["price"],
@@ -262,6 +378,7 @@ def _assemble(
         else ("原复核" if row["old_band"] else "—"),
         "estimate": candidate,
         "implied_growth_5y": implied_g5,
+        "z_hybrid_ref": z_ref,
         "cape_risk": cape,
         "decision": decision(action_row),
         "execution": False,
@@ -303,6 +420,12 @@ def build(us, hk, previous=None, *, events_us=None, events_hk=None):
     profile = thesis(
         load_watchlist_full()["watchlist"], us, hk, _prior(previous, markets)
     )
+    assessments = {
+        a["symbol"]: a
+        for snap in snaps.values()
+        for a in (snap.get("valuation") or {}).get("watchlist_assessments", [])
+        if isinstance(a, dict) and a.get("symbol")
+    }
     previous_rows = {r["symbol"]: r for r in previous["rows"]} if previous else {}
     rows = []
     for item in raw:
@@ -318,6 +441,7 @@ def build(us, hk, previous=None, *, events_us=None, events_hk=None):
             risk.get(s),
             markets[m]["gaps"],
             events_through=markets[m]["events_through"],
+            assessment=assessments.get(s),
         )
         prior = previous_rows.get(s)
         if prior:
@@ -367,6 +491,7 @@ def summary(row, c):
 
     v = row["estimate"] or {}
     cap = row.get("cape_risk") or {}
+    z = row.get("z_hybrid_ref") or {}
     return {
         "代码": row["symbol"],
         "公司": row["name"],
@@ -397,6 +522,9 @@ def summary(row, c):
         "隐含五年增速": f"{row['implied_growth_5y']:.1%}"
         if row.get("implied_growth_5y") is not None
         else "",
+        "Z-Prudent中枢": z.get("z_prudent_mid"),
+        "Z-Prudent买区": pair(z.get("z_prudent_buy")),
+        "Z-Prudent定位": z.get("z_prudent_zone") or "",
         "三年收入（百万美元）": v.get("base", {}).get("sales3"),
         "五年收入（百万美元）": v.get("base", {}).get("sales5"),
         "五年营业利润率": v.get("base", {}).get("margin5"),

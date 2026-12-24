@@ -21,6 +21,26 @@ def number(value):
         return None
 
 
+def parse_cli_json(output):
+    """Parse JSON from Longbridge CLI stdout even if an update notice is appended."""
+    text = (output or '').strip()
+    if not text:
+        raise ValueError('Empty CLI output')
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    decoder = json.JSONDecoder()
+    for index, ch in enumerate(text):
+        if ch in ('[', '{'):
+            try:
+                value, _ = decoder.raw_decode(text, index)
+                return value
+            except ValueError:
+                continue
+    raise ValueError('No valid JSON payload in CLI output')
+
+
 def cli_error(output):
     for line in reversed((output or '').splitlines()):
         if not line.lstrip().startswith('{'):

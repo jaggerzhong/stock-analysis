@@ -286,9 +286,10 @@ def project(s, day, qs, shares, context):
         else:
             wanted = base * (1 + min(0.30, max(0.0, (yoy or 0) * 0.5)))
         # A Q4 forecast and the following FY are different periods.
+        floor_q_end = metrics.get("fy2028_revenue_floor_quarter_end", "2026-10-31")
         if (
             positive(metrics.get("fy2028_revenue_floor_usdm"))
-            and q["end"] == "2026-10-31"
+            and (floor_q_end == "*" or q["end"] == floor_q_end)
             and sales
         ):
             wanted = at(sales, i) + 0.75 * metrics["fy2028_revenue_floor_usdm"]
